@@ -19,6 +19,16 @@ export function configureJapaneseHelp(command: Command): void {
   command
     .helpOption('-h, --help', 'ヘルプを表示')
     .addHelpCommand('help [command]', '指定したコマンドのヘルプを表示')
+    .configureOutput({
+      outputError(message, write) {
+        if (message.startsWith('error: unknown option ')) {
+          message = message
+            .replace(/^error: unknown option /, 'エラー: 不明なオプション ')
+            .replace(/\n\(Did you mean (?:one of )?([^\n]+)\?\)\n$/, '\n候補: $1\n');
+        }
+        write(message);
+      },
+    })
     .configureHelp({
       styleTitle(title) {
         return HELP_TITLES[title] ?? title;

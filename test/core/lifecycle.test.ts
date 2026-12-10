@@ -320,8 +320,10 @@ describe('lifecycle config', () => {
     });
 
     it('reports unresolved aliases and alias bombs as invalid instead of throwing', () => {
-      expect(issuesFor(UNRESOLVED_ALIAS)).toEqual([expect.stringContaining('Unresolved alias')]);
-      expect(issuesFor(ALIAS_BOMB)).toEqual([expect.stringContaining('Excessive alias count')]);
+      expect(issuesFor(UNRESOLVED_ALIAS)).toEqual([
+        expect.stringContaining('エイリアス *missing を解決できません。参照するアンカー &missing を先に定義してください'),
+      ]);
+      expect(issuesFor(ALIAS_BOMB)).toEqual([expect.stringContaining('エイリアスの展開数が上限を超えました')]);
     });
 
     it('rejects duplicate top-level lifecycle blocks', () => {

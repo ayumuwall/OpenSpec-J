@@ -341,8 +341,8 @@ describe('lifecycle CLI', () => {
     });
 
     it.each([
-      ['an unresolved alias', UNRESOLVED_ALIAS, 'Unresolved alias'],
-      ['an alias bomb', ALIAS_BOMB, 'Excessive alias count'],
+      ['an unresolved alias', UNRESOLVED_ALIAS, 'エイリアス *missing を解決できません'],
+      ['an alias bomb', ALIAS_BOMB, 'エイリアスの展開数が上限を超えました'],
       ['duplicate top-level blocks', DUPLICATE_BLOCKS, "最上位キー 'lifecycle' が重複しています"],
     ])('attaches lifecycleError for %s', async (_label, config, issue) => {
       writeConfig(projectDir, config);
@@ -450,8 +450,8 @@ describe('lifecycle CLI', () => {
     });
 
     it.each([
-      ['an unresolved alias', UNRESOLVED_ALIAS, 'Unresolved alias'],
-      ['an alias bomb', ALIAS_BOMB, 'Excessive alias count'],
+      ['an unresolved alias', UNRESOLVED_ALIAS, 'エイリアス *missing を解決できません'],
+      ['an alias bomb', ALIAS_BOMB, 'エイリアスの展開数が上限を超えました'],
       ['duplicate top-level blocks', DUPLICATE_BLOCKS, "最上位キー 'lifecycle' が重複しています"],
     ])('fails --all but not --specs for %s', async (_label, config, issue) => {
       writeConfig(projectDir, config);

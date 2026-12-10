@@ -13,7 +13,7 @@ import { readFileSync } from 'fs';
 import { isMap, isScalar, isSeq, parseDocument } from 'yaml';
 
 import { isKebabId } from './id.js';
-import { resolveConfigFilePath, topLevelLifecyclePairs } from './project-config.js';
+import { formatConfigYamlError, resolveConfigFilePath, topLevelLifecyclePairs } from './project-config.js';
 import {
   findDeclaringProjectRoot,
   isStoreSelectedRoot,
@@ -118,7 +118,7 @@ export function readLifecycleConfig(projectRoot: string): LifecycleConfigRead {
   if (doc.errors.length > 0) {
     return {
       status: 'invalid',
-      issues: [`${filePath} を解析できませんでした（${doc.errors[0].message.split('\n')[0]}）。`],
+      issues: [`${filePath} を解析できませんでした（${formatConfigYamlError(doc.errors[0])}）。`],
       filePath,
     };
   }
@@ -144,7 +144,7 @@ export function readLifecycleConfig(projectRoot: string): LifecycleConfigRead {
     // 解決できないエイリアスや過剰なエイリアス展開は、この読み込みの時点で失敗する。
     return {
       status: 'invalid',
-      issues: [`${filePath} を読み込めませんでした（${error instanceof Error ? error.message.split('\n')[0] : String(error)}）。`],
+      issues: [`${filePath} を読み込めませんでした（${formatConfigYamlError(error)}）。`],
       filePath,
     };
   }

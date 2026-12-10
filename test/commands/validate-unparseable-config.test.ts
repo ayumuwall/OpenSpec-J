@@ -50,6 +50,7 @@ describe('validate with an unparseable config.yaml', () => {
     expect(result.stderr).toContain('エラー:');
     expect(result.stderr).toContain('YAML 構文を修正してください');
     expect(result.stderr).toContain(path.join('openspec', 'config.yaml'));
+    expect(result.stderr).toContain("文字列を閉じる引用符 ' がありません");
   });
 
   it('fails the same way when the config is spelled config.yml', async () => {
@@ -70,6 +71,7 @@ describe('validate with an unparseable config.yaml', () => {
   });
 
   it('reports the parse error in the JSON status envelope', async () => {
+    await fs.writeFile(configPath, 'rules: [\n');
     const result = await runCLI(['validate', '--all', '--json'], { cwd: testDir });
 
     expect(result.exitCode).toBe(1);
@@ -78,6 +80,8 @@ describe('validate with an unparseable config.yaml', () => {
     expect(output.status[0]).toMatchObject({ severity: 'error', code: 'unparseable_config' });
     expect(output.status[0].message).toContain('を解析できませんでした');
     expect(output.status[0].message).toContain(path.join('openspec', 'config.yaml'));
+    expect(output.status[0].message).toContain('インデントを確認し、配列を ] で閉じてください（2 行目、1 列目）');
+    expect(output.status[0].message).not.toContain('Flow sequence');
   });
 
   it('reports a config path that cannot be read as a read failure, not bad YAML', async () => {

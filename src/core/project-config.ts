@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, statSync } from 'fs';
 import path from 'path';
-import { isMap, isScalar, isSeq, parseDocument, type Document, type Pair } from 'yaml';
+import { isMap, isScalar, isSeq, parseDocument, YAMLError, type Document, type ErrorCode, type Pair } from 'yaml';
 import { z } from 'zod';
 
 import { getStoreMetadataPath } from './store/foundation.js';
@@ -300,6 +300,61 @@ export function parseConfigYaml(content: string): any {
   return doc.toJS();
 }
 
+const YAML_ERROR_DETAILS: Record<ErrorCode, string> = {
+  ALIAS_PROPS: 'エイリアスにはアンカーやタグを付けられません',
+  BAD_ALIAS: 'エイリアスの名前を確認してください',
+  BAD_COLLECTION_TYPE: 'タグとコレクションの型が一致しません',
+  BAD_DIRECTIVE: 'YAML ディレクティブの書式を確認してください',
+  BAD_DQ_ESCAPE: '二重引用符内のエスケープシーケンスが無効です',
+  BAD_INDENT: 'インデントが正しくありません',
+  BAD_PROP_ORDER: 'タグやアンカーを記述した位置が正しくありません',
+  BAD_SCALAR_START: '値の先頭に使えない文字があります',
+  BLOCK_AS_IMPLICIT_KEY: 'ブロックをキーにする場合は ? で明示してください',
+  BLOCK_IN_FLOW: '括弧内ではブロック形式を使えません',
+  DUPLICATE_KEY: '同じマッピング内に重複したキーがあります',
+  IMPOSSIBLE: 'YAML パーサーが処理できない構造です',
+  KEY_OVER_1024_CHARS: '暗黙のキーが 1024 文字を超えています',
+  MISSING_CHAR: '必要な記号または空白がありません',
+  MULTILINE_IMPLICIT_KEY: '複数行のキーは ? で明示してください',
+  MULTIPLE_ANCHORS: '1 つの値に複数のアンカーが付いています',
+  MULTIPLE_DOCS: '設定ファイルには YAML ドキュメントを 1 つだけ記述してください',
+  MULTIPLE_TAGS: '1 つの値に複数のタグが付いています',
+  NON_STRING_KEY: 'マッピングのキーは文字列で指定してください',
+  RESOURCE_EXHAUSTION: 'YAML の解析がリソース制限を超えました',
+  TAB_AS_INDENT: 'インデントにはタブではなくスペースを使ってください',
+  TAG_RESOLVE_FAILED: 'YAML タグを解決できませんでした',
+  UNEXPECTED_TOKEN: 'この位置では使えない記号または値があります',
+};
+
+/** 設定ファイルの YAML 診断に、修正箇所を探すための位置を添える。 */
+export function formatConfigYamlError(error: unknown): string {
+  const message = error instanceof Error ? error.message.split('\n')[0] : String(error);
+  if (error instanceof ReferenceError) {
+    const alias = /^Unresolved alias \(the anchor must be set before the alias\): (.+)$/.exec(message);
+    if (alias) {
+      return `エイリアス *${alias[1]} を解決できません。参照するアンカー &${alias[1]} を先に定義してください`;
+    }
+    if (message === 'Excessive alias count indicates a resource exhaustion attack') {
+      return 'エイリアスの展開数が上限を超えました';
+    }
+  }
+  if (!(error instanceof YAMLError)) {
+    return message;
+  }
+
+  let detail = YAML_ERROR_DETAILS[error.code];
+  const flow = /^Flow (sequence|map)( in block collection)? must (?:be sufficiently indented and )?end with a /.exec(message);
+  const quote = /^Missing closing (['"])quote\b/.exec(message);
+  if (flow) {
+    const collection = flow[1] === 'sequence' ? '配列を ]' : 'マッピングを }';
+    detail = flow[2] ? `インデントを確認し、${collection} で閉じてください` : `${collection} で閉じてください`;
+  } else if (quote) {
+    detail = `文字列を閉じる引用符 ${quote[1]} がありません`;
+  }
+  const position = error.linePos?.[0];
+  return position ? `${detail}（${position.line} 行目、${position.col} 列目）` : detail;
+}
+
 export const MAX_CONTEXT_SIZE = 50 * 1024; // 50KB hard limit, shared with the references index
 
 /**
@@ -510,7 +565,7 @@ export function readProjectConfig(projectRoot: string): ProjectConfig | null {
     return Object.keys(config).length > 0 ? (config as ProjectConfig) : null;
   } catch (error) {
     console.warn(
-      `警告: ${configPathForWarnings(projectRoot)} を解析できないため無視します（${error instanceof Error ? error.message.split('\n')[0] : String(error)}）。`
+      `警告: ${configPathForWarnings(projectRoot)} を解析できないため無視します（${formatConfigYamlError(error)}）。`
     );
     return null;
   }
@@ -528,19 +583,18 @@ export function readConfigParseError(
   if (filePath === null) {
     return null;
   }
-  const firstLine = (error: unknown) =>
-    error instanceof Error ? error.message.split('\n')[0] : String(error);
   let content: string;
   try {
     content = readFileSync(filePath, 'utf-8');
   } catch (error) {
-    return { kind: 'read', filePath, message: firstLine(error) };
+    const message = error instanceof Error ? error.message.split('\n')[0] : String(error);
+    return { kind: 'read', filePath, message };
   }
   try {
     parseConfigYaml(content);
     return null;
   } catch (error) {
-    return { kind: 'parse', filePath, message: firstLine(error) };
+    return { kind: 'parse', filePath, message: formatConfigYamlError(error) };
   }
 }
 

@@ -189,7 +189,7 @@ describe('openspec CLI e2e basics', () => {
 
       expect(result.exitCode).toBe(1);
       expect(result.stdout).toBe('');
-      expect(result.stderr).toContain("error: unknown option '--upgrade'");
+      expect(result.stderr).toContain("エラー: 不明なオプション '--upgrade'");
     });
   });
 
@@ -324,8 +324,16 @@ describe('openspec CLI e2e basics', () => {
 
       expect(result.exitCode).toBe(1);
       expect(result.stdout).toBe('');
-      expect(result.stderr).toContain("error: unknown option '--all'");
+      expect(result.stderr).toContain("エラー: 不明なオプション '--all'");
     });
+  });
+
+  it('shows an unknown option and its suggested replacement in Japanese', async () => {
+    const result = await runCLI(['status', '--chagne']);
+
+    expect(result.exitCode).toBe(1);
+    expect(result.stdout).toBe('');
+    expect(result.stderr).toBe("エラー: 不明なオプション '--chagne'\n候補: --change\n");
   });
 
   it.each([
