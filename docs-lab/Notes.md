@@ -69,4 +69,4 @@ PMに適した居場所をどう用意するか？ PMが果たしたい役割は
 - すべての`openspec schema`サブコマンドと`openspec schemas`/`templates`は`process.cwd()`を使用し、`--store`を受け付けない。ルート解決を行うほかのコマンドとは異なり、サブディレクトリから実行すると何も検出しない（`schema.ts:383/485/634/768`）。
 - `suggestSchemas`という「もしかして」を提示するあいまい検索ヘルパーは存在するが、どこからも利用されていない（`project-config.ts:420`）。
 
-ドキュメント側のフォローアップ：コミュニティスキーマカタログは旧`docs/customization.md`の`#community-schemas`にしかなく、`customize/schemas.md`からGitHub上の同ファイルへリンクしている。旧ドキュメントツリーを廃止する際は、このカタログの移行先をdocs-lab内に用意する必要がある。
+`community/index.md` にスキーマの例とプロジェクトの一覧を移しました。旧カタログと `customize/schemas.md` からそのページへ案内します。

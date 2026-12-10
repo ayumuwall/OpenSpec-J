@@ -25,6 +25,14 @@ OpenSpec の仕組みや設定方法を尋ねられたときに使います。�
 - プロジェクト固有の情報をエージェントへ伝えるには、`openspec/config.yaml` の `context` に短い文を追加します。文面について利用者の同意を得てから編集します。
 - アーティファクトのワークフローを確認・変更するには、`openspec schemas` でスキーマを一覧表示し、`openspec templates` で各アーティファクトのテンプレートの場所を確認します。
 
+### チェックとアクションを設定する
+
+プロジェクトまたは選択したストアの `openspec/config.yaml` に `lifecycle` を設定します。`actions` にアクションごとの `instructions` を定義します。`title` と `description` は任意です。`triggers` に `on`、`action`（アクション ID）、`mode` を指定します。
+
+アクションを実行したい時点に合わせて `on` を選びます。変更の作成には `change.create.before` または `change.create.completed`、実装には `change.apply.before` または `change.apply.completed`、アーカイブには `change.archive.before` または `change.archive.completed` を使います。作成完了時のアクションは最初の計画アーティファクトを書く前に処理されます。自動実行する場合は `auto`、実行前に確認する場合は `suggest` を指定します。
+
+既存のアクションとトリガーを保持します。編集前に設定案を利用者に確認し、設定後に `openspec lifecycle actions` で検証します。ストアを選択した場合は `--store <id>` を追加します。
+
 ## ストア
 
 ストアは、このマシンに登録された独立した OpenSpec リポジトリです。仕様をコードの外に置くときに使います。コマンド一覧は `openspec store --help` で確認します。多くのコマンドでは `--store <id>` を指定して、現在のプロジェクトに代えてストアで作業できます。

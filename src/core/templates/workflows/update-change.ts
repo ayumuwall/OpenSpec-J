@@ -32,7 +32,7 @@ const APPLY_GUARDRAIL =
   '計画の修正後に停止し、必要なコード変更を示します';
 
 const ARCHIVE_HANDOFF =
-  '`openspec archive "<name>"` でのアーカイブを提案します';
+  '完了した作業を確認し、この変更をアーカイブするよう依頼してください。';
 
 const INTENT_CHANGE_GUARDRAIL =
   '他と重ならない未使用の名前を確認し、`openspec new change "<new-change-name>"` を提案します';
@@ -114,7 +114,7 @@ ${CONTINUE_SCOPE_NOTE}
 6. **次の手順を示す（案内だけを行い、実行しない）**
    - \`existingOutputPaths\` が空で、状態が \`ready\` または \`blocked\` のアーティファクト → ${CONTINUE_NEXT_STEP}。
    - 変更が実装済み（タスクがチェック済み / 適用済み） → コードが修正後の計画と一致しなくなる可能性があります。${APPLY_DELTA_HANDOFF}。
-   - すべてが完了し、実装済み → ${ARCHIVE_HANDOFF}。
+   - すべてが完了し、実装済み → ${ARCHIVE_HANDOFF}
 
 **出力**
 
@@ -216,7 +216,7 @@ ${CONTINUE_SCOPE_NOTE}
 6. **次の手順を示す（案内だけを行い、実行しない）**
    - \`existingOutputPaths\` が空で、状態が \`ready\` または \`blocked\` のアーティファクト → ${CONTINUE_NEXT_STEP}。
    - 変更が実装済み（タスクがチェック済み / 適用済み） → コードが修正後の計画と一致しなくなる可能性があります。${APPLY_DELTA_HANDOFF}。
-   - すべてが完了し、実装済み → ${ARCHIVE_HANDOFF}。
+   - すべてが完了し、実装済み → ${ARCHIVE_HANDOFF}
 
 **出力**
 

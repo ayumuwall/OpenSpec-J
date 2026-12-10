@@ -10,7 +10,7 @@ import { cliProjectRoot, runCLI } from '../helpers/run-cli.js';
 // with its own throwaway home, as the other install tests do.
 
 const ROUTER = 'openspec';
-const REFERENCES = ['references/answers.md', 'references/where-things-stand.md', 'references/without-skills.md'];
+const REFERENCES = ['references/answers.md', 'references/where-things-stand.md'];
 const ROUTER_FILES = ['SKILL.md', ...REFERENCES];
 
 const published = (file: string) => readFileSync(path.join(cliProjectRoot, 'skills', ROUTER, file), 'utf8');
@@ -62,16 +62,20 @@ describe('the router skill and its references', { timeout: 60_000 }, () => {
     await fs.mkdir(path.dirname(file), { recursive: true });
     await fs.writeFile(file, JSON.stringify({ profile: 'custom', workflows }));
   };
-  /** The router as an earlier release left it: an older reference, and SKILL.md recording its digest. */
+  /**
+   * The router as an earlier release left it: an older reference, one this
+   * release no longer ships, and SKILL.md recording their digest.
+   */
   const makeStale = async (folder: string) => {
-    await fs.writeFile(path.join(folder, 'references', 'without-skills.md'), 'An older reference.\n');
+    await fs.writeFile(path.join(folder, 'references', 'answers.md'), 'An older reference.\n');
+    await fs.writeFile(path.join(folder, 'references', 'without-skills.md'), 'A retired reference.\n');
     const skill = path.join(folder, 'SKILL.md');
     await fs.writeFile(skill, readFileSync(skill, 'utf8').replace(/references: "[0-9a-f]+"/, 'references: "000000000000"'));
   };
   /** A reference deleted and another edited by hand, with SKILL.md left as published. */
   const damageReferences = async (folder: string) => {
     await fs.rm(path.join(folder, 'references', 'answers.md'));
-    await fs.appendFile(path.join(folder, 'references', 'without-skills.md'), 'A local edit.\n');
+    await fs.appendFile(path.join(folder, 'references', 'where-things-stand.md'), 'A local edit.\n');
   };
   const expectPublished = (folder: string) => {
     expect(filesIn(folder)).toEqual(ROUTER_FILES);
@@ -96,7 +100,7 @@ describe('the router skill and its references', { timeout: 60_000 }, () => {
       expectPublished(path.join(dir, '.claude', 'skills', ROUTER));
     });
 
-    it('refreshes a stale reference on update', async () => {
+    it('refreshes a stale reference and removes a retired one on update', async () => {
       const dir = await project();
       await cli(dir, 'init', '--scope', 'project', '--tools', 'claude');
       await makeStale(path.join(dir, '.agents', 'skills', ROUTER));
@@ -143,16 +147,17 @@ describe('the router skill and its references', { timeout: 60_000 }, () => {
       expectPublished(path.join(dir, '.agents', 'skills', ROUTER));
     });
 
-    it('directs a fallback proposal to the resolved path in its change directory', async () => {
+    it('stops at a missing proposal skill and preserves the CLI artifact contract', async () => {
       const dir = await project();
       await setWorkflows(['explore']);
       await cli(dir, 'init', '--scope', 'project', '--tools', 'claude');
       const skills = path.join(dir, '.agents', 'skills');
       expect(existsSync(path.join(skills, 'openspec-propose'))).toBe(false);
-      const reference = await fs.readFile(path.join(skills, ROUTER, 'references', 'without-skills.md'), 'utf8');
-      expect(reference).toContain('`resolvedOutputPath` に保存');
-      expect(reference).toContain('具体的な保存先を `changeDir` 内から選びます');
-      expect(reference).not.toContain('`outputPath`');
+      const router = await fs.readFile(path.join(skills, ROUTER, 'SKILL.md'), 'utf8');
+      expect(router).toContain('必要なスキルが使えない場合は、その手順で停止します');
+      expect(router).toContain('`openspec config profile`');
+      expect(router).toContain('`openspec update`');
+      expect(existsSync(path.join(skills, ROUTER, 'references', 'without-skills.md'))).toBe(false);
 
       const change = 'router-fallback';
       await cli(dir, 'new', 'change', change);
@@ -200,7 +205,7 @@ describe('the router skill and its references', { timeout: 60_000 }, () => {
       expectPublished(globalRouter());
     });
 
-    it('refreshes a stale reference, keeps the router on a custom profile, and removes it with the last workflow', async () => {
+    it('refreshes a stale reference, removes a retired one, keeps the router on a custom profile, and removes it with the last workflow', async () => {
       const dir = await project();
       await cli(dir, 'init', '--scope', 'global', '--tools', 'claude');
       await makeStale(globalRouter());

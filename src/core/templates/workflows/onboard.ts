@@ -7,12 +7,8 @@
 import type { SkillTemplate, CommandTemplate } from '../types.js';
 import { STORE_SELECTION_GUIDANCE } from './store-selection.js';
 import { PROJECT_ROOT_GUARD } from './project-root.js';
+import { CREATE_PROJECT_CHECK, CREATE_BEFORE_CHECKPOINT, CREATE_COMPLETED_CHECKPOINT } from './create-checkpoint.js';
 
-/**
- * The tutorial names other workflows throughout. Which of them exist depends
- * on the profile, but the text is the same for every profile, so each mention
- * says what to do when that skill is not installed.
- */
 const EXPLORE_MODE_NOTE =
   '変更を実装する前に、探索を通じて疑問点を整理してください。';
 
@@ -193,6 +189,8 @@ ${EXPLORE_MODE_NOTE}
 
 ## フェーズ 4: 変更を作成
 
+既存の変更を続ける場合は、このフェーズを省略します。その変更のステータスに沿ってチュートリアルを再開してください。
+
 **説明:**
 \`\`\`
 ## 変更を作成
@@ -202,26 +200,18 @@ OpenSpec の "change" は作業のための箱です。\`openspec/changes/<name>
 では、このタスク用に 1 つ作成します。
 \`\`\`
 
-**実行:** kebab-case 名で change を作成:
+**実行:** ${CREATE_PROJECT_CHECK}
+
+${CREATE_BEFORE_CHECKPOINT}
+
+作業内容からケバブケースの名前を決め、変更を作成します。
 \`\`\`bash
-openspec new change "<derived-name>"
+openspec new change "<name>"
 \`\`\`
 
-**表示:**
-\`\`\`
-作成済み: <status JSON の changeRoot>
+${CREATE_COMPLETED_CHECKPOINT}
 
-フォルダー構造:
-\`\`\`
-<changeRoot>/
-├── proposal.md    ← なぜ行うか（空。これから埋める）
-├── design.md      ← どう作るか（空）
-├── specs/         ← 詳細な要件（空）
-└── tasks.md       ← 実装チェックリスト（空）
-\`\`\`
-
-では最初のアーティファクト、proposal を作りましょう。
-\`\`\`
+**表示:** \`openspec status --change "<name>" --json\` を実行します。新しい \`changeRoot\` とその中の \`.openspec.yaml\` をユーザーに示します。スキーマのアーティファクト一覧を使い、計画段階で作成するファイルを説明してください。
 
 ---
 
@@ -440,28 +430,11 @@ design です:
 各タスクを実装しながらチェックを付けていきます。タスクごとに宣言し、必要なら specs/design に触れます。
 \`\`\`
 
-**実行:** 各タスクで:
+**実行:** 対象の変更と選択済みのストアで、導入済みの \`/opsx:apply\` ワークフローに従います。作業中はタスクの開始を伝え、実装の基になった仕様や設計上の判断があれば短く説明します。
 
-1. 「タスク N に取り組み中: [説明]」と宣言
-2. コードベースに実装
-3. specs/design を自然に参照: 「spec では X とあるので Y を実装」
-4. tasks.md を更新: \`- [ ]\` → \`- [x]\`
-5. 簡単なステータス: 「✓ タスク N 完了」
+Apply が一時停止したりブロックされたりした場合は、どこで止まったかを伝えて待ちます。Apply が使えない場合は \`openspec config profile\` と \`openspec update\` で有効にする方法を案内し、チュートリアルをここで一時停止します。
 
-説明は軽く。コードの一行ごとに講義しない。
-
-すべて完了したら:
-
-\`\`\`
-## 実装完了
-
-すべてのタスクが完了しました:
-- [x] タスク 1
-- [x] タスク 2
-- [x] ...
-
-変更の実装が完了しました。最後にアーカイブします。
-\`\`\`
+Apply が完了を報告したら作業を要約し、Archive を案内します。
 
 ---
 
@@ -471,31 +444,23 @@ design です:
 \`\`\`
 ## アーカイブ中
 
-変更が完了したらアーカイブする。\`openspec/changes/\` から \`openspec/changes/archive/<target-name>/\` に移動される。
+変更が完了したらアーカイブします。アーカイブのワークフローは変更の仕様差分を本仕様へ統合するか確認し、変更をアーカイブフォルダへ移動します。
 
 アーカイブは意思決定の履歴になる。後から「なぜそう作ったか」を参照できる。
 \`\`\`
 
-**実行:** 変更をアーカイブします（\`--yes\` はツール呼び出しからは回答できない確認プロンプトへ応答します）:
-\`\`\`bash
-openspec archive "<name>" --yes
-\`\`\`
-
-**表示:**
-\`\`\`
-アーカイブ先: \`<planningHome.changesDir>/archive/<target-name>/\`（target-nameには本日の日付を付けます。すでに \`YYYY-MM-DD-\` で始まる場合はそのまま使い、日付を重ねません）
-
-この変更はプロジェクト履歴の一部になりました。コードはコードベースに入り、意思決定の記録も保持されています。
-\`\`\`
+**実行:** \`/opsx:archive\` ワークフローで変更をアーカイブします。結果を要約し、変更がまだ開いていれば残りの作業を伝えます。スキルが使えない場合は \`openspec config profile\`、続けて \`openspec update\` を実行して追加する方法を案内します。別の手段でアーカイブしません。
 
 ---
 
 ## フェーズ 11: 振り返りと次のステップ
 
+次の例を参考に、完了した手順と残っている作業を説明します。
+
 \`\`\`
 ## 完了しました！
 
-OpenSpec の完全なサイクルを完了しました:
+OpenSpec のワークフローを振り返ります。
 
 1. **Explore** - 問題を考え抜いた
 2. **New** - change の入れ物を作成した

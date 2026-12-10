@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  getApplyChangeSkillTemplate,
+  getOpsxApplyCommandTemplate,
   getUpdateChangeSkillTemplate,
   getOpsxUpdateCommandTemplate,
 } from '../../../src/core/templates/skill-templates.js';
@@ -336,11 +338,19 @@ describe('update-change templates', () => {
   });
 
   it('ends with next-step guidance and never acts on it (3.5)', () => {
+    const completedArchiveHandoff = '完了した作業を確認し、この変更のアーカイブを依頼してください。';
+
     for (const [label, body] of bodies) {
       expect(body, label).toContain('案内だけを行い、実行しない');
-      expect(body, label).toContain('openspec archive "<name>"');
+      expect(body, label).toMatch(
+        /^   - すべてが完了し、実装済み → 完了した作業を確認し、この変更をアーカイブするよう依頼してください。$/m
+      );
+      expect(body, label).not.toContain('openspec archive');
       expect(body, label).toContain('コードが修正後の計画と一致しなくなる可能性があります');
     }
+
+    expect(getApplyChangeSkillTemplate().instructions).toContain(completedArchiveHandoff);
+    expect(getOpsxApplyCommandTemplate().content).toContain(completedArchiveHandoff);
   });
 
   it('shows the next ready artifact and how to get its instructions', () => {

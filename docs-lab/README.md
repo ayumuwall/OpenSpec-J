@@ -12,7 +12,7 @@ docs-lab の各ページは、既存文を流用せず一から執筆します�
 
 ## 構造ルール
 
-**フォルダは担当領域を表します。** 各ページは`start/`、`guides/`、`customize/`、`multi-repo/`、`reference/`、`help/`のいずれかに置きます。ルートに置くのは、この README、`message-map.md`、`sources.md`だけです。
+**フォルダは担当領域を表します。** 各ページは`start/`、`guides/`、`customize/`、`multi-repo/`、`reference/`、`community/`、`help/`のいずれかに置きます。ルートに置くのは、この README、`message-map.md`、`sources.md`だけです。
 
 多くのフォルダは、サイドバーの 1 グループに対応します。`guides/`は Guides グループとして公開し、Understanding OpenSpec、Using OpenSpec、Adopting OpenSpec の 3 グループを既定で展開します。現在は執筆が終わっていないため、Guides 全体を`website/docs.sync.config.mjs`でコメントアウトしています。非公開中のガイドへのリンクは、一覧へ戻すまで GitHub 上の原稿を開きます。
 
@@ -112,11 +112,17 @@ Reference 内のページ名には 3 つの規則があります。グループ�
 | -------------------------------------------------------------- | ----------------------------------------------------- |
 | [Migrating from the legacy workflow](help/legacy/migration.md) | レガシーな `/openspec:*` コマンドから OPSX への移行。 |
 
+### コミュニティ：スキーマの例とプロジェクト
+
+| ページ | 役割 |
+|---|---|
+| [コミュニティ](community/index.md) | OpenSpec コミュニティが作成したワークフローとツールを探す。 |
+
 ## 古いドキュメント
 
 `docs/`は旧ドキュメントです。docs-lab がその範囲をすべてカバーした時点で削除します。文章は AI 生成文の寄せ集めになっているため流用せず、事実確認の資料としてだけ使います。
 
-削除までは`docs/`を変更しません。修正は docs-lab へ反映します。
+削除までは`docs/`を変更しません。修正は docs-lab へ反映します。移行済みのコミュニティカタログには GitHub 上の既存パスと見出しを残し、公開済みのコミュニティページへ案内します。
 
 [`sources.md`](sources.md)には、旧`docs/`の各ページと docs-lab での移行先を記録します。執筆時は参照資料の一覧として、切り替え時はリダイレクト一覧として使います。切り替え手順は[Cutover](sources.md#cutover)を参照してください。
 

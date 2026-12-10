@@ -39,6 +39,7 @@ import {
   type ReferenceIndexEntry,
 } from '../../core/references.js';
 import { readRegistrySnapshot } from '../../core/store/registry.js';
+import { loadOperationLifecycle, type OperationLifecycleFields } from '../../core/lifecycle.js';
 import {
   loadOperationInputs,
   readProjectConfig,
@@ -50,6 +51,7 @@ import {
   type TaskItem,
   type ApplyInstructions,
   type ArchiveInstructions,
+  type CreateInstructions,
 } from './shared.js';
 import { parseLocatedTaskLines, type ParsedTask } from '../../utils/task-progress.js';
 import { METADATA_FILENAME } from '../../utils/change-metadata.js';
@@ -724,11 +726,14 @@ export async function applyInstructionsCommand(options: ApplyInstructionsOptions
     // One parsed config snapshot supplies schema fallback, references, context,
     // and operation guidance for this command.
     const { projectConfig, references } = await loadRootConfigContext(root);
-    const instructions = await generateApplyInstructions(projectRoot, changeName, options.schema, {
-      planningHome,
-      references,
-      projectConfig,
-  });
+    const instructions: ApplyInstructions = {
+      ...(await generateApplyInstructions(projectRoot, changeName, options.schema, {
+        planningHome,
+        references,
+        projectConfig,
+      })),
+      ...loadOperationLifecycle(root, 'apply'),
+    };
 
     spinner?.stop();
 
@@ -820,6 +825,7 @@ export function printApplyInstructionsText(instructions: ApplyInstructions): voi
   console.log();
 
   printOperationInputsText(instructions);
+  printLifecycleText(instructions);
 }
 
 export function generateArchiveInstructions(
@@ -854,7 +860,10 @@ export async function archiveInstructionsCommand(
       { newChangeHint: withStoreFlag(root, 'openspec new change <name>') }
     );
     const projectConfig = readProjectConfig(root.path);
-    const instructions = generateArchiveInstructions(changeName, projectConfig);
+    const instructions: ArchiveInstructions = {
+      ...generateArchiveInstructions(changeName, projectConfig),
+      ...loadOperationLifecycle(root, 'archive'),
+    };
 
     spinner?.stop();
 
@@ -874,6 +883,73 @@ export function printArchiveInstructionsText(instructions: ArchiveInstructions):
   console.log(`## アーカイブ入力: ${instructions.changeName}`);
   console.log();
   printOperationInputsText(instructions);
+  printLifecycleText(instructions);
+}
+
+/**
+ * `openspec instructions create` は変更作成時の入力を返す。
+ * 変更を指定せず、解決したルートのコンテキストと作成時アクションを使う。
+ */
+export async function createInstructionsCommand(
+  options: Pick<InstructionsOptions, 'store' | 'storePath' | 'json'>
+): Promise<void> {
+  // 作成ワークフローでプロジェクトを確認できるよう、`openspec context` と同じく
+  // 暗黙のルートを解決せず、ルートが見つからないことを報告する。
+  const root = await resolveRootForCommand(options, {
+    json: options.json,
+    failurePayload: { root: null },
+    allowImplicitRoot: false,
+  });
+  if (!root) {
+    return;
+  }
+
+  // 作成では操作ガイダンスを使わず、プロジェクトのコンテキストだけを共有する。
+  const context = readProjectConfig(root.path)?.context;
+  const instructions: CreateInstructions = {
+    ...(context !== undefined && context.trim().length > 0 ? { context } : {}),
+    ...loadOperationLifecycle(root, 'create'),
+  };
+
+  if (options.json) {
+    console.log(JSON.stringify({ ...instructions, root: toRootOutput(root) }, null, 2));
+    return;
+  }
+
+  console.log('## 変更作成の入力');
+  console.log();
+  printOperationInputsText(instructions);
+  printLifecycleText(instructions);
+}
+
+function printLifecycleText(fields: OperationLifecycleFields): void {
+  if (fields.lifecycleError) {
+    console.log('### ライフサイクル設定エラー');
+    for (const issue of fields.lifecycleError.issues) {
+      console.log(`- ${issue}`);
+    }
+    console.log(`修正方法: ${fields.lifecycleError.fix}`);
+    console.log();
+    return;
+  }
+  if (!fields.lifecycle) {
+    return;
+  }
+  console.log('### ライフサイクルアクション');
+  for (const checkpoint of ['before', 'completed'] as const) {
+    for (const action of fields.lifecycle[checkpoint] ?? []) {
+      console.log(`- ${checkpoint}: ${action.id} (${action.mode}): ${sanitizeInline(action.title, Infinity)}`);
+      if (action.description) {
+        console.log(`  ${sanitizeInline(action.description, Infinity)}`);
+      }
+      for (const line of action.instructions.split('\n')) {
+        console.log(`  | ${line}`);
+      }
+    }
+  }
+  console.log();
+  console.log(fields.lifecycle.handling);
+  console.log();
 }
 
 function printOperationInputsText(inputs: {

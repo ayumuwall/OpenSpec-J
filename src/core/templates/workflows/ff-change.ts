@@ -7,6 +7,7 @@
 import type { SkillTemplate, CommandTemplate } from '../types.js';
 import { STORE_SELECTION_GUIDANCE } from './store-selection.js';
 import { PROJECT_ROOT_GUARD } from './project-root.js';
+import { CREATE_PROJECT_CHECK, CREATE_BEFORE_CHECKPOINT, CREATE_COMPLETED_CHECKPOINT } from './create-checkpoint.js';
 
 const SKILL_APPLY_HANDOFF =
   '計画のレビュー準備ができました。準備が整ったら、計画の適用を依頼してください。';
@@ -37,11 +38,18 @@ ${PROJECT_ROOT_GUARD}
 
 **重要**: ユーザーが何を構築したいのかを理解せずに先に進まないでください。
 
-2. **変更ディレクトリを作成します**
+2. **必要に応じて変更を作成します**
+
+   既存の変更を続ける場合は手順 3 に進みます。
+
+   ${CREATE_PROJECT_CHECK}
+
+   ${CREATE_BEFORE_CHECKPOINT}
+
    \`\`\`bash
    openspec new change "<name>"
    \`\`\`
-これにより、CLI によって解決される計画ホームに足場の変更が作成されます。
+   ${CREATE_COMPLETED_CHECKPOINT}
 
 3. **アーティファクトのビルド順序を取得**
    \`\`\`bash
@@ -157,11 +165,18 @@ ${PROJECT_ROOT_GUARD}
 
 **重要**: ユーザーが何を構築したいのかを理解せずに先に進まないでください。
 
-2. **変更ディレクトリを作成します**
+2. **必要に応じて変更を作成します**
+
+   既存の変更を続ける場合は手順 3 に進みます。
+
+   ${CREATE_PROJECT_CHECK}
+
+   ${CREATE_BEFORE_CHECKPOINT}
+
    \`\`\`bash
    openspec new change "<name>"
    \`\`\`
-これにより、CLI によって解決される計画ホームに足場の変更が作成されます。
+   ${CREATE_COMPLETED_CHECKPOINT}
 
 3. **アーティファクトのビルド順序を取得**
    \`\`\`bash

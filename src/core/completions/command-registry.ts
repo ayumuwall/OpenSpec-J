@@ -255,7 +255,7 @@ export const COMMAND_REGISTRY: CommandDefinition[] = [
   },
   {
     name: 'instructions',
-    description: 'アーティファクト作成、適用、アーカイブ用の補足付き指示を出力',
+    description: 'アーティファクト、変更の作成、適用、アーカイブ用の補足付き指示を出力',
     acceptsPositional: true,
     positionals: [{ name: 'artifact', optional: true }],
     flags: [
@@ -271,6 +271,26 @@ export const COMMAND_REGISTRY: CommandDefinition[] = [
       },
       COMMON_FLAGS.json,
       COMMON_FLAGS.store,
+    ],
+  },
+  {
+    name: 'lifecycle',
+    description: 'ワークフローのフックに設定したライフサイクルアクションを確認',
+    flags: [],
+    subcommands: [
+      {
+        name: 'actions',
+        description: 'ライフサイクルアクションをフックごとに表示（読み取り専用）',
+        flags: [
+          {
+            name: 'at',
+            description: '指定したフックのアクションをトリガー順に表示',
+            takesValue: true,
+          },
+          COMMON_FLAGS.json,
+          COMMON_FLAGS.store,
+        ],
+      },
     ],
   },
   {

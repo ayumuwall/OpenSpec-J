@@ -118,12 +118,14 @@ deno install --global \
 
 ### Nix
 
-OpenSpec リポジトリには Nix flake が含まれています。プロファイルへインストールします。
+OpenSpec リポジトリには Nix flake が含まれています。プロファイルへ追加します。
 ターミナルで次を実行します。
 
 ```bash
-nix profile install github:ayumuwall/OpenSpec-J
+nix profile add github:ayumuwall/OpenSpec-J
 ```
+
+`add` を利用できない場合は `nix profile install github:ayumuwall/OpenSpec-J` を実行してください。
 
 インストールせず、先に一度だけ実行することもできます。
 
@@ -251,12 +253,15 @@ brew upgrade ayumuwall/tap/openspec-j
 openspec update
 ```
 
-新しい CLI が公開されている場合、[`openspec update`](../reference/cli.md#openspec-update)が通知し、そのままインストールできます。CLI の更新はマシンごとに一度だけ必要です。実行するたびに、自動では更新されないスキルも更新します。グローバルスキルは、どのフォルダからでも一度実行すれば更新できます。最新なら `✓ このマシンのスキル7個は最新です（v2.2.0）` と表示されます。プロジェクト内にスキルを保持している場合は、各プロジェクトで実行してください。最新なら `✓ 設定済みのツール2件はすべて最新です（v2.2.0）` と表示されます（2ツールを設定した場合）。
+[`openspec update`](../reference/cli.md#openspec-update) は CLI の新版を確認し、インストールを案内します。自動更新されないスキルも、このコマンドで更新できます。
+
+- **グローバルスキル**：プロジェクトの外で `openspec update` を一度実行します。
+- **プロジェクト内のスキル**：スキルを保持するプロジェクトごとに `openspec update` を実行します。
 
 > [!WARNING]
 > 単体実行版は `openspec install` で同じ場所へ更新します。`openspec update` が新版を通知します。
 > Deno では、[Deno のインストール](#deno)を`-f`付きで再実行してください。このフラグがないと、
-> インストール済みのコマンドを上書きしません。Nix では`nix profile upgrade openspec`を使用します。
+> インストール済みのコマンドを上書きしません。Nix では`nix profile upgrade OpenSpec-J`を使用します。
 
 > [!NOTE]
 > npm のグローバルインストールは、1 つの Node.js 環境に属します。nvm で Node.js のバージョンを
@@ -280,7 +285,7 @@ openspec completion uninstall
 npm uninstall -g @ayumuwall/openspec
 ```
 
-Homebrew では`brew uninstall openspec-j`、Deno では`deno uninstall --global openspec`、Nix では`nix profile remove openspec`を実行します。
+Homebrew では`brew uninstall openspec-j`、Deno では`deno uninstall --global openspec`、Nix では`nix profile remove OpenSpec-J`を実行します。
 これでシェルから`openspec`が見つからなくなります。
 
 **3. 残ったファイルを削除するか、そのまま保持する。**

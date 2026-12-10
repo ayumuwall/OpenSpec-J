@@ -2,6 +2,46 @@
 
 OpenSpec-J（Fission-AI/OpenSpec の日本語フォーク）の公式変更履歴です。本プロジェクトで行った変更は **[OpenSpec-J]** タグで記載しています。
 
+## 2.3.0
+
+- **[OpenSpec-J]** OpenSpec v2.3.0 を取り込み、ライフサイクルアクションの CLI 表示、スキルの指示、ドキュメントを日本語化
+
+### マイナー変更
+
+- [#2333](https://github.com/Fission-AI/OpenSpec/pull/2333) [`5ef1c35`](https://github.com/Fission-AI/OpenSpec/commit/5ef1c351f2e66fff6a15a39d61b352746afd57b0) [@TabishB](https://github.com/TabishB) に感謝します。 変更を作成する各ワークフローで、作成の前後に独自のアクションを実行できます。新しい `change.create.completed` フックは、変更が作成された直後、計画用のアーティファクトを書き込む前に実行されます。既存の変更を続けるときは、作成時のフックをどちらも実行しません。
+
+  オンボーディングの実装工程は Apply と同じ手順に従います。変更を1件だけアーカイブする操作を取り消すと、アーカイブ前のアクションを実行しません。アップグレード後は `openspec update` でインストール済みのスキルを更新してください。
+
+- [#2305](https://github.com/Fission-AI/OpenSpec/pull/2305) [`dff0188`](https://github.com/Fission-AI/OpenSpec/commit/dff0188f8bfb526cd19390331fc3dfb10381fb88) [@TabishB](https://github.com/TabishB) に感謝します。 ライフサイクルアクションの基盤を追加しました。`openspec/config.yaml` の `lifecycle:` に名前付きの指示を定義し、`suggest` または `auto` モードで `change.create.before`、`change.apply.before`、`change.apply.completed`、`change.archive.before`、`change.archive.completed`、独自の `custom.*` フックへ割り当てられます。OpenSpec が該当するアクションを特定し、エージェントが指示を処理します。
+
+  設定を確認するには `openspec lifecycle actions` を実行します。独自のスキルやオーケストレーターからは `openspec lifecycle actions --at <hook> --json` を使えます。`openspec instructions create|apply|archive --json` は該当するアクションを任意の `lifecycle` フィールドで返し、`openspec validate --all` は `lifecycle:` ブロックを検証します。`lifecycle:` がないプロジェクトの動作は従来どおりです。設定が無効でも、ほかのコマンドは実行できます。
+
+- [#2306](https://github.com/Fission-AI/OpenSpec/pull/2306) [`cd541a0`](https://github.com/Fission-AI/OpenSpec/commit/cd541a0ca084522f178e95e18ba250b21fb3a7f7) [@TabishB](https://github.com/TabishB) に感謝します。 Apply のライフサイクルアクションに対応しました。Apply スキルと `/opsx:apply` はコード編集前に `change.apply.before` を一度処理し、実装が完了した時点で `change.apply.completed` を処理します。タスクを追跡する場合は `all_done` に達した時点、追跡しないスキーマでは実装を中断せずに終えた時点です。アクションは既存の `openspec instructions apply` の応答に含まれます。該当する設定がなければ CLI 呼び出しは増えません。Verify ではこれらのアクションを処理しません。`openspec update` でインストール済みのスキルを更新してください。
+
+- [#2307](https://github.com/Fission-AI/OpenSpec/pull/2307) [`c56078d`](https://github.com/Fission-AI/OpenSpec/commit/c56078dc268933df5675017d4f9628b1aee609dd) [@TabishB](https://github.com/TabishB) に感謝します。 変更の作成とアーカイブの前後でライフサイクルアクションを処理できます。propose と new（スキルおよび `/opsx:propose`、`/opsx:new`）は変更の作成前に `change.create.before` を処理します。archive と bulk-archive は各変更について、仕様の同期や移動の前に `change.archive.before`、アーカイブ先への移動後に `change.archive.completed` を処理します。propose は `openspec instructions create` からプロジェクトのコンテキストを取得し、new もこのコマンドでプロジェクトを確認します。該当する設定がない場合の CLI 呼び出しは増えません。`openspec instructions create` は OpenSpec のルートが見つからない場合に、その旨を報告します。`openspec update` でインストール済みのスキルを更新してください。
+
+### パッチ変更
+
+- [#2326](https://github.com/Fission-AI/OpenSpec/pull/2326) [`2e45309`](https://github.com/Fission-AI/OpenSpec/commit/2e4530942fc7f252e38bd03ff28c7e0b830aeb3c) [@TabishB](https://github.com/TabishB) に感謝します。 update スキルがアーカイブのワークフローの代わりに `openspec archive` を案内する問題を修正しました。アーカイブスキルなら調整できる仕様変更でも、CLI が拒否する場合があります。
+
+  `openspec archive` の決定的な仕様マージは保守段階に入りました。不具合は引き続き修正します。既存のワークフローはそのまま使えます。
+
+  今後の方針は [#2033](https://github.com/Fission-AI/OpenSpec/issues/2033) を参照してください。
+
+- [#2338](https://github.com/Fission-AI/OpenSpec/pull/2338) [`a7b03e9`](https://github.com/Fission-AI/OpenSpec/commit/a7b03e92479017589765907c5570360f68fa5031) [@TabishB](https://github.com/TabishB) に感謝します。 Windows のコマンドインジェクションに関する問題を修正するため、`cross-spawn` を 7.1.2 に更新しました。詳細は [GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m) を参照してください。
+
+- [#2328](https://github.com/Fission-AI/OpenSpec/pull/2328) [`7b4b1d3`](https://github.com/Fission-AI/OpenSpec/commit/7b4b1d3b73d2c2c897b8245333b4954d3ed88192) [@TabishB](https://github.com/TabishB) に感謝します。 `/openspec` の処理に必要なスキルが未インストールの場合は、インストール方法を案内します。
+
+  複数の工程を含む依頼は順に処理し、必要なスキルが見つからない最初の工程で止まります。完了済みの作業は保持します。
+
+  オンボーディングは通常の変更と同じアーカイブ手順を使い、完了した作業を正確に要約します。
+
+  `openspec update` で最新のスキルの指示を取得できます。CLI コマンドとプロファイルは従来どおりです。
+
+- [#2332](https://github.com/Fission-AI/OpenSpec/pull/2332) [`0671026`](https://github.com/Fission-AI/OpenSpec/commit/0671026bfce6d03f511d7efbf375bd54692bf397) [@TabishB](https://github.com/TabishB) に感謝します。 ### 不具合修正
+
+  - **プロジェクト内のスキルを使うプロジェクトで `openspec update` を実行しても、グローバルスキルは変更されません。** グローバルスキルを更新する場合は、そのプロジェクトの外で `openspec update` を実行してください。
+
 ## 2.2.0
 
 - **[OpenSpec-J]** OpenSpec v2.2.0 を取り込み、`/openspec` ルーターと参照ファイル、変更された CLI の案内を日本語化

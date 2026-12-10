@@ -165,6 +165,10 @@ export async function findSpecUpdates(changeDir: string, mainSpecsDir: string): 
 /**
  * Build an updated spec by applying delta operations.
  * Returns the rebuilt content and counts of operations.
+ *
+ * 固定ルールによる仕様マージは保守段階にある。互換性を維持し、不具合を修正する。
+ * マージ機能は追加しない。今後の方針は次を参照。
+ * https://github.com/Fission-AI/OpenSpec/issues/2033.
  */
 export async function buildUpdatedSpec(
   update: SpecUpdate,

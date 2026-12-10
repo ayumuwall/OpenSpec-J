@@ -195,11 +195,13 @@ bun add -g @ayumuwall/openspec@latest
 nix run github:ayumuwall/OpenSpec-J -- init
 ```
 
-プロファイルにインストールします:
+プロファイルに追加します。
 
 ```bash
-nix profile install github:ayumuwall/OpenSpec-J
+nix profile add github:ayumuwall/OpenSpec-J
 ```
+
+`add` を利用できない場合は `nix profile install github:ayumuwall/OpenSpec-J` を実行してください。
 
 `flake.nix` に開発環境として追加します:
 
@@ -234,7 +236,7 @@ openspec --version
 
 ## 更新
 
-単体実行版は [インストールコマンド](#install)を再実行して CLI を更新します。パッケージマネージャー版は `npm install -g @ayumuwall/openspec@latest` か、pnpm・yarn・bun の同等のコマンドを使います。その後、各プロジェクトの生成済みファイルを更新します。
+単体実行版は [インストールコマンド](#install)を再実行して CLI を更新します。パッケージマネージャー版は `npm install -g @ayumuwall/openspec@latest` か、pnpm・yarn・bun の同等のコマンドを使います。Nix では `nix profile upgrade OpenSpec-J` を実行します。インストールコマンドを再実行した場合は、導入済みのバージョンが残ります。その後、各プロジェクトの生成済みファイルを更新します。
 
 ```bash
 openspec update   # 各プロジェクト内で実行します
@@ -253,6 +255,8 @@ openspec update   # 各プロジェクト内で実行します
 ```bash
 npm uninstall -g @ayumuwall/openspec   # または pnpm rm -g / yarn global remove / bun rm -g
 ```
+
+Nix では `nix profile remove OpenSpec-J` を実行します。
 
 単体実行版は、書き込み可能な場合、組み込みスキーマをデータディレクトリへ保存します。macOS / Linux は `~/.local/share/openspec/binary-schemas`、Windows は `%LOCALAPPDATA%\openspec\binary-schemas` です。これも削除できます。
 

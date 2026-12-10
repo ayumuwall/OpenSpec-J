@@ -4,6 +4,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { existsSync, promises as fs } from 'fs';
 import type { ArchiveOptions } from '../core/archive.js';
+import type { LifecycleActionsOptions } from '../commands/lifecycle.js';
 import { registerSpecCommand } from './commands/spec.js';
 import { registerConfigCommand } from './commands/config.js';
 import { registerSchemaCommand } from './commands/schema.js';
@@ -616,6 +617,10 @@ changeCmd
 program
   .command('archive [change-name]')
   .description('完了した変更をアーカイブし、本仕様を更新')
+  .addHelpText(
+    'after',
+    '\nAI エージェントを使う場合は、アーカイブスキルを使ってください。CLI の固定ルールによる仕様マージは保守段階にあります。既存の CLI ワークフローは引き続き利用できます。\nhttps://github.com/Fission-AI/OpenSpec/issues/2033'
+  )
   .option('-y, --yes', '確認プロンプトをスキップ')
   .option('--skip-specs', '仕様更新処理をスキップ（インフラ、ツール、ドキュメントのみの変更に有用）')
   .option('--no-validate', '検証をスキップ（非推奨、確認が必要）')
@@ -815,7 +820,7 @@ program
 // Instructions command
 program
   .command('instructions [artifact]')
-  .description('アーティファクト作成、適用、アーカイブ用の補足付き指示を出力')
+  .description('アーティファクト、変更の作成、適用、アーカイブ用の補足付き指示を出力')
   .option('--change <id>', '変更名')
   .option('--schema <name>', 'スキーマを上書き（config.yaml から自動検出）')
   .option('--json', 'JSON で出力')
@@ -823,10 +828,18 @@ program
   .addOption(hiddenStorePathOption())
   .action(async (artifactId: string | undefined, options: InstructionsOptions) => {
     try {
-      const { applyInstructionsCommand, archiveInstructionsCommand, instructionsCommand } =
-        await import('../commands/workflow/instructions.js');
+      const {
+        applyInstructionsCommand,
+        archiveInstructionsCommand,
+        createInstructionsCommand,
+        instructionsCommand,
+      } = await import('../commands/workflow/instructions.js');
       // Workflow instruction surfaces are reserved command branches, not artifacts.
-      if (artifactId === 'apply') {
+      // `create` は --change や --schema が指定されるとアーティファクト名として扱う。
+      // カスタムスキーマでは同名のアーティファクトを定義できる。
+      if (artifactId === 'create' && !options.change && !options.schema) {
+        await createInstructionsCommand(options);
+      } else if (artifactId === 'apply') {
         await applyInstructionsCommand(options);
       } else if (artifactId === 'archive') {
         await archiveInstructionsCommand(options);
@@ -835,6 +848,32 @@ program
       }
     } catch (error) {
       await failWithError(error, { enabled: options.json, fallbackCode: 'change_error' });
+      process.exit(1);
+    }
+  });
+
+// ライフサイクルコマンド
+const lifecycleCmd = program
+  .command('lifecycle')
+  .description('ワークフローのフックに設定したライフサイクルアクションを確認');
+
+lifecycleCmd
+  .command('actions')
+  .description('ライフサイクルアクションをフックごとに表示（読み取り専用）')
+  .option('--at <hook>', '指定したフックのアクションをトリガー順に表示')
+  .option('--json', 'JSON で出力')
+  .option('--store <id>', STORE_OPTION_DESCRIPTION)
+  .addOption(hiddenStorePathOption())
+  .action(async (options: LifecycleActionsOptions) => {
+    try {
+      const { lifecycleActionsCommand } = await import('../commands/lifecycle.js');
+      await lifecycleActionsCommand(options);
+    } catch (error) {
+      await failWithError(error, {
+        enabled: options.json,
+        payload: options.at !== undefined ? { hook: options.at } : undefined,
+        fallbackCode: 'lifecycle_error',
+      });
       process.exit(1);
     }
   });

@@ -209,28 +209,31 @@ describe('propose project context', () => {
     return body.slice(body.indexOf('**プロジェクトコンテキストを読み込む**'), body.indexOf('**ワークフロー スキーマを決定する**'));
   }
 
-  it('reads the resolved root and keeps explicit store selection', () => {
+  it('reads the resolved root from the create read and keeps explicit store selection', () => {
     for (const [label, body] of proposeBodies) {
       const section = contextSection(body);
-      expect(section, label).toContain('`openspec context --json`');
-      expect(section, label).toContain('`openspec context --json --store "<store-id>"`');
+      expect(section, label).toContain('`openspec instructions create --json`');
+      expect(section, label).toContain('`openspec instructions create --json --store "<store-id>"`');
       expect(section, label).toContain('返された `root.path`');
-      expect(section, label).toContain('`<root.path>/openspec/config.yaml`');
-      expect(section, label).toContain('`root.path` が解決できた場合だけ');
     }
   });
 
-  it('matches config precedence and field validation', () => {
+  it('takes project context from the CLI instead of reading config by hand', () => {
     for (const [label, body] of proposeBodies) {
       const section = contextSection(body);
-      expect(section, label).toContain('`config.yml` を使うのは `config.yaml` が存在しない場合だけ');
-      expect(section, label).toContain('どちらもなければ、プロジェクトコンテキストなしで続行');
-      expect(section, label).toContain('`config.yaml` が読み取れない、または無効な場合に `config.yml` へ切り替えてはいけません');
-      expect(section, label).toContain('YAML オブジェクトとして解析でき');
-      expect(section, label).toContain('`context` が UTF-8');
-      expect(section, label).toContain(`UTF-8 で ${MAX_CONTEXT_SIZE.toLocaleString('en-US')} バイト以下の文字列`);
-      expect(section, label).toContain('前に適用します');
-      expect(section, label).toContain('読み取り・解析に失敗した場合、または `context` が無効・上限超過の場合は、プロジェクトコンテキストなしで続行');
+      expect(section, label).toContain('`context`：プロジェクトの背景');
+      expect(section, label).not.toContain('config.yaml');
+      expect(section, label).not.toContain('config.yml');
+      expect(body, label).not.toContain(`UTF-8 で ${MAX_CONTEXT_SIZE.toLocaleString('en-US')} バイト以下の文字列`);
+    }
+  });
+
+  it('falls back to openspec context on a CLI without instructions create', () => {
+    for (const [label, body] of proposeBodies) {
+      const section = contextSection(body);
+      expect(section, label).toContain('JSON に `root` がなければ、`instructions create` に未対応の CLI');
+      expect(section, label).toContain('同じ方法で `openspec context --json` を実行');
+      expect(section, label).toContain('計画前のコンテキストとライフサイクルアクションなしで進めます');
     }
   });
 
@@ -242,7 +245,7 @@ describe('propose project context', () => {
       expect(section, label).toContain('`openspec init` を案内');
       expect(section, label).toContain('ユーザーが初期化を依頼するまで待って');
       expect(section, label).toContain('自動で初期化したり `openspec new change` を実行したりしてはいけません');
-      expect(section, label).toContain('初期化後は、このコンテキスト確認を再実行してから進めます');
+      expect(section, label).toContain('初期化後は、この確認を再実行してから進めます');
       expect(body, label).not.toContain('resolve the implicit root');
     }
   });
@@ -250,7 +253,7 @@ describe('propose project context', () => {
   it('preserves the selected store on resolution failures', () => {
     for (const [label, body] of proposeBodies) {
       const section = contextSection(body);
-      expect(section, label).toContain('その他の失敗でも停止');
+      expect(section, label).toContain('その他のルート解決エラーでも停止');
       expect(section, label).toContain('現在のディレクトリへフォールバック');
       expect(section, label).toContain('選択したストアを省いて後続の OpenSpec コマンドを実行');
     }

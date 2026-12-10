@@ -49,10 +49,10 @@ AI チャットで次のように依頼します。
 ```text
 /openspec add-rate-limiting は次に何をすればいい？
 /openspec 提案に対象外の項目を必ず含めるには？
-/openspec add-rate-limiting を検証してからアーカイブして
+/openspec add-rate-limiting のタスクを完了してからアーカイブして
 ```
 
-どの[プロファイル](../customize/profiles.md)でも、ワークフローを 1 つ以上選ぶと追加されます。担当スキルが未導入なら、CLI で該当の手順を実行し、スキルの追加方法を案内します。
+どの[プロファイル](../customize/profiles.md)でも、ワークフローを 1 つ以上選ぶと追加されます。依頼に必要なスキルが未導入なら、追加するスキルを案内します。
 
 ## ステップ 1：Explore
 

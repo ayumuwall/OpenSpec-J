@@ -201,13 +201,13 @@ export class UpdateCommand {
   async execute(projectPath: string): Promise<void> {
     const resolvedProjectPath = path.resolve(projectPath);
     const { projectHasOwnSkills, isHomeFolder, readGlobalSkills } = await import('./global-skills.js');
-    let globalSkillCount = 0;
+    let globalSkills: Awaited<ReturnType<typeof readGlobalSkills>> = { skills: [], agents: [] };
     try {
-      globalSkillCount = (await readGlobalSkills()).skills.length;
+      globalSkills = await readGlobalSkills();
     } catch {
       // No readable global install: update the project as before.
     }
-    this.hasGlobalSkills = globalSkillCount > 0;
+    this.hasGlobalSkills = globalSkills.skills.length > 0;
     if (!this.dryRun) rememberProject(resolvedProjectPath);
     this.settledWorkflows = undefined;
     this.removedGlobalSkills = undefined;
@@ -217,10 +217,18 @@ export class UpdateCommand {
     const hasProject =
       (await FileSystemUtils.directoryExists(path.join(resolvedProjectPath, OPENSPEC_DIR_NAME))) &&
       !(this.hasGlobalSkills && isHomeFolder(resolvedProjectPath));
+    const hasProjectSkills = hasProject && projectHasOwnSkills(resolvedProjectPath);
+    // 更新するのはプロジェクト内またはグローバルのスキルの一方。
+    // プロジェクト内にスキルがある場合、設定で指定した場合（空のプロファイルでは
+    // ファイルがない）、今回移行するツールの旧フォルダに残っている場合は、プロジェクト内で管理する。
+    const keepsOwnSkills =
+      hasProject &&
+      (hasProjectSkills ||
+        keepsProjectSkills(resolvedProjectPath) ||
+        findLegacyToolMigrations(resolvedProjectPath).length > 0);
     if (hasProject && !this.dryRun && isInteractive() && !this.force) {
       const { select, confirm } = await import('@inquirer/prompts');
       const { InitCommand } = await import('./init.js');
-      const hasProjectSkills = projectHasOwnSkills(resolvedProjectPath);
       if (hasProjectSkills && !keepsProjectSkills(resolvedProjectPath)) {
         const scope = await select({
           message: 'このプロジェクトの OpenSpec スキルをどこに保存しますか？',
@@ -245,14 +253,16 @@ export class UpdateCommand {
             return;
           }
         }
-      } else if (!hasProjectSkills && !this.hasGlobalSkills && process.env.OPENSPEC_SKILLS_SCOPE !== 'project' &&
+      } else if (!keepsOwnSkills && !this.hasGlobalSkills && process.env.OPENSPEC_SKILLS_SCOPE !== 'project' &&
         await confirm({ message: 'このマシンのコーディングツールに OpenSpec スキルを設定しますか？', default: false })) {
         await new InitCommand({ scope: 'global' }).execute(resolvedProjectPath);
         return;
       }
     }
-    if (!this.hasGlobalSkills) {
+    if (keepsOwnSkills || !this.hasGlobalSkills) {
       await this.updateProject(projectPath);
+      // 1 ツールのホームフォルダだけにあるスキルは、2.2 より前の版が残したものの可能性がある。
+      if (keepsOwnSkills && globalSkills.agents.includes('universal') && !this.dryRun) await this.mentionStaleGlobalSkills();
       return;
     }
 
@@ -290,6 +300,39 @@ export class UpdateCommand {
   }
 
   /**
+   * 今回の実行でプロジェクトの処理が選んだプロファイルを使う。dry-run では
+   * まだ保存されていない。プロジェクト外では保存済みのプロファイルを使う。
+   */
+  private globalWorkflows(): readonly string[] {
+    const globalConfig = getGlobalConfig();
+    return (
+      this.settledWorkflows ??
+      withRouter(getProfileWorkflows(globalConfig.profile ?? 'core', globalConfig.workflows)).filter((workflow) =>
+        (SKILL_WORKFLOWS as readonly string[]).includes(workflow)
+      )
+    );
+  }
+
+  /**
+   * プロジェクト内のスキルを使う場合、グローバルスキルが古ければ更新方法を案内する。
+   */
+  private async mentionStaleGlobalSkills(): Promise<void> {
+    try {
+      const { installGlobalSkills } = await import('./global-skills.js');
+      const { unchanged } = await installGlobalSkills({
+        workflows: this.globalWorkflows(),
+        version: OPENSPEC_VERSION,
+        dryRun: true,
+      });
+      if (!unchanged) {
+        this.log(chalk.dim('グローバルスキルが古くなっています。このプロジェクトの外で openspec update を実行して更新してください。'));
+      }
+    } catch {
+      // 案内を表示できなくても、プロジェクトの更新は成功している。
+    }
+  }
+
+  /**
    * Bring the skills kept for this machine to this CLI's version and the
    * current profile. Returns whether anything changed, or in a dry run whether
    * anything would.
@@ -297,18 +340,10 @@ export class UpdateCommand {
   private async refreshGlobalSkills(planRoot: string): Promise<boolean> {
     const { describeRemovedSkills, describeSkillsError, installGlobalSkills } =
       await import('./global-skills.js');
-    // The profile the project part of this run settled on, which a dry run
-    // has not saved; outside a project, the saved one.
-    const globalConfig = getGlobalConfig();
-    const workflows =
-      this.settledWorkflows ??
-      withRouter(getProfileWorkflows(globalConfig.profile ?? 'core', globalConfig.workflows)).filter((workflow) =>
-        (SKILL_WORKFLOWS as readonly string[]).includes(workflow)
-      );
     let changed = false;
     try {
       const result = await installGlobalSkills({
-        workflows,
+        workflows: this.globalWorkflows(),
         version: OPENSPEC_VERSION,
         force: this.force,
         dryRun: this.dryRun,

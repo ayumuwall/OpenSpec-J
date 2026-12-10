@@ -148,6 +148,10 @@ export const sections = [
       { source: 'help/upgrade-to-2.md', slug: 'upgrade-to-2' },
     ],
   },
+  {
+    label: 'Community',
+    pages: [{ source: 'community/index.md', slug: 'community' }],
+  },
   // TODO（2026-08-21から非公開）: HelpとLegacyは未完成（FAQは回答1件、
   // TroubleshootingとMigrationは見出しだけ）のため、執筆完了まで非表示にする。
   // Markdownはdocs-lab/help/に残し、公開済みページからのリンクはGitHub上のソースへ

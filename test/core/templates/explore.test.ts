@@ -178,20 +178,20 @@ describe('explore templates', () => {
     }
   });
 
-  it('requires separate confirmation before any file-writing action (#1715)', () => {
+  it('requires separate confirmation before writing a capture the agent offered (#1715)', () => {
     for (const [label, body] of bodies) {
       expect(body, label).toContain(
-        '書き込み可能な操作を初めて行う前に'
+        '探索内容の記録を提案するときは'
       );
-      expect(body, label).toContain('変更するアーティファクトまたはファイルと、行う内容を示し');
-      expect(body, label).toContain('はいまたはいいえで答えられる質問で確認');
-      expect(body, label).toContain('ユーザーから別のメッセージで確認を得るまで待ちます');
+      expect(body, label).toContain('書き込むアーティファクトまたはファイルと作業内容を示し');
+      expect(body, label).toContain('はいかいいえで答えられる質問で確認');
+      expect(body, label).toContain('別のメッセージで回答を得るまで待ってください');
       expect(body, label).toContain(
-        '設計や確認に関する質問への回答は、書き込みへの同意にはなりません'
+        '設計や確認の質問への回答は、書き込みの同意にはなりません'
       );
       expect(body, label).toContain('読み取り専用のコマンドやツールの実行は、確認なしで行えます');
       expect(body, label).toContain(
-        '確認は説明した範囲だけを対象とします。範囲を広げる前に、もう一度確認してください'
+        '範囲を広げる前に確認してください'
       );
     }
   });
@@ -199,13 +199,13 @@ describe('explore templates', () => {
   it('treats workflow configuration and write-capable commands as changes (#1715)', () => {
     for (const [label, body] of bodies) {
       expect(body, label).toContain(
-        'スキーマ、テンプレート、`openspec/config.yaml` の作成や編集は思考ではなく変更です'
+        '作成時アクション経由も含め、アプリケーションコードを書いたり、スキーマ、テンプレート、`openspec/config.yaml` などのワークフロー設定を変更したりしないでください'
       );
       expect(body, label).toContain(
-        '`openspec new change` など、ファイルへ書き込むコマンド'
+        '回答を受けるまで `openspec new change` を実行したり、ファイルを書き込んだりしないでください'
       );
       expect(body, label).toContain(
-        '確認済みの範囲内で OpenSpec の変更アーティファクトを作成または更新することはできますが、それ以外には書き込まないでください'
+        'これらのアクション以外では、承認済みの変更アーティファクトにだけ書き込みます'
       );
     }
   });
@@ -220,12 +220,10 @@ describe('explore templates', () => {
   it('treats an explicit capture request as the write confirmation (#1828)', () => {
     for (const [label, body] of bodies) {
       expect(body, label).toContain(
-        'ユーザーが探索内容を新しい変更として記録するよう明示的に依頼した場合、その依頼自体を確認とみなします'
+        '新しい変更として記録するよう明示的に依頼された場合は、変更と指定されたアーティファクトの作成が承認されたものとして'
       );
-      // Scoped to change artifacts, so the carve-out cannot reach the
-      // workflow configuration #1715 reported an agent editing.
       expect(body, label).toContain(
-        '対象は、その変更と依頼で指定された変更アーティファクトです'
+        'ライフサイクルアクション経由も含め、コードは実装しません'
       );
     }
   });
@@ -233,12 +231,12 @@ describe('explore templates', () => {
   it('keeps the strict rule for a capture the agent proposed itself (#1828)', () => {
     for (const [label, body] of bodies) {
       expect(body, label).toContain(
-        'こちらから記録を提案する場合は、`openspec new change` にもこの規則を適用します'
+        '自分から記録を提案した場合は、回答を受けるまで `openspec new change`'
       );
       // The guardrail points at the capture transition rather than restating
       // the contract a third time, so the three sites cannot drift apart.
       expect(body, label).toContain(
-        "ユーザー自身の記録依頼は例外であり、上記の記録への移行手順に従います"
+        "ユーザーから記録を依頼された場合は、上記の規則に従います"
       );
     }
   });
@@ -247,14 +245,14 @@ describe('explore templates', () => {
     for (const [label, body] of bodies) {
       const transition = newChangeTransition(body, label);
       const carveOut = transition.indexOf(
-        'その依頼を上記の確認とみなします'
+        '新しい変更として記録する依頼は、変更と指定されたアーティファクトの作成を承認するものです'
       );
       const scaffold = transition.indexOf('1. アーティファクトを作成する前に `openspec new change "<name>"`');
 
       expect(carveOut, label).toBeGreaterThanOrEqual(0);
       expect(scaffold, label).toBeGreaterThan(carveOut);
       expect(transition, label).toContain(
-        '依頼で指定された変更アーティファクトの作成だけです'
+        'これらのアクション以外では、承認済みの変更アーティファクトにだけ書き込みます'
       );
     }
   });
@@ -267,10 +265,10 @@ describe('explore templates', () => {
       const transition = newChangeTransition(body, label);
 
       expect(transition, label).toContain(
-        'これはユーザー自身が依頼した場合に限ります'
+        '新しい変更として記録する依頼は、変更と指定されたアーティファクトの作成を承認するものです'
       );
       expect(transition, label).toContain(
-        'こちらの提案に「はい」と答えた場合は、提案に明示した範囲だけへの同意'
+        'こちらからの提案が承認された場合は、示した範囲だけが対象です'
       );
     }
   });
@@ -283,7 +281,7 @@ describe('explore templates', () => {
       const transition = newChangeTransition(body, label);
 
       expect(transition, label).toContain(
-        "依頼済みの内容を再確認する必要はありませんが、それを超える作業は先に確認します"
+        "`auto` は再確認せずに実行し、`suggest` は先に確認します"
       );
       expect(transition, label).not.toContain('Do not ask for a second confirmation');
       expect(transition, label).toContain('記録範囲を広げる前に確認');
@@ -298,16 +296,16 @@ describe('explore templates', () => {
   it('keeps the carve-out scoped to what the request named (#1828, #1715)', () => {
     for (const [label, body] of bodies) {
       expect(body, label).toContain(
-        '確認は説明した範囲だけを対象とします。範囲を広げる前に、もう一度確認してください'
+        '範囲を広げる前に確認してください'
       );
       expect(body, label).toContain(
-        '設計や確認に関する質問への回答は、書き込みへの同意にはなりません'
+        '設計や確認の質問への回答は、書き込みの同意にはなりません'
       );
       expect(body, label).toContain(
         '回答や一連の推奨を受け入れたことも、書き込みの許可にはなりません'
       );
       expect(body, label).toContain(
-        'スキーマ、テンプレート、`openspec/config.yaml` の作成や編集は思考ではなく変更です'
+        '作成時アクション経由も含め、アプリケーションコードを書いたり、スキーマ、テンプレート、`openspec/config.yaml` などのワークフロー設定を変更したりしないでください'
       );
     }
   });
@@ -329,24 +327,22 @@ describe('explore templates', () => {
   const CAPTURE_WORDS = /(openspec new change|scaffold|captur|write-capable|first write|記録|書き込み可能|スキャフォールド)/i;
 
   const SANCTIONED_CONSENT = [
-    // The stance paragraph: the rule, then the carve-out.
-    /確認済みの範囲内で.*OpenSpec の変更アーティファクト/,
-    /書き込み可能な操作を初めて行う前に、変更するアーティファクトまたはファイルと/,
-    /ユーザーが探索内容を新しい変更として記録するよう明示的に依頼した場合、その依頼自体を確認とみなします/,
-    // The capture branch: the carve-out and both of its fences.
-    /その依頼を上記の確認とみなします/,
-    /これはユーザー自身が依頼した場合に限ります/,
-    /こちらの提案に「はい」と答えた場合は、提案に明示した範囲だけへの同意/,
-    /依頼済みの内容を再確認する必要はありません/,
+    /探索内容の記録を提案するときは、書き込むアーティファクトまたはファイル/,
+    /新しい変更として記録するよう明示的に依頼された場合は、変更と指定されたアーティファクトの作成が承認されたものとして/,
+    /新しい変更として記録する依頼は、変更と指定されたアーティファクトの作成を承認するものです/,
+    /こちらからの提案が承認された場合は、示した範囲だけが対象です/,
+    /作成の承認後は、通常のツール権限の範囲内で設定済みの作成時アクションを処理します/,
+    /`auto` は再確認せずに実行し、`suggest` は先に確認します/,
+    /これらのアクション以外では、承認済みの変更アーティファクトにだけ書き込みます/,
+    /範囲を広げる前に確認してください/,
+    /プロジェクト確認.*openspec instructions create/,
+    /古い CLI の JSON に `root` がない場合は、`openspec list --json` で確認し/,
     /ユーザーの承認なしに、要求されていない前提条件を作成してはいけません/,
     /通常の前提条件として扱い、記録範囲を広げる前に確認します/,
     /選択した出力パスにファイルが存在することを確認します/,
+    /利用者から再試行を求められた場合は、アクションがすでに行った処理を確認します/,
     /その依存関係を説明してから範囲を広げるか確認します/,
-    // パスの確認はユーザーの承認条件ではない。
     /親ディレクトリと既存ファイル自体のシンボリックリンクを解決しても `changeRoot` 内に収まることを確認します/,
-    // The guardrail: the rule, and a pointer back to the branch.
-    /`openspec new change` など、ファイルへ書き込むコマンドを含む最初の書き込み可能な操作の前に/,
-    /こちらから記録を提案する場合は、`openspec new change` にもこの規則を適用します/,
   ];
 
   // The `--store` reminder repeats on five steps and says "confirmed" only to
@@ -624,7 +620,7 @@ describe('leaving explore mode', () => {
     for (const [label, body] of bodies) {
       expect(body, label).toContain('議論を変更として記録することを提案します');
       expect(body, label).toContain('アーティファクトの記録から実装を始めてはいけません');
-      expect(body, label).toContain('作業はその変更から進め、explore モードでは実装しません');
+      expect(body, label).toContain('実装するには、explore モードを離れてからタスクを起点に進めます');
     }
   });
 });

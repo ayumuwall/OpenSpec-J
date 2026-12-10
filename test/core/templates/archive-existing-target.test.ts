@@ -22,7 +22,7 @@ describe('archive target check (#2276)', () => {
       const stop = step.indexOf('が既に存在する場合は、本仕様に書き込む前に停止します。');
       const firstSync = step.indexOf('「今すぐ同期」');
       const recheck = step.indexOf('ここでアーカイブ先を再確認します。');
-      const syncWrites = step.indexOf('選択された同期で本仕様へ書き込む前に');
+      const syncWrites = step.indexOf('**同期を選択した場合のみ**');
 
       expect(check, label).toBeGreaterThanOrEqual(0);
       expect(stop, label).toBeGreaterThan(check);

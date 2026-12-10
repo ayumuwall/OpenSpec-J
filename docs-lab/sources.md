@@ -19,7 +19,8 @@
 | editing-changes.md                      | `guides/change-course.md`                                                                                                                                                            |
 | team-workflow.md                        | `guides/teams.md`                                                                                                                                                                    |
 | examples.md                             | 保留：実際にアーカイブされた変更提案ができるまで、`guides/examples.md`のひな形を索引と同期設定から外しておく（README の TODO を参照）                                                |
-| customization.md                        | `customize/project-config.md`、`customize/schemas.md`、`customize/overview.md`（判断手順）。schema.yaml のフィールドは`reference/schemas/schema-yaml.md`へ移す                       |
+| community.md | `community/index.md`（オープンソースのプロジェクトと掲載手順） |
+| customization.md | `customize/project-config.md`、`customize/schemas.md`、`customize/overview.md`（判断手順）。schema.yaml のフィールドは `reference/schemas/schema-yaml.md`、コミュニティカタログは `community/index.md` へ移す。 |
 | multi-language.md                       | `customize/project-config.md`の§context、「別の言語」の注意書き                                                                                                                      |
 | stores-beta/user-guide.md               | `multi-repo/stores.md`。worksets 節は`multi-repo/worksets.md`へ移す                                                                                                                  |
 | commands.md                             | `reference/skills.md`（旧`/openspec:*`節は削除）                                                                                                                                     |
@@ -39,5 +40,4 @@
 
 `website/docs.sync.config.mjs`の参照先をここへ変更し、`website/public/_redirects`へ
 旧ページから新ページへのリダイレクトを追加します。`llms.txt`、`llms-full.txt`、
-ページごとの Markdown ルートも確認します。`docs/`は変更せず、そのまま残します。
-サイトが読み込まなくなるだけです。
+ページごとの Markdown ルートも確認します。`docs/` は残します。移行済みのコミュニティカタログには移行先へのリンクを置き、残りの旧ページはそのままにします。サイトはこれらのページを読み込まなくなります。

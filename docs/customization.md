@@ -394,23 +394,7 @@ openspec schema fork spec-driven with-review
 
 ## コミュニティスキーマ
 
-OpenSpec は、独立したリポジトリで配布されるコミュニティ管理スキーマにも対応しています。[github/spec-kit's community extension catalog](https://github.com/github/spec-kit/tree/main/extensions) が spec-kit で担う役割と同じように、OpenSpec と他のツールやシステムを連携させる意見のあるワークフローを提供します。
-
-コミュニティスキーマは OpenSpec core には同梱されません。それぞれ独自のリポジトリにあり、独自のリリース周期で管理されます。使う場合は、スキーマバンドルをプロジェクトの `openspec/schemas/<schema-name>/` ディレクトリへコピーしてください（各リポジトリの README にインストール手順があります）。
-
-| スキーマ | メンテナー | リポジトリ | 説明 |
-|--------|-----------|-----------|-------------|
-| `intent-driven` | @harikrishnan83 | [intent-driven-dev/openspec-schemas](https://github.com/intent-driven-dev/openspec-schemas/tree/main/openspec/schemas/intent-driven) | 実装前に変更の意図、観測可能な振る舞い、技術設計、長期にわたり有効なアーキテクチャ判断を記録します。変更ローカルの ADR レビューマニフェストを追加し、条件を満たす長期判断を不変かつ置換可能な ADR として書き込みます。 |
-| `superpowers-bridge` | @JiangWay | [JiangWay/openspec-schemas](https://github.com/JiangWay/openspec-schemas/tree/main/superpowers-bridge) | Integrates OpenSpec's artifact governance with [obra/superpowers](https://github.com/obra/superpowers) execution skills (brainstorming, writing-plans, TDD via subagents, code review, finishing). Adds an evidence-first `retrospective` artifact filling a gap Superpowers does not natively cover. |
-| `nanopm` | @nmrtn | [nmrtn/nanopm](https://github.com/nmrtn/nanopm/tree/main/openspec-schema) | PM-first workflow. Runs [nanopm](https://github.com/nmrtn/nanopm)'s planning pipeline (audit → strategy → roadmap → PRD) upstream of implementation. Bridges product planning to OpenSpec's spec-driven engineering workflow. Artifacts read from `.nanopm/` if present — proposal sources the audit, design sources the strategy, and tasks source the PRD breakdown. |
-| `e2e-runbooks` | @Lukk17 | [Lukk17/openspec-schemas](https://github.com/Lukk17/openspec-schemas/tree/master/openspec/schemas/e2e-runbooks) | Capability-level end-to-end test runbooks. Each capability gets an immutable spec, an immutable tasks-template, and one timestamped run record per execution. Assertions are observable behaviour only (HTTP status, response body, persisted state — never log substrings); each run records start/end UTC, duration, and best-estimate LLM token consumption. |
-| `anvil` | @jikkujoyce | [jikkujoyce/openspec-schemas](https://github.com/jikkujoyce/openspec-schemas/tree/main/schemas/anvil) | Spec-driven workflow with TDD discipline and an adversarial review step. Flow: `proposal` → `specs` → `design` → `review` → `test-plan` → `tasks` → `apply` → `verify`. `review` is written by a fresh-context, read-only reviewer (a second model when one is available) and emits a `VERDICT:` line telling the agent to gate `test-plan`, `tasks`, and `apply`; OpenSpec only checks that artifacts exist, so enforce the gate with your own CI or hook. `test-plan` maps every spec scenario to a named test and doubles as a red/green ledger that `verify` audits. |
-| `ml-research` | @tsenst | [idealo/openspec-schemas](https://github.com/idealo/openspec-schemas/tree/main/openspec/schemas/ml-research) | 機械学習の実験ワークフロー。`proposal` → `design` → `evaluation` → `tasks` → `apply` → `specs` の順に進みます。実行前に `evaluation` で指標・成功基準・反証条件を定め、`apply` が `results.md` を作成します。`specs` は、反証された仮説も含め、証拠に基づく結果だけを `Finding:` 要件として、対応する `Evidence:` ブロックへのリンク付きで記録します。 |
-| `epic-driven` | @ivanferic| [IvanFeric/openspec-epic-driven](https://github.com/IvanFeric/openspec-epic-driven/tree/main/openspec/schemas/epic-driven) | エピックを中心に進めるワークフロー。`explore`（任意）→ `epic-propose` → `epic-next` で子ストーリーを選択 → 子の `apply` → 子の `archive` → `epic-sync` の順に進みます。エピック自体に `apply` フェーズはなく、すべてのストーリーが完了してからアーカイブします。`epic-propose` はビジョン、ストーリー、ロードマップを作成します。`epic-next` は次の子ストーリーを提案し、`epic-next <story> start` は通常の `openspec-propose` へ子の計画作成を委ねます。`epic-status` は全ストーリーの状態を表示し、`epic-replan` は進行中・完了済みストーリーを維持して計画を変更し、`epic-sync` はストーリーの完了表示を更新します。 |
-
-> コミュニティスキーマを提供したい場合は、リポジトリへのリンクと1行の説明を添えて Issue を作成してください。メンテナーが表へ追加します。
-
----
+コミュニティページの[カスタムスキーマの例](https://openspec.dev/docs/community#custom-schema-examples)を参照してください。
 
 ## 関連
 

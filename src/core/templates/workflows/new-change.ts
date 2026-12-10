@@ -7,6 +7,7 @@
 import type { SkillTemplate, CommandTemplate } from '../types.js';
 import { STORE_SELECTION_GUIDANCE } from './store-selection.js';
 import { PROJECT_ROOT_GUARD } from './project-root.js';
+import { CREATE_PROJECT_CHECK, CREATE_BEFORE_CHECKPOINT, CREATE_COMPLETED_CHECKPOINT } from './create-checkpoint.js';
 
 const FIRST_ARTIFACT_PROMPT =
   'この変更で実現したいことを説明してください。最初のアーティファクトを下書きします。';
@@ -48,11 +49,20 @@ ${PROJECT_ROOT_GUARD}
 **それ以外の場合**: \`--schema\` を省略してデフォルトを使用します。
 
 3. **変更ディレクトリを作成します**
+
+   既存の変更を続ける場合はこの手順を省略し、その変更のステータスを使います。
+
+   ${CREATE_PROJECT_CHECK}
+
+   ${CREATE_BEFORE_CHECKPOINT}
+
    \`\`\`bash
    openspec new change "<name>"
    \`\`\`
 ユーザーが特定のワークフローを要求した場合にのみ、\`--schema <name>\` を追加します。
 これにより、CLI によって解決される計画ホームに足場の変更が作成されます。
+
+   ${CREATE_COMPLETED_CHECKPOINT}
 
 4. **アーティファクトのステータスを表示**
    \`\`\`bash
@@ -84,7 +94,8 @@ ${PROJECT_ROOT_GUARD}
 - 最初の成果物テンプレートの表示以降は進めないでください。
 - 名前が無効な場合 (ケバブケースではない)、有効な名前を尋ねます
 - その名前の変更がすでに存在する場合は、代わりにその変更を続行することを提案します
-- デフォルト以外のワークフローを使う場合は --schema を渡してください`,
+- デフォルト以外のワークフローを使う場合は --schema を渡してください
+- ライフサイクルアクションは手順 3 の応答からだけ取得します。\`openspec lifecycle actions\` は実行しません。入力待ちを含め、各アクションの内容はその \`instructions\` に従います。`,
     license: 'MIT',
     compatibility: 'OpenSpec CLI が必要です。',
     metadata: { author: 'openspec', version: '1.0' },
@@ -127,11 +138,20 @@ ${PROJECT_ROOT_GUARD}
 **それ以外の場合**: \`--schema\` を省略してデフォルトを使用します。
 
 3. **変更ディレクトリを作成します**
+
+   既存の変更を続ける場合はこの手順を省略し、その変更のステータスを使います。
+
+   ${CREATE_PROJECT_CHECK}
+
+   ${CREATE_BEFORE_CHECKPOINT}
+
    \`\`\`bash
    openspec new change "<name>"
    \`\`\`
 ユーザーが特定のワークフローを要求した場合にのみ、\`--schema <name>\` を追加します。
 これにより、CLI によって解決される計画ホームに足場の変更が作成されます。
+
+   ${CREATE_COMPLETED_CHECKPOINT}
 
 4. **アーティファクトのステータスを表示**
    \`\`\`bash
@@ -162,6 +182,7 @@ ${PROJECT_ROOT_GUARD}
 - 最初の成果物テンプレートの表示以降は進めないでください。
 - 名前が無効な場合 (ケバブケースではない)、有効な名前を尋ねます
 - その名前の変更がすでに存在する場合は、${EXISTING_CHANGE_HINT}
-- デフォルト以外のワークフローを使用する場合は --schema を渡します`
+- デフォルト以外のワークフローを使用する場合は --schema を渡します
+- ライフサイクルアクションは手順 3 の応答からだけ取得します。\`openspec lifecycle actions\` は実行しません。入力待ちを含め、各アクションの内容はその \`instructions\` に従います。`
   };
 }

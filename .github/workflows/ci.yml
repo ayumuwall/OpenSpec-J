@@ -88,7 +88,7 @@ jobs:
             shell: bash
             label: macos-bash
             node: '22.20.0'
-            vitest_workers: 4
+            vitest_workers: 3 # macos-latest ランナーは 3 vCPU
           - os: windows-latest
             shell: pwsh
             label: windows-pwsh

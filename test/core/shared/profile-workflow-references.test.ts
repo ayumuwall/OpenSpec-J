@@ -18,7 +18,7 @@ describe('workflow handoffs with custom profiles', () => {
 
   it.each([['apply'], ['apply', 'continue']])('uses the CLI recovery step when apply is blocked (%s)', (...workflows) => {
     const skill = getSkillTemplates(workflows).find(entry => entry.workflowId === 'apply')!;
-    expect(skill.template.instructions).toContain('メッセージを表示し、実装を一時停止する');
+    expect(skill.template.instructions).toContain('メッセージを表示し、実装を一時停止します');
     expect(skill.template.instructions).toContain('CLI の `instruction` フィールドにある復旧手順');
   });
 

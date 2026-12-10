@@ -8,48 +8,6 @@ import type { SkillTemplate } from '../types.js';
 
 export const ROUTER_SKILL_NAME = 'openspec';
 
-const WITHOUT_SKILLS = `# 対応するスキルが未導入の場合
-
-担当スキルが未導入の場合は、該当する節の手順に従います。CLI はプロジェクトルートで実行します。スキルを追加するには、利用者が \`openspec config profile\` で選び、\`openspec update\` を実行します。
-
-## /opsx:explore
-
-探索は利用者との対話で進めます。\`openspec list --json\` の出力、関連する仕様とコードを読み、課題を一緒に検討します。作るものが決まるまで、コードも変更提案のファイルも書きません。
-
-## /opsx:propose, /opsx:new, /opsx:continue, /opsx:ff
-
-1. 短いケバブケースの名前を使い、\`openspec new change "<name>"\` で変更を作成します。
-2. \`openspec status --change "<name>" --json\` を実行し、作成可能なアーティファクトを確認します。
-3. アーティファクトごとに \`openspec instructions <artifact-id> --change "<name>" --json\` を実行します。\`instruction\` と \`template\` に従って内容を作成し、\`resolvedOutputPath\` に保存します。
-   - \`resolvedOutputPath\` が glob パターンの場合は、\`instruction\` に従い、パターンに一致する具体的な保存先を \`changeDir\` 内から選びます。
-   - 保存前に、親ディレクトリと既存ファイルのシンボリックリンクを解決しても、保存先が \`changeDir\` 内に収まることを確認します。範囲を外れる場合は停止し、利用者に伝えます。
-4. 手順 2 と 3 を繰り返します。段階的に進める場合はアーティファクトを 1 つ作ったら停止します。計画全体を依頼された場合は、計画が完成するまで続けます。
-
-## /opsx:update
-
-変更提案のファイルを読み、利用者が指定したものを修正します。\`openspec validate "<name>"\` を実行し、指摘された問題を修正します。編集対象は計画ファイルに限ります。
-
-## /opsx:apply
-
-\`openspec instructions apply --change "<name>" --json\` を実行します。\`contextFiles\` に列挙されたファイルを読み、未完了のタスクを順に実行します。各タスクを終えたらすぐに \`tasks.md\` の \`- [ ]\` を \`- [x]\` に変更します。
-
-## /opsx:verify
-
-変更提案のタスクと仕様を読み、コードと照合します。すべてのタスクが完了し、要件とシナリオが実装されているか確認します。不足を報告し、ファイルは変更しません。
-
-## /opsx:sync
-
-変更提案を進行中のまま本仕様だけを更新するコマンドはありません。手動で同期する場合は、\`openspec/changes/<name>/specs/\` 内のファイルを、対応する \`openspec/specs/<capability>/spec.md\` へ統合して \`openspec validate --specs\` を実行します。変更提案をアーカイブする場合は、アーカイブ時に統合されます。
-
-## /opsx:archive, /opsx:bulk-archive
-
-まず変更提案が完了しているか確認します。\`openspec status --change "<name>" --json\` でアーティファクトを確認し、\`openspec list --json\` で全タスク数 \`totalTasks\` と完了数 \`completedTasks\` を確認します。未完了の項目がある場合は、利用者に伝えて続行するか確認します。\`openspec archive "<name>" --yes\` を実行すると、仕様差分を本仕様へ統合し、変更提案をアーカイブへ移します。複数の変更提案は 1 件ずつ進めます。
-
-## /opsx:onboard
-
-利用者自身のプロジェクトで、小さな変更を 1 件選んで案内します。上の手順に沿って、探索、提案、適用、アーカイブまで進めます。
-`;
-
 const WHERE_THINGS_STAND = `# 現状と次の手順を確認する
 
 進捗や次にすることを尋ねられたら、先に実際の状態を確認します。
@@ -88,6 +46,14 @@ OpenSpec の仕組みや設定方法を尋ねられたときに使います。�
 - OpenSpec のアップグレード後にスキルを更新するには \`openspec update\` を実行します。
 - プロジェクト固有の情報をエージェントへ伝えるには、\`openspec/config.yaml\` の \`context\` に短い文を追加します。文面について利用者の同意を得てから編集します。
 - アーティファクトのワークフローを確認・変更するには、\`openspec schemas\` でスキーマを一覧表示し、\`openspec templates\` で各アーティファクトのテンプレートの場所を確認します。
+
+### チェックとアクションを設定する
+
+プロジェクトまたは選択したストアの \`openspec/config.yaml\` に \`lifecycle\` を設定します。\`actions\` にアクションごとの \`instructions\` を定義します。\`title\` と \`description\` は任意です。\`triggers\` に \`on\`、\`action\`（アクション ID）、\`mode\` を指定します。
+
+アクションを実行したい時点に合わせて \`on\` を選びます。変更の作成には \`change.create.before\` または \`change.create.completed\`、実装には \`change.apply.before\` または \`change.apply.completed\`、アーカイブには \`change.archive.before\` または \`change.archive.completed\` を使います。作成完了時のアクションは最初の計画アーティファクトを書く前に処理されます。自動実行する場合は \`auto\`、実行前に確認する場合は \`suggest\` を指定します。
+
+既存のアクションとトリガーを保持します。編集前に設定案を利用者に確認し、設定後に \`openspec lifecycle actions\` で検証します。ストアを選択した場合は \`--store <id>\` を追加します。
 
 ## ストア
 
@@ -139,17 +105,16 @@ OpenSpec の仕組みや設定方法を尋ねられたら、\`references/answers
 | 案内を受けながら OpenSpec を初めて使う | \`/opsx:onboard\` |
 
 - 複数の行に当てはまる場合は、選択肢を示してどれを指すか確認します。
-- 担当スキルが未導入なら、そのことを伝え、\`references/without-skills.md\` の対応する節に従います。\`openspec config profile\` で選んでから \`openspec update\` を実行すると追加できることを案内します。
+- 必要なスキルが使えない場合は、その手順で停止します。追加するスキルを伝え、\`openspec config profile\`、続けて \`openspec update\` を実行するよう案内します。利用者が明示的に代替手段を求めた場合に限り、別のワークフローを使います。
 
 **複数の手順をまとめて依頼された場合**
 
-「この変更を検証してからアーカイブして」のように複数の行に当たる作業を依頼された場合は、スキルを 1 つずつ順に実行します。各手順を終えてから次へ進みます。担当スキルの指示に従い、利用者の判断を待つ手順では、次の手順を伝えて停止します。
+「この変更を実装してからアーカイブして」のように複数の手順を依頼された場合は、スキルを 1 つずつ順に実行します。各スキルの指示に従い、完了してから次へ進みます。利用者の入力が必要な場合や必要なスキルが使えない場合は、その手順で停止し、残りの作業を説明します。後の手順で使えないスキルがあると分かっていれば、開始前に伝えます。
 
 **このプロジェクトで OpenSpec を使っていない場合**
 
 自動でこのスキルを選び、\`openspec list --json\` が \`"root": null\` を返した場合は、通常どおり OpenSpec を使わずに依頼へ対応します。利用者が OpenSpec を明示した場合は、\`openspec init\` でのセットアップを提案します。`,
     references: {
-      'without-skills.md': WITHOUT_SKILLS,
       'answers.md': ANSWERS,
       'where-things-stand.md': WHERE_THINGS_STAND,
     },
