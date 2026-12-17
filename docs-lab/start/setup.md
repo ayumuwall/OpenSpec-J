@@ -17,7 +17,7 @@ cd <your-project>
 openspec init
 ```
 
-使用するツールを選んでください。新しいプロジェクトではスキルをグローバルにインストールします。プロジェクトのリポジトリ内に保持する場合は `openspec init --scope project` を実行してください。
+選択画面が表示されたら、使用するコーディングツールを選んでください。OpenSpec が各ツールに必要なスキルをインストールします。
 
 **セットアップスクリプトの互換性に関する変更。** 2.0 では `openspec init --tools claude` が新しいリポジトリ内にスキルを書き込んでいました。今後は既定でマシンにインストールします。チームや CI のためにスキルをコミットするスクリプトでは、`openspec init --scope project --tools claude` を使ってください。
 
@@ -31,7 +31,7 @@ OpenSpec のセットアップが完了しました
 設定: openspec/config.yaml（スキーマ: spec-driven）
 ```
 
-プロジェクト内にスキルを置く場合：
+スキルをリポジトリ内に保持するには `openspec init --scope project` を実行します。次は Claude Code の例です。
 
 ```
 OpenSpec のセットアップが完了しました
@@ -159,8 +159,8 @@ openspec init --scope global --tools claude
 #### 既存プロジェクトをグローバルスキルへ移行する
 
 1. 組み込みスキルの編集内容を保存し、そのフォルダ内に追加したファイルを外へ移してください。update はフォルダ全体を置き換えます。チーム向けの指示は `openspec/config.yaml` の `rules` や `context` に置くか、独自スキルを別名で作成します。
-2. ターミナルで `openspec update` を実行します。**グローバルに切り替え**を選ぶと、マシンへスキルをインストールし、リポジトリ内のコピーを削除します。リポジトリ内に保持する場合は、**このプロジェクトに保持**で Enter を押し、更新された `openspec/config.yaml` をコミットします。選択内容は `skillsScope: project` として保存され、他のチェックアウトでも保持されます。後から `openspec init --scope global` で切り替えられます。
-3. グローバルへ切り替えた場合は、ファイルの削除をコミットします。他のメンバーはそのコミットを pull 後、ターミナルで `openspec update` を実行します。マシンへのスキル導入に**はい**と答え、ツールを選択します。スクリプトやエージェントからは、代わりに `openspec init --tools <ids>` を実行します。
+2. `openspec init --scope global` を実行し、マシンにスキルをインストールしてリポジトリ内のコピーを削除します。
+3. ファイルの削除と設定の変更をコミットします。ほかのメンバーは pull 後に `openspec update` を実行し、表示される案内に従います。
 
 GitHub 上の Copilot エージェントには、プロジェクト内のスキルを保持してください。コミット済みのファイルは読めますが、個人のホームフォルダは読めません。`openspec validate` だけを実行する CI ジョブにスキルは不要です。スキルを導入するジョブは [OPENSPEC_SKILLS_SCOPE](../reference/configuration/environment-variables.md#openspec_skills_scope)を参照してください。
 

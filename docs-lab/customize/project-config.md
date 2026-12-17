@@ -60,13 +60,14 @@ rules:
 
 ## フィールド
 
-エージェントが受け取る内容は、3 つのフィールドで指定します。各フィールドの型、制限、検証規則は、[Project configuration (config.yaml)](../reference/configuration/config-yaml.md)を参照してください。
+エージェントが受け取る内容は、4 つのフィールドで指定します。各フィールドの型、制限、検証規則は、[Project configuration (config.yaml)](../reference/configuration/config-yaml.md)を参照してください。
 
 | フィールド   | 役割                                         | 渡される対象                                 |
 | ------------ | -------------------------------------------- | -------------------------------------------- |
 | `context`    | エージェントが常に受け取る指示               | すべてのアーティファクト、`apply`、`archive` |
 | `rules`      | 特定のアーティファクトに対する追加指示       | そのアーティファクトの作成時のみ             |
 | `operations` | ワークフローの手順をどう実行するかという指示 | `apply`と`archive`のみ                       |
+| `lifecycle`  | 特定の時点で実行する、再利用可能な独立した処理。詳しくは[ライフサイクルアクション](lifecycle-actions.md)を参照 | フックに該当するアクションがある場合の `create`、`apply`、`archive` の初回指示と、独自のワークフローから取得するカスタムフック |
 
 `config.yaml`のほかのフィールド（`schema`、`store`、`references`）では、プロジェクトが使用するスキーマと OpenSpec ルートを選びます。詳しくはフィールド仕様のページを参照してください。
 

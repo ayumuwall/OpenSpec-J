@@ -5,26 +5,25 @@ import * as path from 'node:path';
 import {
   getGlobalConfigPath,
   getGlobalConfig,
-  isConfigRootObject,
   isGlobalConfigUnreadable,
   saveGlobalConfig,
   GlobalConfig,
 } from '../core/global-config.js';
 import type { Profile, Delivery } from '../core/global-config.js';
 import {
-  getNestedValue,
   setNestedValue,
   deleteNestedValue,
   coerceValue,
-  formatValueYaml,
   validateConfigKeyPath,
   hasUnsafeKeySegment,
   validateConfig,
   DEFAULT_CONFIG,
 } from '../core/config-schema.js';
 import { CORE_WORKFLOWS, ALL_WORKFLOWS, getProfileWorkflows } from '../core/profiles.js';
-import { OPENSPEC_DIR_NAME } from '../core/config.js';
+import { OPENSPEC_DIR_NAME } from '../core/project-dir.js';
 import { asErrorMessage, isPromptCancellationError } from './shared-output.js';
+
+export { configPathCommand, configListCommand, configGetCommand } from './config-read.js';
 
 type EditorOutcome =
   | { code: number | null; signal: NodeJS.Signals | null }
@@ -345,65 +344,6 @@ function printConfigProfileApplyGuidance(): void {
   console.log('設定を更新しました。プロジェクトに適用するには各プロジェクトで `openspec update` を実行してください。');
 }
 
-export function configPathCommand(): void {
-  console.log(getGlobalConfigPath());
-}
-
-export function configListCommand(options: { json?: boolean }): void {
-  const config = getGlobalConfig();
-
-  if (options.json) {
-    console.log(JSON.stringify(config, null, 2));
-  } else {
-    // Read raw config to determine which values are explicit vs defaults
-    const configPath = getGlobalConfigPath();
-    let rawConfig: Record<string, unknown> = {};
-    try {
-      if (fs.existsSync(configPath)) {
-        const parsed: unknown = JSON.parse(fs.readFileSync(configPath, 'utf-8'));
-        // A non-object root holds no explicit settings, and reading a key
-        // off `null` would crash this read-only command.
-        if (isConfigRootObject(parsed)) {
-          rawConfig = parsed as Record<string, unknown>;
-        }
-      }
-    } catch {
-      // If reading fails, treat all as defaults
-    }
-
-    console.log(formatValueYaml(config));
-
-    // Annotate profile settings
-    const profileSource = rawConfig.profile !== undefined ? '(明示指定)' : '(既定値)';
-    console.log(`\nプロファイル設定:`);
-    console.log(`  profile: ${config.profile} ${profileSource}`);
-    console.log(`  delivery: ${config.delivery} (2.0 で廃止、無視されます)`);
-    if (config.profile === 'core') {
-      console.log(`  workflows: ${CORE_WORKFLOWS.join(', ')} (core プロファイル由来)`);
-    } else if (config.workflows && config.workflows.length > 0) {
-      console.log(`  workflows: ${config.workflows.join(', ')} (明示指定)`);
-    } else {
-      console.log(`  workflows: (なし)`);
-    }
-  }
-}
-
-export function configGetCommand(key: string): void {
-  const config = getGlobalConfig();
-  const value = getNestedValue(config as Record<string, unknown>, key);
-
-  if (value === undefined) {
-    process.exitCode = 1;
-    return;
-  }
-
-  if (typeof value === 'object' && value !== null) {
-    console.log(JSON.stringify(value));
-  } else {
-    console.log(String(value));
-  }
-}
-
 export function configSetCommand(key: string, value: string, options: { string?: boolean; allowUnknown?: boolean }): void {
   const allowUnknown = Boolean(options.allowUnknown);
   const keyValidation = validateConfigKeyPath(key);
@@ -557,13 +497,13 @@ export async function configEditCommand(): Promise<void> {
   }
 }
 
-export async function configProfileCommand(preset?: string): Promise<void> {
+export async function configProfileCommand(name?: string): Promise<void> {
   if (refuseUnreadableConfig()) {
     return;
   }
 
-  // Preset shortcut: `openspec config profile core`
-  if (preset === 'core') {
+  // Shortcut: `openspec config profile core`
+  if (name === 'core') {
     const config = getGlobalConfig();
     config.profile = 'core';
     config.workflows = [...CORE_WORKFLOWS];
@@ -573,8 +513,8 @@ export async function configProfileCommand(preset?: string): Promise<void> {
     return;
   }
 
-  if (preset) {
-    console.error(`エラー: 不明なプロファイルのプリセット "${preset}" です。利用可能なプリセット: core`);
+  if (name) {
+    console.error(`エラー: 不明なプロファイル "${name}" です。利用可能なプロファイル: core`);
     process.exitCode = 1;
     return;
   }

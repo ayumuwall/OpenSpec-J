@@ -20,6 +20,8 @@ import {
   withStoreFlag,
   type ResolvedOpenSpecRoot,
 } from './root-selection.js';
+import { shownPath, withUpdateStep, type Preset } from './presets/preset.js';
+import { loadLinkedPresets } from './presets/project.js';
 
 /** OpenSpec のスキルが名前で参照する組み込みフック。 */
 export const LIFECYCLE_HOOKS = [
@@ -68,7 +70,7 @@ export interface LifecycleActionItem {
 export type LifecycleConfigRead =
   | { status: 'unconfigured' }
   | { status: 'ok'; config: LifecycleConfig; filePath: string }
-  | { status: 'invalid'; issues: string[]; filePath: string };
+  | { status: 'invalid'; issues: string[]; filePath: string; fix?: string };
 
 /** 指示を読み取った結果に含める `lifecycleError` のデータ。 */
 export interface LifecycleError {
@@ -101,10 +103,11 @@ export function lifecycleHookProblem(hook: string): string | null {
  */
 export function readLifecycleConfig(projectRoot: string): LifecycleConfigRead {
   const filePath = resolveConfigFilePath(projectRoot);
-  if (filePath === null) {
-    return { status: 'unconfigured' };
-  }
+  return filePath === null ? { status: 'unconfigured' } : readLifecycleFile(filePath);
+}
 
+/** Strict reader for the `lifecycle:` block of a config or preset file. */
+function readLifecycleFile(filePath: string): LifecycleConfigRead {
   let doc;
   try {
     doc = parseDocument(readFileSync(filePath, 'utf-8'), { uniqueKeys: false });
@@ -196,6 +199,88 @@ export function readLifecycleConfigForRoot(
   return readLifecycleConfig(root.path);
 }
 
+/** Strict reader for the `lifecycle:` block of a preset. */
+export function readPresetLifecycle(preset: Preset): LifecycleConfigRead {
+  const { collection } = preset;
+  const read = readLifecycleFile(preset.filePath);
+  if (read.status === 'unconfigured' || !collection.downloaded) {
+    return read;
+  }
+  const filePath = shownPath(preset.filePath, collection);
+  return read.status === 'ok'
+    ? { ...read, filePath }
+    : { ...read, filePath, fix: withUpdateStep(`${filePath} の lifecycle を修正してください。`, collection) };
+}
+
+/**
+ * Lifecycle config for a change that uses a preset: the preset's actions and
+ * triggers, followed by the project's.
+ *
+ * @param read - The preset's lifecycle config
+ */
+export function combineLifecycleConfigs(
+  preset: Preset,
+  read: LifecycleConfigRead,
+  project: LifecycleConfigRead
+): LifecycleConfigRead {
+  if (read.status === 'invalid' || project.status === 'unconfigured') {
+    return read;
+  }
+  if (project.status === 'invalid' || read.status === 'unconfigured') {
+    return project;
+  }
+
+  const shared = Object.keys(read.config.actions).filter((id) => id in project.config.actions);
+  if (shared.length > 0) {
+    const names = shared.map((id) => `'${id}'`).join(', ');
+    return {
+      status: 'invalid',
+      issues: shared.map(
+        (id) => `アクション '${id}' が ${read.filePath} と ${project.filePath} の両方にあります。`
+      ),
+      filePath: project.filePath,
+      fix:
+        `${read.filePath} または ${project.filePath} のどちらかで ${names} を改名または削除してください。` +
+        (preset.collection.downloaded
+          ? " リンク済みのプリセットを変更した場合は、続けて次を実行してください: openspec preset update"
+          : ''),
+    };
+  }
+  return {
+    status: 'ok',
+    config: {
+      actions: Object.assign(Object.create(null), read.config.actions, project.config.actions),
+      triggers: [...read.config.triggers, ...project.config.triggers],
+    },
+    filePath: project.filePath,
+  };
+}
+
+/**
+ * Checks the lifecycle config of a project and every preset it links. Returns
+ * the problems it finds, or null if there's no lifecycle config to check.
+ */
+export function checkLifecycleConfigs(
+  root: ResolvedOpenSpecRoot,
+  startPath: string = process.cwd()
+): string[] | null {
+  const project = readLifecycleConfigForRoot(root, startPath);
+  const issues = project.status === 'invalid' ? [...project.issues] : [];
+  let configured = project.status !== 'unconfigured';
+
+  for (const preset of loadLinkedPresets(root.path)) {
+    const read = readPresetLifecycle(preset);
+    configured ||= read.status !== 'unconfigured';
+    const combined = project.status === 'ok' ? combineLifecycleConfigs(preset, read, project) : read;
+    if (read.status === 'invalid') {
+      issues.push(...read.issues.map((issue) => `Preset '${preset.name}' (${read.filePath}): ${issue}`));
+    } else if (combined.status === 'invalid') {
+      issues.push(...combined.issues);
+    }
+  }
+  return configured ? issues : null;
+}
+
 /** フックに設定されたアクションをトリガー順に返す。該当しなければ空配列。 */
 export function resolveLifecycleActions(
   config: LifecycleConfig,
@@ -222,7 +307,9 @@ export function toLifecycleError(
   return {
     message: `${read.filePath} のライフサイクル設定が無効です（問題 ${read.issues.length} 件）。ライフサイクルアクションは読み込まれませんでした。`,
     issues: read.issues,
-    fix: `${read.filePath} の lifecycle: を修正し、${withStoreFlag(root, 'openspec lifecycle actions')} で確認してください。`,
+    fix:
+      read.fix ??
+      `${read.filePath} の lifecycle: を修正し、${withStoreFlag(root, 'openspec lifecycle actions')} で確認してください。`,
   };
 }
 
@@ -275,15 +362,19 @@ function describeHandling(
 }
 
 /**
- * 解決済みルートの操作指示に含める任意の `lifecycle`、`lifecycleError` フィールド。
+ * 解決済みルートと変更が使うプリセット（あれば）に基づく操作指示に含める任意の `lifecycle`、`lifecycleError` フィールド。
  * 操作のフックに該当するトリガーがなければ、どちらも省略する。
  */
 export function loadOperationLifecycle(
   root: ResolvedOpenSpecRoot,
   operation: LifecycleOperation,
-  startPath: string = process.cwd()
+  startPath: string = process.cwd(),
+  preset?: Preset
 ): OperationLifecycleFields {
-  const read = readLifecycleConfigForRoot(root, startPath);
+  const project = readLifecycleConfigForRoot(root, startPath);
+  const read = preset
+    ? combineLifecycleConfigs(preset, readPresetLifecycle(preset), project)
+    : project;
   if (read.status === 'unconfigured') {
     return {};
   }

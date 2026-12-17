@@ -56,7 +56,7 @@ export function makeLockErrorFactory(
     return new StoreError(data.busyMessage, data.code, {
       target: data.target,
       fix: `しばらくして再試行してください。解消しない場合は、古いロックファイル ${info.lockPath} を削除してください。`,
-  });
+    });
   };
 }
 
@@ -108,7 +108,8 @@ async function sleep(milliseconds: number): Promise<void> {
 
 export async function writeFileAtomically(
   filePath: string,
-  content: string
+  content: string,
+  permissions?: { mode: number; gid?: number }
 ): Promise<void> {
   const dirPath = path.dirname(filePath);
   await FileSystemUtils.createDirectory(dirPath);
@@ -121,7 +122,16 @@ export async function writeFileAtomically(
     await fs.writeFile(tempPath, content, {
       encoding: 'utf-8',
       mode: PRIVATE_FILE_MODE,
-  });
+    });
+    // Keep the temporary file private until complete. An explicit chmod
+    // preserves shared project permissions even under a stricter umask.
+    if (permissions) {
+      const { mode, gid } = permissions;
+      if (process.platform !== 'win32' && gid !== undefined && (await fs.stat(tempPath)).gid !== gid) {
+        await fs.chown(tempPath, -1, gid);
+      }
+      await fs.chmod(tempPath, mode);
+    }
     await fs.rename(tempPath, filePath);
   } catch (error) {
     await fs.rm(tempPath, { force: true }).catch(() => undefined);

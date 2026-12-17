@@ -40,7 +40,7 @@ export function projectSkillText(toolId: string, shared: string): string {
 type Targets = { scope: SkillScope; cwd?: string; agents: readonly string[] };
 
 /** フォルダ相対パスとファイル内容から GitHub と同じスキルフォルダのハッシュを求める。 */
-function skillFolderHash(files: ReadonlyMap<string, string>): string {
+export function skillFolderHash(files: ReadonlyMap<string, string>): string {
   const gitObject = (type: string, body: Buffer) =>
     createHash('sha1').update(`${type} ${body.length}\0`).update(body).digest();
   const tree = (entries: [string, string][]): Buffer => {
@@ -61,13 +61,7 @@ function skillFolderHash(files: ReadonlyMap<string, string>): string {
   return tree([...files]).toString('hex');
 }
 
-/**
- * グローバルスキルの取得元として、同じ内容を保持する日本語版の GitHub タグを
- * `skills` パッケージのロックファイルに記録する。これにより、`npx skills update -g`、
- * `list`、`remove` で GitHub から導入したスキルと同様に扱える。
- */
-async function recordGlobalSkills(names: readonly string[], expected: ReadonlyMap<string, ReadonlyMap<string, string>>, version: string): Promise<void> {
-  if (!names.length) return;
+export async function readGlobalSkillLock() {
   const stateHome = process.env.XDG_STATE_HOME;
   const lockPath = stateHome
     ? path.join(stateHome, 'skills', '.skill-lock.json')
@@ -80,6 +74,17 @@ async function recordGlobalSkills(names: readonly string[], expected: ReadonlyMa
   } catch {
     // 利用できるロックファイルがない。
   }
+  return { lockPath, lock };
+}
+
+/**
+ * グローバルスキルの取得元として、同じ内容を保持する日本語版の GitHub タグを
+ * `skills` パッケージのロックファイルに記録する。これにより、`npx skills update -g`、
+ * `list`、`remove` で GitHub から導入したスキルと同様に扱える。
+ */
+async function recordGlobalSkills(names: readonly string[], expected: ReadonlyMap<string, ReadonlyMap<string, string>>, version: string): Promise<void> {
+  if (!names.length) return;
+  const { lockPath, lock } = await readGlobalSkillLock();
   const now = new Date().toISOString();
   for (const name of names) {
     lock.skills[name] = {

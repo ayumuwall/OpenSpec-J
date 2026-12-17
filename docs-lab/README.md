@@ -59,6 +59,7 @@ Reference 内のページ名には 3 つの規則があります。グループ�
 | [Using › Change course](guides/change-course.md)              | 進行中の変更を修正するか、一から作り直すかを判断する。                                                       |
 | [Adopting › Existing codebases](guides/existing-codebases.md) | 仕様がない既存コードベースへ OpenSpec を導入し、必要な仕様を段階的に追加する。                               |
 | [Adopting › Teams](guides/teams.md)                           | チームで OpenSpec を運用する方法として、コミットするもの、変更と PR の関係、アーカイブする時期を説明します。 |
+| [Adopting › Presets across repos](guides/presets.md)          | 複数のリポジトリで同じ設定を使うために、プリセット集の内容や導入・更新の手順を説明します。                   |
 
 ### カスタマイズ：ワークフローをプロジェクトに合わせる
 
@@ -67,7 +68,9 @@ Reference 内のページ名には 3 つの規則があります。グループ�
 | [Overview](customize/overview.md)                    | OpenSpec をカスタマイズする方法。                                                                |
 | [Profiles](customize/profiles.md)                    | インストールするワークフローを選ぶ。 |
 | [Project configuration](customize/project-config.md) | `config.yaml`へ数行追加し、プロジェクトに合った方法で変更を計画させる。                          |
+| [Lifecycle actions](customize/lifecycle-actions.md)  | ワークフローの要所に、繰り返し使えるアクションを追加する。                                       |
 | [Schemas](customize/schemas.md)                      | OpenSpec が生成するアーティファクト、その順序、テンプレートを変更する。                          |
+| [Presets](customize/presets.md)                      | 複数のプロジェクトで同じ OpenSpec 設定を使う。                                                   |
 
 ### マルチリポジトリ (ベータ)：リポジトリ境界をまたいだ計画
 
@@ -144,7 +147,7 @@ Reference 内のページ名には 3 つの規則があります。グループ�
 - 製品フィードバック（ドキュメント作業ではない）：全ツールの既定インストール先を共有`.agents/`フォルダとし、`.claude/`などのツール固有フォルダを例外にする。ドキュメントの例ではすでに`.agents/`を優先しているため、製品側も合わせる。2026-08-08 に記録。
 - `help/troubleshooting.md`の骨組みには、インストール時の失敗（`command not found`、誤った Node.js バージョン、PATH）を扱うセクションがない。旧`docs/troubleshooting.md`では扱っており、`start/installation.md`にも注意書きはあるが、症状から解決策を引ける場所がない。セクションを追加するか、`installation.md`へアンカーを追加する。旧ドキュメントのメッセージ監査時（2026-08-10）に記録。
 - 不足しているガイド：反復型フロー。`new`、`continue`、`ff`について、フローの概要、`propose`より適する場面、`ff`と`continue`の使い分けを説明するページがない。旧`docs/workflows.md`には説明があったが、`sources.md`では操作を`guides/apply.md`へ、スキル仕様を`reference/skills.md`へ移しており、選び方だけが移行先を失った。Explore と Review the plan の間に Using ガイドを追加し、`customize/profiles.md`へリンクする案がある。旧ページから再利用できるのは`ff`と`continue`の選択基準だけで、残りは未検証。2026-08-11 に記録。message-map の 29 行目も、apply 時のペースではなく作成段階の選択として修正が必要（2026-08-14）。
-- 不足しているガイド：Git との連携。OpenSpec は Git を操作しないため、ブランチを作る時期、タスクごとにコミットするか、PR へ何を含めるか、アーカイブコミットをどこへ置くかを説明するページが必要。`guides/teams.md`はアーカイブと PR の順序だけを扱う。残りは Adopting グループの新しい`guides/`ページで扱う案がある。2026-08-08 に記録。
+- 不足しているガイド：Git との連携。OpenSpec はコミットもブランチの作成も行わないため、ブランチを作る時期、タスクごとにコミットするか、PR へ何を含めるか、アーカイブコミットをどこへ置くかを説明するページが必要。`guides/teams.md`はアーカイブと PR の順序だけを扱う。残りは Adopting グループの新しい`guides/`ページで扱う案がある。2026-08-08 に記録。
 - `customize/skills.md`は保留中。骨組みは残すが、ページ索引、サイドバー、同期設定には含めない。インストール済みスキルを編集しても`openspec update`で上書きされるため、現時点では有効な案内がない。メッセージマップでも未解決。更新後も編集を維持できる仕組みが加わったら再開する。2026-08-14 に保留。
 - `guides/examples.md`は保留中。骨組みは残すが、ページ索引、サイドバー、同期設定には含めない。作り込んだ架空例は、実際の使い方と異なる印象を与える。実利用から得たアーカイブ済み変更を掲載できるようになったら再開する。弱い例とレビュー済み例の比較、アーカイブ済み変更のギャラリーという案はファイル内コメントに残している。2026-08-11 に保留。
 - 製品フィードバック（ドキュメント作業ではない）：製品内に`expanded`という用語が残り、update ワークフローにはピッカー用ラベルがない。保存するプロファイル値は`core`と`custom`だけだが、`src/core/templates/workflows/update-change.ts`には`expanded-profile workflow`が残る。`WORKFLOW_PROMPT_META`（`src/commands/config.ts`）にも`update`がなく、`openspec config`は`update` / `Workflow: update`と表示する。ドキュメントでは`core`と`custom`へ統一し、動作は「セットを拡張する」と表現した。2026-08-12 に記録。

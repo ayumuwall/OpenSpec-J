@@ -238,6 +238,8 @@ openspec version
 
 プロジェクトの再初期化は不要です。戻す場合は単体実行ファイルを削除し、npm で再インストールします。
 
+<a id="updating"></a>
+
 ## 更新
 
 Homebrew でインストールした場合は、先に CLI を更新します。
@@ -297,5 +299,5 @@ Homebrew では`brew uninstall openspec-j`、Deno では`deno uninstall --global
 - `openspec/`フォルダ：削除する前に内容を確認してください。`specs/`と`changes/archive/`は
   システムの記録であり、OpenSpec がなくても読める通常の Markdown ファイルです。
 - マシンごとの状態：`~/.config/openspec/`内の設定とテレメトリ ID、`~/.local/share/openspec/`内の
-  スキーマ上書き、ストア登録、単体実行版の組み込みスキーマ（`binary-schemas/`）です。Windows では`%APPDATA%\openspec`、`%LOCALAPPDATA%\openspec`です。
+  スキーマ上書き、ストア登録、取得済みのプリセット集、単体実行版の組み込みスキーマ（`binary-schemas/`）です。Windows では`%APPDATA%\openspec`、`%LOCALAPPDATA%\openspec`です。
   登録は参照先を示すだけなので、参照されるストアリポジトリには影響しません。

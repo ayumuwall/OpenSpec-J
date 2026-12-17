@@ -56,6 +56,24 @@ export function registerStoreCommand(program: Command): void {
     });
 
   store
+    .command('bind <path>')
+    .description('このプロジェクトにストアのチェックアウトを関連付ける')
+    .option('--json', 'JSON として出力')
+    .action(async (targetPath: string, options: StoreJsonOptions) => {
+      const storeCommand = await loadStoreCommand();
+      await storeCommand.bind(targetPath, options);
+    });
+
+  store
+    .command('unbind')
+    .description('ファイルを削除せずにストアのチェックアウトの関連付けを解除')
+    .option('--json', 'JSON として出力')
+    .action(async (options: StoreJsonOptions) => {
+      const storeCommand = await loadStoreCommand();
+      await storeCommand.unbind(options);
+    });
+
+  store
     .command('remove <id>')
     .description('ローカルストアの登録を解除し、ローカルフォルダーを削除')
     .option('--yes', 'ローカルストアフォルダーの削除を確認')

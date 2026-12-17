@@ -7,6 +7,7 @@ import type { ArchiveOptions } from '../core/archive.js';
 import type { LifecycleActionsOptions } from '../commands/lifecycle.js';
 import { registerSpecCommand } from './commands/spec.js';
 import { registerConfigCommand } from './commands/config.js';
+import { registerPresetCommand } from './commands/preset.js';
 import { registerSchemaCommand } from './commands/schema.js';
 import { registerStoreCommand } from './commands/store.js';
 import { registerDoctorCommand } from './commands/doctor.js';
@@ -67,6 +68,17 @@ async function failWithError(
     console.error(`修正: ${fix}`);
   }
   process.exitCode = process.exitCode ?? 1;
+}
+
+/** Reports an error from a deprecated `openspec change` command. */
+async function failChangeCommand(error: unknown, json: boolean | undefined): Promise<void> {
+  const { isPresetError } = await import('../core/presets/errors.js');
+  if (isPresetError(error)) {
+    await failWithError(error, { enabled: json });
+    return;
+  }
+  console.error(`エラー: ${(error as Error).message}`);
+  process.exitCode = 1;
 }
 
 const program = new Command();
@@ -267,7 +279,7 @@ program
   .option('--tools <tools>', 'all、none、またはカンマ区切りのツール ID を設定')
   .addHelpText('after', initToolsHelp)
   .option('--language <language>', '新しい OpenSpec アーティファクトを記述する言語')
-  .option('--force', '確認せずに旧ファイルを自動クリーンアップ')
+  .option('--force', '確認なしで旧ファイルを削除し、対象のグローバルスキルへの編集を破棄')
   .option('--profile <profile>', 'グローバル設定のプロファイルを上書き（core または custom）')
   .option('--no-animation', 'アニメーションの代わりに静的なウェルカム画面を表示')
   .option('--copilot-cloud', '確認なしで GitHub Copilot クラウドコーディングエージェント用ファイルをセットアップ')
@@ -335,7 +347,7 @@ program
 program
   .command('update [path]')
   .description('OpenSpec の指示ファイルを更新')
-  .option('--force', 'ファイルが最新でも強制更新')
+  .option('--force', '最新のスキルも書き直し、対象のグローバルスキルへの編集を確認なしで破棄')
   .option('--dry-run', '書き込まずに更新内容を表示')
   .option('--json', '--dry-run と併用して更新計画を JSON で出力')
   .action(
@@ -351,7 +363,8 @@ program
       }
 
       // A dry run reports the plan and nothing else: no network check, no
-      // upgrade prompt, no output that would break --json.
+      // upgrade prompt, no output that would break --json. Its `asks` therefore
+      // excludes the CLI upgrade prompt below.
       if (options?.dryRun) {
         const [{ UpdateCommand }, { formatUpdatePlan }] = await Promise.all([
           import('../core/update.js'),
@@ -450,7 +463,7 @@ program
       // postAction telemetry flush, as the upgrade paths above already do.
       await failWithError(error, {
         enabled: options?.dryRun && options?.json,
-        payload: { changes: [], notes: [], failures: [] },
+        payload: { changes: [], notes: [], failures: [], asks: false },
         fallbackCode: 'update_error',
       });
     }
@@ -570,8 +583,7 @@ changeCmd
       const changeCommand = new ChangeCommand();
       await changeCommand.show(changeName, options);
     } catch (error) {
-      console.error(`エラー: ${(error as Error).message}`);
-      process.exitCode = 1;
+      await failChangeCommand(error, options?.json);
     }
   });
 
@@ -609,8 +621,7 @@ changeCmd
       // a routine outcome, not an error: a change that fails validation.
       await changeCommand.validate(changeName, options);
     } catch (error) {
-      console.error(`エラー: ${(error as Error).message}`);
-      process.exitCode = 1;
+      await failChangeCommand(error, options?.json);
     }
   });
 
@@ -640,6 +651,7 @@ program
 
 registerSpecCommand(program);
 registerConfigCommand(program);
+registerPresetCommand(program);
 registerSchemaCommand(program);
 registerStoreCommand(program);
 registerDoctorCommand(program);
@@ -823,6 +835,7 @@ program
   .description('アーティファクト、変更の作成、適用、アーカイブ用の補足付き指示を出力')
   .option('--change <id>', '変更名')
   .option('--schema <name>', 'スキーマを上書き（config.yaml から自動検出）')
+  .option('--preset <name>', 'create で使うリンク済みプリセット（既定値は最初にリンクしたもの）')
   .option('--json', 'JSON で出力')
   .option('--store <id>', STORE_OPTION_DESCRIPTION)
   .addOption(hiddenStorePathOption())
@@ -835,9 +848,15 @@ program
         instructionsCommand,
       } = await import('../commands/workflow/instructions.js');
       // Workflow instruction surfaces are reserved command branches, not artifacts.
-      // `create` は --change や --schema が指定されるとアーティファクト名として扱う。
+      // `create` に --change を指定した場合はアーティファクトを読み取る。
       // カスタムスキーマでは同名のアーティファクトを定義できる。
-      if (artifactId === 'create' && !options.change && !options.schema) {
+      const isCreate = artifactId === 'create' && !options.change;
+      if (options.preset !== undefined && !isCreate) {
+        throw new Error(
+          '--preset は openspec instructions create でのみ使用できます。既存の変更にはすでにプリセットまたはスキーマが設定されています。'
+        );
+      }
+      if (isCreate) {
         await createInstructionsCommand(options);
       } else if (artifactId === 'apply') {
         await applyInstructionsCommand(options);
@@ -923,7 +942,8 @@ newCmd
   .description('新しい変更ディレクトリを作成')
   .option('--description <text>', 'README.md に追加する説明')
   .option('--goal <text>', '変更に保存する任意の目標メタデータ')
-  .option('--schema <name>', `使用するワークフロースキーマ（デフォルト: ${DEFAULT_SCHEMA}）`)
+  .option('--preset <name>', '使用するリンク済みプリセット（既定値は最初にリンクしたもの）')
+  .option('--schema <name>', `プリセットを使わずに指定するワークフロースキーマ（デフォルト: ${DEFAULT_SCHEMA}）`)
   .option('--json', 'JSON で出力')
   .option('--store <id>', STORE_OPTION_DESCRIPTION)
   .addOption(hiddenStorePathOption())

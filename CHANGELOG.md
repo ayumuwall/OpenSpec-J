@@ -2,6 +2,41 @@
 
 OpenSpec-J（Fission-AI/OpenSpec の日本語フォーク）の公式変更履歴です。本プロジェクトで行った変更は **[OpenSpec-J]** タグで記載しています。
 
+## 2.4.1
+
+- **[OpenSpec-J]** OpenSpec v2.4.0 と v2.4.1 を取り込み、プリセット、専用ストアのチェックアウト、スキルの保存先と更新確認に関する CLI、スキル、ドキュメントを日本語化
+- **[OpenSpec-J]** `openspec preset` のヘルプ見出しを日本語化し、プリセットの設定エラーからプロジェクト設定だけに該当する説明を除外
+
+### パッチ変更
+
+- [#2414](https://github.com/Fission-AI/OpenSpec/pull/2414) [`d9dd5d3`](https://github.com/Fission-AI/OpenSpec/commit/d9dd5d399f8876c758abdd1a28fa9564e87e05ce) [@TabishB](https://github.com/TabishB) に感謝します。 エージェントが `openspec/config.yaml` を編集するときに、全体に共通する制約、個々のアーティファクトに適用するルール、適用時やアーカイブ時の指示を書き分けるよう、OpenSpec スキルで案内します。
+
+- [#2418](https://github.com/Fission-AI/OpenSpec/pull/2418) [`2f2ca62`](https://github.com/Fission-AI/OpenSpec/commit/2f2ca621dcf4dbfe90fe1009ec69d213df99d4a0) [@TabishB](https://github.com/TabishB) に感謝します。 `init` や `update` でグローバルスキルへの編集内容を破棄する前に、`--force` を指定していない場合は確認を求めます。ドライランではグローバルスキルに変更が生じる可能性を別枠で表示します。
+
+- [#2413](https://github.com/Fission-AI/OpenSpec/pull/2413) [`f3909b9`](https://github.com/Fission-AI/OpenSpec/commit/f3909b98bcf33c2c67ea7eb8d99287119ed89c43) [@TabishB](https://github.com/TabishB) に感謝します。 `openspec init --scope project` で選んだ保存先をプロジェクト設定に記録し、`openspec update` で再び確認しないようにしました。既存のプロジェクトでは、ようこそ画面を省略してツール選択に進みます。
+
+- [#2417](https://github.com/Fission-AI/OpenSpec/pull/2417) [`01ceb8f`](https://github.com/Fission-AI/OpenSpec/commit/01ceb8fe3a7455f9acd951c14f7b4e75f3b61ca4) [@TabishB](https://github.com/TabishB) に感謝します。 `openspec config path`、`config list`、`config get` の起動を高速化しました。
+
+## 2.4.0
+
+### マイナー変更
+
+- [#2394](https://github.com/Fission-AI/OpenSpec/pull/2394) [`a065e50`](https://github.com/Fission-AI/OpenSpec/commit/a065e5089659a5f32262ba9d9e7ccddb823d5be6) [@ChrisPaliqaw](https://github.com/ChrisPaliqaw) に感謝します。 複数のプロジェクトで同じ OpenSpec 設定を使えるよう、プリセットを追加しました。プリセットにはスキーマのほか、コンテキスト、ルール、操作ごとの指示、ライフサイクルアクションを含められます。`openspec preset add` で Git リポジトリやローカルフォルダのプリセットをリンクし、`openspec preset update` で最新版に更新できます。`openspec preset extract` を使うと、プロジェクト固有の設定からプリセットを作成できます。旧バージョンは警告を出さずにリンクを無視するため、リンクする前にすべての環境で OpenSpec を更新してください。
+
+- [#2392](https://github.com/Fission-AI/OpenSpec/pull/2392) [`e6dd0c8`](https://github.com/Fission-AI/OpenSpec/commit/e6dd0c847fca55c3569f7c95a814fc7933ea4c0d) [@TabishB](https://github.com/TabishB) に感謝します。 ワークツリーやクローンごとにストアのチェックアウトを分けられるようになりました。複数のエージェントが並行して作業しても、同じ計画ファイルに書き込まずに済みます。
+
+  ストア設定に `checkout: dedicated` を指定します。更新後の OpenSpec スキルを使うエージェントは、必要に応じてチェックアウトを用意し、次回以降のセッションでも再利用します。
+
+  手動で管理するには `openspec store bind` と `openspec store unbind` を使います。既定では引き続きチェックアウトを共有します。旧バージョンの CLI はこの新しい設定に対応していません。
+
+  ストアのチェックアウト内でそのストアを `--store <id>` で指定すると、登録済みのチェックアウトに代わって現在のチェックアウトを使います。
+
+- [#2373](https://github.com/Fission-AI/OpenSpec/pull/2373) [`4c2da48`](https://github.com/Fission-AI/OpenSpec/commit/4c2da48f1e439ebb8666a2c13c96f7252a3b1cfb) [@TabishB](https://github.com/TabishB) に感謝します。 `openspec update --dry-run --json` の出力に、対話式の更新でユーザーへの確認が必要かどうかを示す真偽値 `asks` を追加しました。スクリプトやアプリからは、確認が必要なプロジェクトだけターミナルを開き、残りはそのまま更新できます。`--force` を指定すると `asks` は常に `false` です。CLI 自体のアップグレード確認は判定に含みません。
+
+### パッチ変更
+
+- [#2365](https://github.com/Fission-AI/OpenSpec/pull/2365) [`21851d6`](https://github.com/Fission-AI/OpenSpec/commit/21851d6c767da89fce91c75ab036749720725feb) [@TabishB](https://github.com/TabishB) に感謝します。 プロジェクトが宣言したストアが見つからない場合や設定に誤りがある場合、`/openspec` が何も知らせずに OpenSpec の処理をスキップしていた問題を修正し、エラーと対処方法を表示するようにしました。
+
 ## 2.3.0
 
 - **[OpenSpec-J]** OpenSpec v2.3.0 を取り込み、ライフサイクルアクションの CLI 表示、スキルの指示、ドキュメントを日本語化

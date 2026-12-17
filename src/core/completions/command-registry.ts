@@ -20,7 +20,7 @@ export const COMMAND_REGISTRY: CommandDefinition[] = [
       },
       {
         name: 'force',
-        description: '確認なしで古いファイルを自動クリーンアップ',
+        description: '確認なしで旧ファイルを削除し、対象のグローバルスキルへの編集を破棄',
       },
       {
         name: 'profile',
@@ -57,7 +57,7 @@ export const COMMAND_REGISTRY: CommandDefinition[] = [
     flags: [
       {
         name: 'force',
-        description: 'ツールが最新でも強制的に更新',
+        description: '最新のスキルも書き直し、対象のグローバルスキルへの編集を確認なしで破棄',
       },
       {
         name: 'dry-run',
@@ -269,6 +269,11 @@ export const COMMAND_REGISTRY: CommandDefinition[] = [
         description: '使用するスキーマを上書き',
         takesValue: true,
       },
+      {
+        name: 'preset',
+        description: 'create で使うリンク済みプリセット',
+        takesValue: true,
+      },
       COMMON_FLAGS.json,
       COMMON_FLAGS.store,
     ],
@@ -332,6 +337,11 @@ export const COMMAND_REGISTRY: CommandDefinition[] = [
           {
             name: 'goal',
             description: '変更に保存する任意の目標メタデータ',
+            takesValue: true,
+          },
+          {
+            name: 'preset',
+            description: '使用するリンク済みプリセット',
             takesValue: true,
           },
           {
@@ -402,6 +412,23 @@ export const COMMAND_REGISTRY: CommandDefinition[] = [
         description: 'ファイルを削除せずにローカルストア登録を解除',
         acceptsPositional: true,
         positionals: [{ name: 'id' }],
+        flags: [
+          COMMON_FLAGS.json,
+        ],
+      },
+      {
+        name: 'bind',
+        description: 'このプロジェクトにストアのチェックアウトを関連付ける',
+        acceptsPositional: true,
+        positionalType: 'path',
+        positionals: [{ name: 'path', type: 'path' }],
+        flags: [
+          COMMON_FLAGS.json,
+        ],
+      },
+      {
+        name: 'unbind',
+        description: 'ファイルを削除せずにストアのチェックアウトの関連付けを解除',
         flags: [
           COMMON_FLAGS.json,
         ],
@@ -774,9 +801,37 @@ export const COMMAND_REGISTRY: CommandDefinition[] = [
       },
       {
         name: 'profile',
-        description: 'ワークフロープロファイルを設定（対話選択またはプリセット指定）',
+        description: 'ワークフローのプロファイルを設定（対話選択または名前を指定）',
         acceptsPositional: true,
-        positionals: [{ name: 'preset', optional: true }],
+        positionals: [{ name: 'name', optional: true }],
+        flags: [],
+      },
+    ],
+  },
+  {
+    name: 'preset',
+    description: 'プロジェクトにプリセットをリンク',
+    flags: [],
+    subcommands: [
+      {
+        name: 'add',
+        description: 'リポジトリまたはローカルフォルダのプリセットにリンク',
+        acceptsPositional: true,
+        positionals: [{ name: 'preset-and-repo-or-path', type: 'path', optional: true }],
+        flags: [],
+      },
+      {
+        name: 'update',
+        description: 'リンク済みのプリセットを各リポジトリの最新コミットに更新',
+        acceptsPositional: true,
+        positionals: [{ name: 'repo', optional: true }],
+        flags: [],
+      },
+      {
+        name: 'extract',
+        description: "プロジェクトの設定を新しいプリセットに移す",
+        acceptsPositional: true,
+        positionals: [{ name: 'preset' }, { name: 'path', type: 'path' }],
         flags: [],
       },
     ],

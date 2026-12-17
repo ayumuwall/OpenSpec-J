@@ -5,6 +5,8 @@
  * `references/` にまとめる。
  */
 import type { SkillTemplate } from '../types.js';
+import { PROJECT_CONFIG_REFERENCE } from './project-config.js';
+import { ROUTER_PROJECT_ROOT_GUARD } from './project-root.js';
 
 export const ROUTER_SKILL_NAME = 'openspec';
 
@@ -22,14 +24,14 @@ const WHERE_THINGS_STAND = `# 現状と次の手順を確認する
 
 const ANSWERS = `# よくある質問への回答
 
-OpenSpec の仕組みや設定方法を尋ねられたときに使います。回答にフラグを含める前に、CLI のヘルプ（\`openspec <command> --help\`）で確認します。
+回答にフラグを含める前に、CLI のヘルプ（\`openspec <command> --help\`）で確認します。
 
 ## ファイルの場所
 
 - \`openspec/specs/<capability>/spec.md\`。現在の振る舞いを要件とシナリオで記述します。
 - \`openspec/changes/<name>/\`。変更提案を 1 件格納します。通常は \`proposal.md\`、仕様差分の \`specs/\`、任意の \`design.md\`、\`tasks.md\` が入ります。
 - \`openspec/changes/archive/\`。完了した変更提案を格納します。
-- \`openspec/config.yaml\`。プロジェクトのスキーマ、エージェントが読む \`context\`、アーティファクトごとの \`rules\` を設定します。
+- \`openspec/config.yaml\`。プロジェクトのスキーマ、ワークフローの指針、リンクするプリセットを設定します。
 
 ## 状態の確認
 
@@ -44,8 +46,8 @@ OpenSpec の仕組みや設定方法を尋ねられたときに使います。�
 - プロジェクトの初期化やエージェントの追加には \`openspec init\` を実行します。
 - 導入するスキルは \`openspec config profile\` で選択し、各プロジェクトで \`openspec update\` を実行します。
 - OpenSpec のアップグレード後にスキルを更新するには \`openspec update\` を実行します。
-- プロジェクト固有の情報をエージェントへ伝えるには、\`openspec/config.yaml\` の \`context\` に短い文を追加します。文面について利用者の同意を得てから編集します。
 - アーティファクトのワークフローを確認・変更するには、\`openspec schemas\` でスキーマを一覧表示し、\`openspec templates\` で各アーティファクトのテンプレートの場所を確認します。
+- 複数のプロジェクトで同じ設定を使うには、プリセットとして共有します。
 
 ### チェックとアクションを設定する
 
@@ -68,10 +70,10 @@ OpenSpec の仕組みや設定方法を尋ねられたときに使います。�
 export function getRouterSkillTemplate(): SkillTemplate {
   return {
     name: ROUTER_SKILL_NAME,
-    description: 'OpenSpec に関する質問と操作の共通窓口。スキルを指定せずに OpenSpec の作業を依頼された場合、操作方法や変更提案の進捗、次の手順を尋ねられた場合、複数の手順をまとめて依頼された場合に使います。利用者が「openspec」と指定し、より具体的な OpenSpec スキルが当てはまらない場合にも使います。',
+    description: 'OpenSpec に関する質問と操作の共通窓口。openspec/config.yaml を編集するときは、ルール 1 つの変更でもこのスキルを使います。スキルを指定せずに OpenSpec の作業を依頼された場合、操作方法や変更提案の進捗、次の手順を尋ねられた場合、複数の手順をまとめて依頼された場合に使います。利用者が「openspec」と指定し、より具体的な OpenSpec スキルが当てはまらない場合にも使います。',
     instructions: `OpenSpec は、ソフトウェアの振る舞いを利用者とコーディングエージェントが仕様として合意し、コードの変更に合わせて仕様を更新するためのツールです。変更は仕様差分として計画し、コードを書く前にレビューします。実装を終えたら、仕様差分を本仕様へ統合します。
 
-このプロジェクトで OpenSpec の共通窓口を担当します。依頼を確認し、質問に答える、作業を担当スキルへ引き継ぐ、複数のスキルを順に実行する、のいずれかを行います。
+依頼に合った参照資料またはワークフロースキルを使います。
 
 **OpenSpec の構成**
 
@@ -79,11 +81,13 @@ export function getRouterSkillTemplate(): SkillTemplate {
 - \`openspec/changes/<name>/\` には、変更 1 件分の提案、仕様差分、設計、タスクがあります。
 - 通常は探索（任意）、提案、適用、検証（任意）、アーカイブの順に進めます。アーカイブは仕様を更新し、変更提案を \`openspec/changes/archive/\` へ移します。
 
-**利用者が進め方に迷っている場合**
+${ROUTER_PROJECT_ROOT_GUARD}
 
-進捗や次の手順を尋ねられたら、\`references/where-things-stand.md\` を読み、その指示に従います。
+**該当する参照資料を読む**
 
-OpenSpec の仕組みや設定方法を尋ねられたら、\`references/answers.md\` を読み、内容に沿って答えます。
+- 進捗や次の手順 → \`references/where-things-stand.md\`
+- \`openspec/config.yaml\` または \`config.yml\` にプロジェクトの指針を記載・編集する場合 → \`references/project-config.md\`
+- 一般的なヘルプ、セットアップ、ライフサイクルアクション、トラブルシューティング → \`references/answers.md\`
 
 **担当スキルを選ぶ**
 
@@ -109,13 +113,10 @@ OpenSpec の仕組みや設定方法を尋ねられたら、\`references/answers
 
 **複数の手順をまとめて依頼された場合**
 
-「この変更を実装してからアーカイブして」のように複数の手順を依頼された場合は、スキルを 1 つずつ順に実行します。各スキルの指示に従い、完了してから次へ進みます。利用者の入力が必要な場合や必要なスキルが使えない場合は、その手順で停止し、残りの作業を説明します。後の手順で使えないスキルがあると分かっていれば、開始前に伝えます。
-
-**このプロジェクトで OpenSpec を使っていない場合**
-
-自動でこのスキルを選び、\`openspec list --json\` が \`"root": null\` を返した場合は、通常どおり OpenSpec を使わずに依頼へ対応します。利用者が OpenSpec を明示した場合は、\`openspec init\` でのセットアップを提案します。`,
+「この変更を実装してからアーカイブして」のように複数の手順を依頼された場合は、スキルを 1 つずつ順に実行します。各スキルの指示に従い、完了してから次へ進みます。利用者の入力が必要な場合や必要なスキルが使えない場合は、その手順で停止し、残りの作業を説明します。後の手順で使えないスキルがあると分かっていれば、開始前に伝えます。`,
     references: {
       'answers.md': ANSWERS,
+      'project-config.md': PROJECT_CONFIG_REFERENCE,
       'where-things-stand.md': WHERE_THINGS_STAND,
     },
     license: 'MIT',

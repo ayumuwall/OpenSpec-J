@@ -32,10 +32,12 @@
 | ------------------------------------------------- | -------------------------------------------------------------------------------- |
 | [`openspec new`](#openspec-new)                   | 新しい変更ディレクトリを作成します。                                             |
 | [`openspec status`](#openspec-status)             | 1 件またはすべての進行中の変更について、アーティファクトの完了状況を表示します。 |
-| [`openspec instructions`](#openspec-instructions) | アーティファクトの作成、適用、アーカイブに使う指示を表示します。                 |
+| [`openspec instructions`](#openspec-instructions) | アーティファクトや変更の作成、適用、アーカイブに使う指示を表示します。                 |
+| [`openspec lifecycle`](#openspec-lifecycle) | フックごとに設定されたライフサイクルアクションを一覧表示します。 |
 | [`openspec templates`](#openspec-templates)       | スキーマの各アーティファクトで使うテンプレートの解決済みパスを表示します。       |
 | [`openspec schemas`](#openspec-schemas)           | 利用可能なワークフロースキーマを一覧表示します。                                 |
 | [`openspec schema`](#openspec-schema)             | スキーマを調査、フォーク、作成します（実験的）。                                 |
+| [`openspec preset`](#openspec-preset) | プロジェクトにプリセットをリンクします。 |
 
 **マルチリポジトリ（ベータ）**
 
@@ -104,15 +106,25 @@ openspec init --scope project --tools claude
 
 | フラグ | 動作 |
 |---|---|
-| `--tools <tools>` | カンマ区切りのツール ID、`all`、`none`。選択画面を省略します。ID は[対応ツール](supported-tools.md)を参照してください。 |
+| `--tools <tools>` | カンマ区切りの[ツール ID](supported-tools.md)、`all`、`none` のいずれかを指定し、確認を省略します。グローバルスキルの編集内容が失われる場合、`--force` がなければ終了コード 1 で終了します。 |
 | `--language <language>` | 新規プロジェクト設定に言語の指示を追加します。リポジトリの `store:` 行が外部ストアを指す場合は使用できません。 |
-| `--force` | 以前の OpenSpec 構成にあるファイルを確認せず削除します。指定しない対話実行では、削除前に確認します。 |
+| `--force` | 旧形式のファイルを削除し、対象のグローバルスキルへの編集を確認なしで破棄します。 |
 | `--profile <profile>` | この実行だけグローバル設定のプロファイルを上書きします。`core` は標準ワークフローセット、`custom` はグローバル設定へ保存したワークフローです。 |
 | `--no-animation` | アニメーションの代わりに静止したウェルカム画面を表示します。 |
 | `--copilot-cloud`, `--no-copilot-cloud` | GitHub 上の Copilot エージェントが必要とするファイルを作成するかどうかを指定します。スキルをプロジェクト内に置く必要があります。[GitHub Copilot](supported-tools.md#github-copilot)を参照してください。 |
 | `--scope <scope>` | スキルをマシンにインストールする `global`、またはリポジトリとともにコミットする `project` を指定します。 |
 
-`--scope` を省略すると、既存のリポジトリ内のスキルはそのまま保持します。そのリポジトリで `--scope global` を指定すると、マシンへスキルをインストールし、確認せずにリポジトリ内のコピーを削除します。新規セットアップでは `--scope`、`OPENSPEC_SKILLS_SCOPE`、マシンの `skillsScope` 設定の順に優先します。選択したツールがプロジェクト内のスキルを必要とする場合、または GitHub 上の Copilot エージェントを指定した場合を除き、既定値は `global` です。
+独自のスキルを持つ既存プロジェクトでは、`--scope global` を指定しない限り、そのスキルを保持します。
+
+グローバルスキルに切り替えるときは、インストールを済ませてからプロジェクト内のコピーを削除します。
+
+新規プロジェクトでは、次の優先順でスキルのインストール先を決めます。
+
+1. `--scope`
+2. `OPENSPEC_SKILLS_SCOPE`
+3. マシンの `skillsScope` 設定
+
+ツールがプロジェクト内のスキルを必要とする場合や GitHub 上の Copilot を有効にする場合を除き、既定ではグローバルにインストールします。
 
 **出力**
 
@@ -151,14 +163,32 @@ openspec update --force     # 最新でもファイルを書き直す
 openspec update --dry-run   # 変更するファイルを表示し、書き込まない
 ```
 
-既存プロジェクトをグローバルスキルへ切り替えるには、ターミナルで update を実行します。Enter を押すとプロジェクト内のスキルを保持します。管理者がファイルの削除をコミットした後、他のメンバーは各自のチェックアウトで update を実行してツールを設定します。非対話実行では現在の保存先を保持します。
+**更新対象のスキル**
 
-`openspec update` は、ダウングレード後も実行中の OpenSpec のバージョンに合わせてスキルを更新します。
+現在の CLI バージョンに対応するスキルをインストールします。
 
-- **プロジェクト内のスキル**：プロジェクト内で `openspec update` を実行します。グローバルスキルはそのままです。
-- **グローバルスキル**：プロジェクトの外か、グローバルスキルを使うプロジェクト内で `openspec update` を実行します。
+| スキルのインストール先 | `openspec update` の実行場所 |
+|---|---|
+| プロジェクト内 | そのプロジェクト内 |
+| グローバル | プロジェクト外、またはグローバルスキルを使うプロジェクト内 |
 
-プロジェクト内のスキルを更新したときにグローバルスキルも更新が必要なら、その手順を表示します。dry-run の計画には、予定されているグローバルスキルの更新も表示します。CLI のアップグレードの案内を省くには、`OPENSPEC_NO_UPDATE_CHECK=1` を設定してください。
+プロジェクト内のスキルを更新しても、保存先の切り替えを選ばない限りグローバルスキルは変わりません。
+
+**グローバルスキルへの切り替え**
+
+プロジェクト内に保存する設定を記録した後でも、次のコマンドで[既存プロジェクトをグローバルスキルに切り替えられます](../help/upgrade-to-2-1.md#switch-to-global)。
+
+```bash
+openspec init --scope global
+```
+
+プロジェクト内にスキルがあり、保存先の選択をまだ記録していない場合は、ターミナルで `openspec update` を実行したときにも切り替えを提案します。Enter を押すとプロジェクト内に保持します。自動更新では現在の保存先を維持します。
+
+**編集済みのグローバルスキル**
+
+編集済みのグローバルスキルファイルや編集の有無を確認できないファイルを置き換えたり削除したりする前に、OpenSpec が確認を求めます。
+
+断ると、グローバルとプロジェクト内のどちらのスキルも変更されません。スクリプトなどで確認なしに編集内容を破棄するには `--force` を使います。
 
 **引数**
 
@@ -170,18 +200,15 @@ openspec update --dry-run   # 変更するファイルを表示し、書き込�
 
 | フラグ    | 動作                                                       |
 | --------- | ---------------------------------------------------------- |
-| `--force` | 最新の場合も、設定済みの全ツールのファイルを書き直します。 |
-| `--dry-run` | 追加・変更・削除する全ファイルを表示し、書き込みません。CLI の更新確認や質問も行いません。`--force` と併用すると強制更新を事前確認できます。 |
-| `--json` | `--dry-run` と併用すると計画を JSON で出力します。`--dry-run` なしでは終了コード1です。 |
+| `--force` | 最新のスキルも書き直します。保存先を切り替えずに、対象のグローバルスキルへの編集を破棄します。 |
+| `--dry-run` | ファイルへの書き込みや質問をせずに変更予定を表示します。CLI の更新確認も省略します。 |
+| `--json` | ドライランの結果を JSON で出力します。`--dry-run` が必須です。 |
+
+CLI のアップグレードの提案を省くには `OPENSPEC_NO_UPDATE_CHECK=1` を設定します。
 
 **更新内容を事前確認する**
 
-`--dry-run` は非対話実行と同じ処理を通り、書き込みと削除を実行せずに記録します。実際の更新が触れるすべてのファイルを表示します。
-
-- ツールの旧ディレクトリからの移動（`.kimi/` → `.kimi-code/`、`.windsurf/` → `.devin/`、`.codex/`・`.agent/` → `.agents/`）
-- プロファイル導入前のインストールにグローバル設定を保存する処理
-- GitHub Copilot クラウドエージェントファイルの同期
-- `--force` 指定時の、旧形式だけに存在するツールの設定と旧ファイルの削除（廃止されたグローバル Codex プロンプトを含む）
+OpenSpec が追加、更新、削除する予定のファイルを確認できます。
 
 ```bash
 openspec update --dry-run
@@ -193,7 +220,11 @@ openspec update --dry-run
   add     ~/.config/openspec/config.json  (openspec)
 ```
 
-`--dry-run --json` は、同じ計画を1つの JSON として出力します。
+保存先を切り替えると変更される可能性があるグローバルスキルも表示します。強制更新を事前確認するには `--dry-run --force` を使います。
+
+**JSON 出力**
+
+`--dry-run --json` は計画を 1 つの JSON ドキュメントとして出力します。
 
 ```json
 {
@@ -202,19 +233,64 @@ openspec update --dry-run
     { "path": "~/.config/openspec/config.json", "action": "add", "tool": "openspec" }
   ],
   "notes": [],
-  "failures": []
+  "failures": [],
+  "asks": false
 }
 ```
 
 | フィールド | 内容 |
 |---|---|
-| `changes[].path` | プロジェクトからの相対パス。グローバルスキルやグローバル設定などのプロジェクト外のファイルは、ホーム配下なら `~/...`、ホーム外なら絶対パスです。 |
+| `changes[].path` | プロジェクトからの相対パス。グローバル設定などのプロジェクト外のファイルは、ホーム配下なら `~/...`、ホーム外なら絶対パスです。 |
 | `changes[].action` | `add`、`update`、`delete`。更新前後のバイト列が同じファイルは含みません。 |
 | `changes[].tool` | `claude` など、ファイルが属する設定済みツール。共有の `.agents/skills/` 内のスキル、グローバル設定、旧ファイルの削除など、特定のツールに属さないものは `openspec` です。 |
-| `notes[]` | 対話実行なら確認や警告を表示する手順の `{ code, message }`。`legacy-tool-directories` は確認が必要な移動で、`changes` には移動するものとして含みます。`legacy-artifacts` は、旧形式の `openspec-proposal.md` コマンドや `AGENTS.md` のマーカーブロックなどが見つかったことを示します。`--force` なしの非対話更新では触れないため、計画にも含みません。`--dry-run --force` では削除も表示します。通常の更新では空です。 |
-| `failures[]` | 実際の更新で失敗するツールごとの `{ tool, error }`。ファイルの位置にディレクトリがある、ディレクトリの位置にファイルがある、書き込み権限がないなども含みます。そのツールの `changes` は実際に停止する位置までで、他のツールの計画は続けます。ディスク容量不足など、書き込み時にだけ判明する失敗は予測できません。 |
+| `globalSkills` | グローバルスキルが変わる可能性がある場合のみ。下記の例を参照してください。 |
+| `notes[]` | 確認や警告を表す `{ code, message }`。通常の更新では空です。 |
+| `failures[]` | 書き込み前に検出できる問題ごとの `{ tool, error }`。ほかのツールの計画は続行します。 |
+| `asks` | 対話式の更新でユーザーに確認するかどうか。`--force` を指定すると常に `false` です。CLI のアップグレード確認は含みません。 |
 
-OpenSpec ディレクトリがないなど、計画前の失敗でも JSON を1つだけ出力します。空の計画に `severity`、`code`（`update_error`）、`message` を持つ `status` 配列を追加し、終了コード1で終了します。
+`asks` が `false` でも、終了コードと `failures` を確認してください。
+
+**グローバルスキルの変更**
+
+次の計画の抜粋は、編集済みのグローバルスキルを置き換える可能性がある更新の例です。
+
+```json
+{
+  "globalSkills": {
+    "write": "possible",
+    "changes": [
+      {
+        "path": "~/.agents/skills/openspec-propose/SKILL.md",
+        "action": "update",
+        "edit": "edited"
+      }
+    ]
+  }
+}
+```
+
+| `globalSkills` のフィールド | 内容 |
+|---|---|
+| `write` | 変更が自動で行われるか、ユーザーの選択が必要か。 |
+| `changes[]` | 対象ファイルごとの `path`、`action`、編集状態 `edit`。 |
+| `toolSelectionPending` | ツールが未選択の場合に `true`。共有スキルファイルのみ表示します。 |
+
+| `write` | 意味 |
+|---|---|
+| `definite` | OpenSpec が自動で変更する予定です。 |
+| `possible` | 変更するかどうかは確認への回答次第です。 |
+
+| `edit` | 意味 |
+|---|---|
+| `clean` | 編集が検出されなかったか、新規ファイルです。 |
+| `edited` | インストール時の既知の内容と異なります。 |
+| `unknown` | 編集の有無を確認できません。 |
+
+`--force` を指定すると、`edited` と `unknown` のどちらのファイルも `definite` の更新に含まれることがあります。
+
+**エラー**
+
+計画を作成する前に失敗しても JSON を 1 つ出力します。空の計画に `severity`、`code`（`update_error`）、`message` を持つ `status` 配列が加わります。終了コードは 1 です。
 
 **出力**
 
@@ -240,7 +316,7 @@ OpenSpec ディレクトリがないなど、計画前の失敗でも JSON を1�
 
 Cursor や Kiro など IDE ベースのツールを更新した場合は、最後に `IDEを再起動してスキルを再読み込みしてください。` と表示します。
 
-OpenSpec がないディレクトリでは更新しません。
+`openspec/` ディレクトリもグローバルインストールもない場合、更新に失敗します。
 
 ```
 ✖ エラー: OpenSpec ディレクトリが見つかりません。先に 'openspec init' を実行してください。
@@ -248,8 +324,14 @@ OpenSpec がないディレクトリでは更新しません。
 
 **終了コード**
 
-- `0`：ファイルを更新しました。または、すべて最新です。
-- `1`：指定したパスに OpenSpec ディレクトリがないか、更新に失敗しました。
+| 終了コード | 意味 |
+|---|---|
+| `0` | 更新が完了した、更新が不要だった、またはドライランの計画を作成できた。 |
+| `1` | 更新に失敗した、またはドライランの計画を作成できなかった。 |
+
+必要な置き換えを断った場合や承認を求められない場合、更新は終了コード `1` で終了します。
+
+ドライランは終了コード `0` でも `failures` に問題を報告することがあります。
 
 ## openspec config
 
@@ -270,7 +352,7 @@ openspec config profile               # 対話式ワークフローピッカー
 | `unset <key>`       | キーを削除し、既定値へ戻します。                           |
 | `reset`             | すべての設定を既定値へ戻します。                           |
 | `edit`              | 設定ファイルを`$EDITOR`で開きます。                        |
-| `profile [preset]`  | インストールするワークフローを設定します。                       |
+| `profile [name]`  | インストールするワークフローを設定します。                       |
 
 設定はマシン全体へ適用され、`config path`が示す場所に JSON で保存されます。`$XDG_CONFIG_HOME`を設定している場合は`$XDG_CONFIG_HOME/openspec/config.json`です。それ以外は、macOS と Linux では`~/.config/openspec/config.json`、Windows では`%APPDATA%\openspec\config.json`です。すべてのサブコマンドで`--scope <scope>`を指定できますが、現在使えるのは`global`だけです。ほかのスコープを指定すると終了コード 1 で終了し、`エラー: project-local config はまだ実装されていません`と表示します。
 
@@ -456,16 +538,16 @@ EDITOR または VISUAL 環境変数に使いたいエディタを設定して�
 
 ```bash
 openspec config profile        # 対話式ピッカー（ターミナルが必要）
-openspec config profile core   # core プリセットを直接適用
+openspec config profile core   # core プロファイルを直接適用
 ```
 
 **引数**
 
 | 引数     | 内容                                                                                                     |
 | -------- | -------------------------------------------------------------------------------------------------------- |
-| `preset` | 任意のプリセット名。現在使えるのは`core`だけです。コアワークフローを選択します。 |
+| `name` | 任意のプロファイル名。現在使えるのは`core`だけです。コアワークフローを選択します。 |
 
-プリセットを指定しない場合は、対話式ピッカーに現在のワークフローが表示されます。ワークフローはチェックボックスで選びます。変更差分を表示し、OpenSpec プロジェクト内であれば`openspec update`の実行も提案します。非対話環境では終了コード 1 で終了します。
+名前を指定しない場合は、対話式ピッカーに現在のワークフローが表示されます。ワークフローはチェックボックスで選びます。変更差分を表示し、OpenSpec プロジェクト内であれば`openspec update`の実行も提案します。非対話環境では終了コード 1 で終了します。
 
 ```
 対話モードが必要です。`openspec config profile core` を使うか、環境変数 / フラグで設定してください。
@@ -482,7 +564,7 @@ openspec config profile core   # core プリセットを直接適用
 **終了コード**
 
 - `0`：プロファイルを保存しました。または、現在の設定を維持しました。
-- `1`：プリセットが不明、非対話環境、または提案された`openspec update`が失敗しました。
+- `1`：プロファイルが不明、非対話環境、または提案された`openspec update`が失敗しました。
 - `130`：Ctrl+C でピッカーをキャンセルしました。
 
 ## openspec list
@@ -783,7 +865,7 @@ openspec validate --all            # すべての変更と仕様
 
 | フラグ                  | 動作                                                                                         |
 | ----------------------- | -------------------------------------------------------------------------------------------- |
-| `--all`                 | すべての変更と仕様を検証します。                                                             |
+| `--all` | すべての変更と仕様に加え、`openspec/config.yaml` に `lifecycle:` ブロックがあればそれも検証します。 |
 | `--changes`             | すべての変更を検証します。                                                                   |
 | `--specs`               | すべての仕様を検証します。                                                                   |
 | `--archived`            | 適用済みの仕様差分は検証せず、アーカイブ済み変更のタスク完了状況を確認します。               |
@@ -804,6 +886,18 @@ openspec validate --all            # すべての変更と仕様
 ✓ spec/api
 結果: 成功 2 / 失敗 0 （計 2 件）
 ```
+
+`--all` を指定し、config.yaml に `lifecycle:` ブロックがある場合は、検証対象に `config/lifecycle` が加わります。`--json` では `"id": "lifecycle"`、`"type": "config"` となり、`summary.byType` に `config` が追加されます。検証に失敗すると、個々の問題と詳細を確認するコマンドが表示されます。
+
+```
+✓ change/add-rate-limit
+✗ config/lifecycle
+  ✗ [ERROR] lifecycle: lifecycle.triggers[1] に未対応の 'policy' が設定されています。'policy' を削除し、'mode' に suggest または auto を指定してください。
+結果: 成功 1 / 失敗 1 （計 2 件）
+詳細: openspec lifecycle actions
+```
+
+`--changes`、`--specs`、単一項目の検証では `lifecycle:` を検査しません。
 
 **タスクのチェックボックスに関する検出事項**
 
@@ -1134,6 +1228,8 @@ schema: spec-driven
 created: 2026-08-11
 ```
 
+[プリセット](../customize/presets.md)をリンクしたプロジェクトでは、このファイルに `schema` の代わりに `preset` が記録されます。
+
 このコマンドでは、proposal、specs、design、tasks などのアーティファクトを生成しません。アーティファクトは後で作成します。次に作成するものは`openspec status`で確認できます。
 
 **引数**
@@ -1148,7 +1244,8 @@ created: 2026-08-11
 | ---------------------- | ------------------------------------------------------------------------------------- |
 | `--description <text>` | 指定した本文を含む`README.md`も変更ディレクトリへ作成します。                         |
 | `--goal <text>`        | `.openspec.yaml`へ`goal:`行を保存します。                                             |
-| `--schema <name>`      | 変更で使うワークフロースキーマ。既定値は、同梱される唯一のスキーマ`spec-driven`です。 |
+| `--preset <name>` | 変更に使う[プリセット](../customize/presets.md)。既定では `openspec/config.yaml` で最初にリンクしたものを使います。 |
+| `--schema <name>` | プリセットを使わずに変更のワークフロースキーマを指定します。既定値は同梱される唯一のスキーマ `spec-driven` です。`--preset` とは併用できません。 |
 | `--json`               | 作成した変更をテキストではなく JSON で表示します。                                    |
 | `--store <id>`         | 現在のプロジェクトではなく、登録済みストアを OpenSpec ルートとして使います。          |
 
@@ -1159,6 +1256,8 @@ created: 2026-08-11
 スキーマ: spec-driven
 次: openspec status --change add-caching
 ```
+
+プリセットを使う変更では、`スキーマ:` の次に `プリセット:` の行が表示され、後述の JSON の `change` に `preset` フィールドが加わります。
 
 `openspec/`が見つからなければ、`new change`は現在の場所に作成し、その旨を表示します。
 
@@ -1202,7 +1301,7 @@ created: 2026-08-11
 **終了コード**
 
 - `0`：変更を作成しました。
-- `1`：変更がすでに存在するか、スキーマが不明です。
+- `1`：変更がすでに存在する、スキーマが不明、プリセットが未リンク、または `--preset` と `--schema` を併用しています。
 
 ## openspec status
 
@@ -1230,7 +1329,7 @@ openspec status --all --json                     # 1 つの一括レポート
 | ----------------- | -------------------------------------------------------------------------------------------- |
 | `--change <id>`   | 状況を表示する変更のフォルダ名。                                                             |
 | `--all`           | 進行中のすべての変更を名前順に表示します。`--change`とは併用できません。                     |
-| `--schema <name>` | `openspec/config.yaml`から自動検出したスキーマを上書きします。不明な名前はエラーになります。 |
+| `--schema <name>` | 変更のスキーマを上書きします。不明な名前はエラーになります。 |
 | `--json`          | テキストの代わりに構造化レポートを表示します。                                               |
 | `--store <id>`    | 現在のプロジェクトではなく、登録済みストアを OpenSpec ルートとして使います。                 |
 
@@ -1251,6 +1350,8 @@ openspec status --all --json                     # 1 つの一括レポート
 
 次: openspec instructions design --change "add-rate-limit" --json
 ```
+
+変更が[プリセット](../customize/presets.md)を使う場合は、`スキーマ:` の次に `プリセット:` の行が表示され、JSON に `preset` フィールドが加わります。
 
 `次:`行は変更を進めるコマンドを示します。新しいセッションでも`openspec status`で再開できます。計画中は次の ready アーティファクト、計画用アーティファクトがすべて揃ったら`openspec instructions apply`を案内します。
 
@@ -1327,9 +1428,10 @@ openspec status --all --json                     # 1 つの一括レポート
 
 ## openspec instructions
 
-アーティファクトの作成、適用、アーカイブに使う指示を表示します。エージェントはワークフロー内でこのコマンドを実行し、次の手順に使う指示を取得します。
+アーティファクトや変更の作成、適用、アーカイブに使う指示を表示します。エージェントはワークフロー内でこのコマンドを実行し、次の手順に使う指示を取得します。
 
 ```bash
+openspec instructions create                             # 新しい変更を作成するための入力
 openspec instructions proposal --change add-rate-limit   # アーティファクトの書き方
 openspec instructions apply --change add-rate-limit      # 変更の実装方法
 openspec instructions archive --change add-rate-limit    # アーカイブ用の入力
@@ -1339,14 +1441,15 @@ openspec instructions archive --change add-rate-limit    # アーカイブ用の
 
 | 引数       | 内容                                                                                                                                       |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `artifact` | スキーマにあるアーティファクト ID。`spec-driven`では`proposal`、`specs`、`design`、`tasks`です。予約語の`apply`と`archive`も指定できます。 |
+| `artifact` | スキーマにあるアーティファクト ID。`spec-driven`では`proposal`、`specs`、`design`、`tasks`です。予約語の `create`、`apply`、`archive` も指定できます。`--change` を併用すると、`create` はスキーマ内の同名のアーティファクトを読み取ります。 |
 
 **オプション**
 
 | フラグ            | 動作                                                                         |
 | ----------------- | ---------------------------------------------------------------------------- |
-| `--change <id>`   | 指示を生成する変更。必須です。                                               |
-| `--schema <name>` | スキーマを上書きします。指定しなければ`config.yaml`から自動検出します。      |
+| `--change <id>` | 指示を生成する変更。`create` 以外では必須です。 |
+| `--schema <name>` | 変更のスキーマを上書きします。`create` で指定するとプリセットを使いません。 |
+| `--preset <name>` | `create` 専用。変更で使う[プリセット](../customize/presets.md)。既定では `openspec/config.yaml` で最初にリンクしたものを使います。`--schema` とは併用できません。 |
 | `--json`          | テキストの代わりに構造化オブジェクトを表示します。                           |
 | `--store <id>`    | 現在のプロジェクトではなく、登録済みストアを OpenSpec ルートとして使います。 |
 
@@ -1397,6 +1500,8 @@ openspec instructions archive --change add-rate-limit    # アーカイブ用の
 プロジェクトコンテキストまたは操作ガイダンスは設定されていません。
 ```
 
+変更が[プリセット](../customize/presets.md)を使う場合、どの形式にもプリセットの設定が含まれます。テキストには `プリセット:` の行、JSON には `preset` フィールドが加わります。
+
 必要なアーティファクトがない場合、`apply`は`### ⚠️ ブロック中`と不足アーティファクトを表示します。`archive`は変更名に加え、設定にあるプロジェクトコンテキストと操作ガイダンスを表示します。どちらも設定されていない場合は、その旨だけを表示します。
 
 `--json`では、どの形式も 1 つのオブジェクトを返します。アーティファクト形式は次のフィールドから始まります。
@@ -1412,14 +1517,139 @@ openspec instructions archive --change add-rate-limit    # アーカイブ用の
 
 この後に`outputPath`、`existingOutputPaths`、全文の`instruction`と`template`、`dependencies`、`unlocks`、`root`が続きます。`apply`形式には`contextFiles`、`progress`、`tasks`、`taskTrackingConfigured`、`state`（`blocked`、`ready`、`all_done`）、`instruction`が入ります。
 
+`create` は変更の指定が不要です。プロジェクトのコンテキストを表示し、`--json` では `context`（設定がある場合）、`root`、後述のライフサイクル関連フィールドを返します。OpenSpec ルートがない場合は終了コード 1 で終了し、JSON に `"root": null` と `status` の診断情報を含めます。
+
 各 `tasks` 項目には `id`、`description`、`done`、`sourcePath`、`line` が含まれます。`sourcePath` はタスクを読み取った追跡対象ファイルの絶対パス、`line` はそのチェックボックスの行番号（1から開始）です。 `description` はタスクの全文です。複数行に折り返したタスクは1行にまとめ、末尾の `\` による改行も取り除きます。
 
 `taskTrackingConfigured`は常に真偽値です。スキーマの[`apply.tracks`](schemas/schema-yaml.md#tracks)が null 以外なら、一致するファイルがなくても`true`、それ以外は`false`です。一致した追跡対象ファイルを読めなければ、`unavailableTrackingFiles`に絶対パスの`path`とエラーの`reason`が入ります。すべて読める場合はこのフィールドを省略します。読めるファイルは`tasks`と`progress`へ集計しますが、すべて読めるまで`state`は`all_done`になりません。
 
+**ライフサイクル関連フィールド**
+
+`create`、`apply`、`archive` では、該当する手順のフックに[ライフサイクルアクション](../customize/lifecycle-actions.md)が設定されている場合に、任意の `lifecycle` フィールドが加わります。
+
+| フィールド | 内容 |
+|---|---|
+| `before` | `change.<step>.before` のアクションをトリガー順に並べたもの。 |
+| `completed` | `change.<step>.completed` のアクションをトリガー順に並べたもの。 |
+| `handling` | 各アクションの実行時点とモードに応じた処理をエージェントに伝える指示。文言はリリースごとに変わることがあります。 |
+
+各アクションには `id`、`mode`、`title`、`instructions` と、設定されていれば `description` が含まれます。アクションのない時点は省略され、該当するトリガーがなければ `lifecycle` 自体が省略されます。
+
+```json
+"lifecycle": {
+  "before": [
+    {
+      "id": "check-requirements",
+      "mode": "suggest",
+      "title": "実装前にリンク先の要件を確認する",
+      "description": "リンク先の課題と照合し、要件の不足や矛盾を指摘する。",
+      "instructions": "変更の計画用アーティファクトとリンク先の課題を読む。\n..."
+    }
+  ],
+  "handling": "..."
+}
+```
+
+`lifecycle:` ブロックが無効な場合は、代わりに `message`、`issues`（問題ごとに 1 つの文字列）、`fix` を含む `lifecycleError` を返します。ほかの出力は変わらず、終了コードも 0 です。テキストでは同じ情報を `### ライフサイクルアクション` または `### ライフサイクル設定エラー` に表示します。
+
+**組み込みワークフローでの扱い**
+
+- Create フックは、変更を作成する 5 つのワークフロー（New、Propose、Fast-forward、Explore で確認を得て変更として記録する場合、Onboard）に適用されます。作成に失敗すると完了時の処理を省略し、既存の変更を再開しても Create のアクションは再実行しません。
+- Apply がブロックされた場合は開始前と完了時の両方、一時停止した場合は完了時の処理を省略します。完了済みの Apply では完了時の処理だけを再実行します。
+- Archive をキャンセルした場合や事前確認で競合が見つかった場合は、両方の処理を省略します。Bulk Archive では変更ごとに処理します。仕様を同期しなかった場合も、移動が成功すると完了時の処理を行います。
+- Archive と Bulk Archive では最初の指示の読み込みに失敗してもアクションなしで続行できますが、`lifecycleError` が返った場合は該当する書き込みを停止します。
+- 組み込みワークフローでは操作開始時に取得したアクション一覧を使います。
+
 **終了コード**
 
 - `0`：指示を表示しました。
-- `1`：アーティファクト、変更、スキーマが不明か、`--change`がありません。各エラーには有効な値を表示します。
+- `1`：アーティファクト、変更、スキーマが不明、プリセットが未リンク、または `--change` がありません。各エラーには有効な値を表示します。`create` では OpenSpec ルートが見つからない場合も終了コード 1 です。
+
+## openspec lifecycle
+
+`openspec/config.yaml` の `lifecycle:` に設定された[ライフサイクルアクション](../customize/lifecycle-actions.md)を調べます。サブコマンドは 1 つです。
+
+### openspec lifecycle actions
+
+設定済みのアクションをフックごとに一覧表示します。アクションの実行やエージェントの起動は行いません。
+
+```bash
+openspec lifecycle actions                                    # トリガーがある全フック
+openspec lifecycle actions --at change.apply.before           # 1 つのフックとその指示
+openspec lifecycle actions --at change.apply.before --json    # スキルやスクリプト向けに 1 つのフックを取得
+```
+
+**オプション**
+
+| フラグ | 動作 |
+|---|---|
+| `--at <hook>` | 1 つのフックのアクションと指示をトリガー順に表示します。組み込みフックか `custom.` で始まるフックを指定します。 |
+| `--json` | テキストの代わりに構造化オブジェクトを出力します。 |
+| `--store <id>` | 現在のプロジェクトに代えて登録済みストアを OpenSpec ルートとして使います。 |
+
+**出力**
+
+`--at` を省略すると、トリガーがあるフックを最初のトリガーの出現順に表示し、各アクションにトリガー順で番号を付けます。
+
+```text
+ライフサイクルアクション（/Users/you/projects/my-app）
+
+change.apply.before
+  1. check-requirements (suggest): 実装前にリンク先の要件を確認する
+     リンク先の課題と照合し、要件の不足や矛盾を指摘する。
+
+フックを指定して指示を表示: openspec lifecycle actions --at <hook>
+```
+
+未設定の場合は `ライフサイクルアクションは設定されていません。` と表示し、終了コード 0 で終了します。`--json` では `root` と、`{ hook, actions }` の一覧である `hooks` を返します。
+
+`--at` を指定すると、テキストでは各アクションの指示を `|` で始まる行に追加します。有効なフックにトリガーがない場合は `<hook> にライフサイクルアクションは設定されていません。` と表示します。JSON では `hook`、`root`、`actions` を返します。
+
+```json
+{
+  "hook": "change.apply.before",
+  "root": {
+    "path": "/Users/you/projects/my-app",
+    "source": "nearest"
+  },
+  "actions": [
+    {
+      "id": "check-requirements",
+      "mode": "suggest",
+      "title": "実装前にリンク先の要件を確認する",
+      "description": "リンク先の課題と照合し、要件の不足や矛盾を指摘する。",
+      "instructions": "変更の計画用アーティファクトとリンク先の課題を読む。\n..."
+    }
+  ]
+}
+```
+
+[プリセット](../customize/presets.md)をリンクしたプロジェクトでは、プロジェクトのアクションに続き、各プリセットのアクションが `プリセット:` の下に表示されます。
+
+```text
+プリセット: strict-tdd
+
+change.apply.completed
+  1. verify-tests (auto): テストスイート全体を実行する
+```
+
+`--json` では `presets` の各項目に `name` と `hooks` が入ります。`--at` を指定すると `hooks` の代わりに `actions` が入ります。アクションを使えないプリセットには代わりに `error` が入り、コマンドの終了コードは 0 のままです。
+
+有効なフックにトリガーがなければ `actions` は `[]` です。`title` がないアクションは ID をタイトルとして返します。
+
+フック名や `lifecycle:` ブロックが無効な場合は、問題ごとに内容と修正方法を表示します。
+
+```text
+エラー: lifecycle.triggers[1] に未対応の 'policy' が設定されています。'policy' を削除し、'mode' に suggest または auto を指定してください。
+修正方法: /Users/you/projects/my-app/openspec/config.yaml の lifecycle: を修正し、openspec lifecycle actions で確認してください。
+```
+
+`--json` で失敗すると `actions` の代わりに `status` の一覧を返します。各項目に `code` があり、フックのエラーには `invalid_lifecycle_hook`、設定のエラーには `invalid_lifecycle_config` を使います。ルート選択のエラーには固有のコードがあります。たとえばローカルルートがなく登録済みストアがある場合は `no_root_with_registered_stores` です。
+
+**終了コード**
+
+- `0`：空の一覧を含め、アクションを一覧表示しました。
+- `1`：フック名または `lifecycle:` ブロックが無効か、ルート選択に失敗しました。
 
 ## openspec templates
 
@@ -1719,6 +1949,137 @@ openspec/schemas/my-schema/
 
 `schema.yaml`では、選択したアーティファクトと依存関係を接続します。`tasks`を含めた場合は、`tasks.md`を追跡する`apply`フェーズも追加されます。`openspec new --schema my-schema`でこのスキーマを使えます。
 
+## openspec preset
+
+プロジェクトに[プリセット](../customize/presets.md)をリンクします。
+
+```bash
+openspec preset add strict-tdd https://github.com/acme/openspec-presets   # プリセットをリンク
+openspec preset update                                                    # 最新版に更新
+openspec preset extract strict-tdd ../openspec-presets                    # プロジェクトの設定からプリセットを作成
+```
+
+| サブコマンド | 動作 |
+|---|---|
+| `add <preset...> <repo-or-path>` | リポジトリまたはローカルフォルダのプリセットにリンクします。 |
+| `update [repo]` | リンク済みのプリセットを各リポジトリの最新コミットに更新します。 |
+| `extract <preset> <path>` | プロジェクトの設定を新しいプリセットに移します。 |
+
+`store:` でストアを選択しているリポジトリでは、これらのコマンドでストア側の設定を変更します。
+
+### openspec preset add
+
+`openspec/config.yaml` にプリセットへのリンクを追加します。
+
+```bash
+openspec preset add strict-tdd lightweight-tdd https://github.com/acme/openspec-presets
+```
+
+**引数**
+
+| 引数 | 内容 |
+|---|---|
+| `preset` | プリセット名。1 つ以上指定します。 |
+| `repo-or-path` | プリセット集の場所。Git リポジトリの URL または手元のフォルダのパス。 |
+
+リポジトリの場合、既定ブランチの最新コミットにリンクします。すでにプロジェクトからリンクしているリポジトリでは、参照先のコミットを維持します。それより新しいプリセットをリンクするには、先に [`openspec preset update`](#openspec-preset-update) を実行します。
+
+フォルダの場合、相対パスで指定すると `config.yaml` があるフォルダからの相対パスを保存します。絶対パスで指定するとそのまま保存します。
+
+すでにローカルフォルダからリンクしているプリセットをリポジトリから追加すると、既存のリンクを置き換えます。それ以外の場合、同名のプリセットを追加するとエラーになります。
+
+**出力**
+
+```
+https://github.com/acme/openspec-presets のコミット 3f9c2e1a7b5d4c0e9f8a1b2c3d4e5f6a7b8c9d0e から strict-tdd, lightweight-tdd をリンクしました。
+新しい変更にはスキーマ spec-driven に代わってプリセット strict-tdd を使います。
+```
+
+**終了コード**
+
+- `0`：プリセットをリンクしました。
+- `1`：プリセットをダウンロードできない、利用できない、または名前が使用済みです。`config.yaml` は変更されません。
+
+### openspec preset update
+
+リンク済みのプリセットを、リポジトリの既定ブランチの最新コミットに更新します。
+
+```bash
+openspec preset update                                          # リンク済みの全リポジトリ
+openspec preset update https://github.com/acme/openspec-presets # 1 つのリポジトリ
+```
+
+ローカルフォルダからリンクしたプリセットは変更しません。[`openspec update`](#openspec-update) ではプリセットは更新されません。
+
+**出力**
+
+リンク済みのプリセットとそのスキーマの変更内容を Markdown で表示します。見出しには変更があったプリセット名だけを表示します。
+
+````
+https://github.com/acme/openspec-presets を更新しました
+更新前: 3f9c2e1a7b5d4c0e9f8a1b2c3d4e5f6a7b8c9d0e
+更新後: b7d1f0c25e8a4936d0c1b2a3f4e5d6c7b8a90123
+
+strict-tdd の変更:
+
+```diff
+diff --git old/presets/strict-tdd.yaml new/presets/strict-tdd.yaml
+index 0b9d9f4..0f1c7aa 100644
+--- old/presets/strict-tdd.yaml
++++ new/presets/strict-tdd.yaml
+@@ -2,4 +2,4 @@ schema: spec-driven
+
+ rules:
+   tasks:
+-    - 最初に失敗するテストを書く
++    - 各実装タスクに着手する前に、失敗するテストを書く
+```
+````
+
+**終了コード**
+
+- `0`：プリセットは最新です。
+- `1`：リポジトリに接続できないか、最新版のプリセットを使えません。`config.yaml` は変更されません。
+
+### openspec preset extract
+
+プロジェクトの設定を新しいプリセットに移し、そのプリセットにリンクします。
+
+```bash
+openspec preset extract strict-tdd ../openspec-presets
+```
+
+**引数**
+
+| 引数 | 内容 |
+|---|---|
+| `preset` | ケバブケースのプリセット名。 |
+| `path` | プリセット集のフォルダ。存在しない場合は OpenSpec が作成します。 |
+
+| 対象 | 処理 |
+|---|---|
+| `rules`、`operations`、`lifecycle` | プリセットに移します。 |
+| 既定のスキーマ | `openspec/schemas/` にあればプリセット集に移し、マシン共通のフォルダにあればコピーします。 |
+| `context`、ほかのスキーマ | プロジェクトに残します。 |
+| 進行中の変更 | 既定のスキーマを使う変更をプリセットに切り替えます。 |
+
+**出力**
+
+```
+プリセット strict-tdd を作成しました: /Users/you/openspec-presets/presets/strict-tdd.yaml
+このプリセットに切り替えた変更: add-login
+
+プリセットはこのマシンでのみ有効なパスでリンクされています。/Users/you/openspec-presets を Git リポジトリにプッシュした後、そのリポジトリからリンクしてください:
+  openspec preset add strict-tdd <repo>
+```
+
+切り替えなかった変更には、移動した設定が適用されなくなります。OpenSpec は該当する変更を警告に一覧表示します。
+
+**終了コード**
+
+- `0`：プリセットを作成してリンクしました。
+- `1`：プリセット名またはスキーマが使用済みか、プロジェクト設定が無効です。何も変更されません。
+
 ## openspec store
 
 マシンへ登録する独立した OpenSpec リポジトリ（ストア）を作成、管理します。
@@ -1736,6 +2097,8 @@ openspec store list                                                # 登録内�
 | `setup [id]`               | ストアフォルダを作成して登録します。                       |
 | `register [path]`          | 既存のストアフォルダを登録します。                         |
 | `unregister <id>`          | 登録を解除します。フォルダはディスクに残します。           |
+| `bind <path>` | ストアのチェックアウトをこのプロジェクトに関連付けます。 |
+| `unbind` | ファイルを削除せずにストアのチェックアウトの関連付けを解除します。 |
 | `remove <id>`              | 登録を解除し、フォルダを削除します。                       |
 | `list`（エイリアス：`ls`） | 登録済みストアを一覧表示します。                           |
 | `doctor [id]`              | 登録済みストアの登録、メタデータ、Git の状態を確認します。 |
@@ -1859,6 +2222,95 @@ openspec store unregister design-system
 ストアの登録を解除しました: design-system
 ファイルは保持しました: /Users/you/stores/design-system
 ```
+
+### openspec store bind
+
+このプロジェクトディレクトリで使うストアのチェックアウトを記録します。
+
+```bash
+openspec store bind openspec/.local/team-plans
+```
+
+プロジェクトの `openspec/config.yaml` で [`checkout: dedicated`](configuration/config-yaml.md#store) を指定してストアを宣言しておく必要があります。プロジェクトルートまたはそのサブフォルダで実行します。
+
+**引数**
+
+| 引数 | 意味 |
+|---|---|
+| `path` | 宣言したストアのチェックアウト。相対パスはカレントディレクトリを基準に解決します。 |
+
+**オプション**
+
+| フラグ | 動作 |
+|---|---|
+| `--json` | 結果を JSON で出力します。 |
+
+関連付けはローカルの `openspec/.local/store-checkout.yaml` に保存されます。
+
+**出力**
+
+```
+/Users/you/work/web-app のストア 'team-plans' に /Users/you/work/web-app/openspec/.local/team-plans を関連付けました
+関連付けファイル: /Users/you/work/web-app/openspec/.local/store-checkout.yaml
+```
+
+```json
+{
+  "store": "team-plans",
+  "project": "/Users/you/work/web-app",
+  "path": "/Users/you/work/web-app/openspec/.local/team-plans",
+  "binding": "/Users/you/work/web-app/openspec/.local/store-checkout.yaml",
+  "changed": true,
+  "status": []
+}
+```
+
+同じパスを再度関連付けると `"changed": false` を返し、終了コード 0 で終了します。
+
+**失敗時**
+
+いずれの場合も終了コードは 1 で、関連付けは書き込まれません。
+
+| コード | 原因 |
+|---|---|
+| `store_bind_no_project` | カレントディレクトリから上位にたどっても `openspec/` プロジェクトが見つかりません。 |
+| `store_bind_not_dedicated` | プロジェクトが `checkout: dedicated` でストアを宣言していません。 |
+| `store_bind_not_a_pointer_project` | プロジェクト独自の `specs/` または `changes/` フォルダがあります。 |
+| `store_bind_not_a_checkout` | `path` が存在しない、正常な OpenSpec ルートでない、または `.openspec-store/store.yaml` に宣言どおりのストア名がありません。 |
+| `store_bind_registered_checkout` | `path` がストアの登録済みチェックアウトです。 |
+| `store_bind_already_bound` | すでに別のパスに関連付けられているか、既存の関連付けを読み取れません。先に `openspec store unbind` を実行してください。 |
+| `store_checkout_project_mismatch` | プロジェクト内にネストした Git チェックアウトでコマンドを実行しました。 |
+
+### openspec store unbind
+
+ファイルを削除せずに、このプロジェクトとストアのチェックアウトの関連付けを解除します。
+
+```bash
+openspec store unbind
+```
+
+**オプション**
+
+| フラグ | 動作 |
+|---|---|
+| `--json` | 結果を JSON で出力します。 |
+
+**出力**
+
+```
+/Users/you/work/web-app のストアのチェックアウトの関連付けを解除しました。/Users/you/work/web-app/openspec/.local/team-plans のチェックアウトは削除していません。
+```
+
+```json
+{
+  "project": "/Users/you/work/web-app",
+  "path": "/Users/you/work/web-app/openspec/.local/team-plans",
+  "removed": true,
+  "status": []
+}
+```
+
+関連付けがない場合は `<project> にはストアのチェックアウトが関連付けられていません。` と表示し、終了コード 0 で終了します。
 
 ### openspec store remove
 
@@ -2001,10 +2453,21 @@ OpenSpec ルートを使用: team-context (/Users/you/stores/team-context)
 }
 ```
 
+[ストアの専用チェックアウト](../multi-repo/stores.md#using-stores-with-git-worktrees)を使うプロジェクトでは、`doctor` がチェックアウトと関連付けファイルを表示します。JSON の `root` には `binding` が含まれます。
+
+```
+ルート
+  場所: /Users/you/work/web-app/openspec/.local/team-plans
+  OpenSpec ルート: ok
+  ストア: team-plans（メタデータ ok）
+  関連付けたチェックアウト: /Users/you/work/web-app/openspec/.local/team-plans
+  関連付けファイル: /Users/you/work/web-app/openspec/.local/store-checkout.yaml
+```
+
 **終了コード**
 
 - `0`：レポートを表示しました。問題が含まれる場合も 0 です。
-- `1`：ルートを解決できないか、`--store`の ID が不明です。ルートを解決できないのは、カレントディレクトリより上に`openspec/`がなく、`--store`も指定していない場合です。
+- `1`：ルートを解決できない（カレントディレクトリから上位に `openspec/` がなく、`--store` の指定もない）、`--store` の ID が不明、または専用チェックアウトが必要なプロジェクトで利用可能な関連付けがありません。
 
 ## openspec context
 

@@ -1,13 +1,13 @@
 # よくある質問への回答
 
-OpenSpec の仕組みや設定方法を尋ねられたときに使います。回答にフラグを含める前に、CLI のヘルプ（`openspec <command> --help`）で確認します。
+回答にフラグを含める前に、CLI のヘルプ（`openspec <command> --help`）で確認します。
 
 ## ファイルの場所
 
 - `openspec/specs/<capability>/spec.md`。現在の振る舞いを要件とシナリオで記述します。
 - `openspec/changes/<name>/`。変更提案を 1 件格納します。通常は `proposal.md`、仕様差分の `specs/`、任意の `design.md`、`tasks.md` が入ります。
 - `openspec/changes/archive/`。完了した変更提案を格納します。
-- `openspec/config.yaml`。プロジェクトのスキーマ、エージェントが読む `context`、アーティファクトごとの `rules` を設定します。
+- `openspec/config.yaml`。プロジェクトのスキーマ、ワークフローの指針、リンクするプリセットを設定します。
 
 ## 状態の確認
 
@@ -22,8 +22,8 @@ OpenSpec の仕組みや設定方法を尋ねられたときに使います。�
 - プロジェクトの初期化やエージェントの追加には `openspec init` を実行します。
 - 導入するスキルは `openspec config profile` で選択し、各プロジェクトで `openspec update` を実行します。
 - OpenSpec のアップグレード後にスキルを更新するには `openspec update` を実行します。
-- プロジェクト固有の情報をエージェントへ伝えるには、`openspec/config.yaml` の `context` に短い文を追加します。文面について利用者の同意を得てから編集します。
 - アーティファクトのワークフローを確認・変更するには、`openspec schemas` でスキーマを一覧表示し、`openspec templates` で各アーティファクトのテンプレートの場所を確認します。
+- 複数のプロジェクトで同じ設定を使うには、プリセットとして共有します。
 
 ### チェックとアクションを設定する
 

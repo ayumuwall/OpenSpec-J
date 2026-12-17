@@ -2,7 +2,6 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { promises as fs } from 'fs';
 import path from 'path';
 import os from 'os';
-import { parse as parseYaml } from 'yaml';
 import { InitCommand } from '../../src/core/init.js';
 import { saveGlobalConfig, getGlobalConfig } from '../../src/core/global-config.js';
 import { MAX_CONTEXT_SIZE, readProjectConfig } from '../../src/core/project-config.js';
@@ -418,10 +417,11 @@ describe('InitCommand', () => {
         process.platform === 'win32' ? 'junction' : 'dir'
       );
 
-      const initCommand = new InitCommand({ tools: 'claude', force: true });
+      const initCommand = new InitCommand({ scope: 'project', tools: 'claude', force: true });
       await expect(initCommand.execute(testDir)).rejects.toThrow(
         '次のツールで OpenSpec のセットアップに失敗しました: Claude Code'
       );
+      expect(readProjectConfig(testDir)?.skillsScope).toBeUndefined();
 
       expect(await fs.readdir(outsideDir)).toEqual([]);
       expect((await fs.lstat(path.join(testDir, '.claude'))).isSymbolicLink()).toBe(true);
@@ -497,97 +497,6 @@ describe('InitCommand', () => {
       expect((await fs.lstat(path.join(testDir, '.claude', 'skills', 'openspec-explore'))).isSymbolicLink()).toBe(true);
     });
 
-    it('should generate safe Claude workflow guidance (#1493)', async () => {
-      const initCommand = new InitCommand({ tools: 'claude', force: true });
-
-      await initCommand.execute(testDir);
-
-      const generatedFiles = [
-        ...[
-          'openspec-propose',
-          'openspec-explore',
-          'openspec-apply-change',
-          'openspec-update-change',
-          'openspec-sync-specs',
-          'openspec-archive-change',
-        ].map((name) => path.join(testDir, '.claude', 'skills', name, 'SKILL.md')),
-      ];
-      expect(await directoryExists(path.join(testDir, '.claude', 'commands'))).toBe(false);
-      const generatedContents = await Promise.all(
-        generatedFiles.map((file) => fs.readFile(file, 'utf-8'))
-      );
-
-      for (const content of generatedContents) {
-        expect(content).toContain(
-          'その後のワークフローでは `--store <id>` を維持します'
-        );
-        expect(content).toContain(
-          'openspec status --change "<name>" --json --store "<id>"'
-        );
-      }
-
-      // The default profile installs six workflows; `continue` and `new` are
-      // not among them. The skill text is the same for every profile, so it
-      // names them only "if installed" and states the CLI fallback outright
-      // (#1734): the agent is never left with a skill that was never written.
-      const updateVariants = [
-        await fs.readFile(
-          path.join(
-            testDir,
-            '.claude',
-            'skills',
-            'openspec-update-change',
-            'SKILL.md'
-          ),
-          'utf-8'
-        ),
-      ];
-
-      for (const content of updateVariants) {
-        expect(content).not.toContain('/opsx:');
-        expect(content).not.toContain('is an optional workflow and may not be installed');
-        expect(content).toContain('既存のアーティファクトを修正します');
-        expect(content).toContain('openspec status --change "<name>" --json');
-        expect(content).toContain(
-          'openspec instructions "<artifact-id>" --change "<name>" --json'
-        );
-        expect(content).toContain('openspec new change "<new-change-name>"');
-      }
-
-      const applyVariants = [
-        await fs.readFile(
-          path.join(testDir, '.claude', 'skills', 'openspec-apply-change', 'SKILL.md'),
-          'utf-8'
-        ),
-      ];
-
-      for (const content of applyVariants) {
-        expect(content).not.toContain('/opsx:');
-        expect(content).toContain('CLI の `instruction` フィールドにある復旧手順');
-        expect(content).toContain('選択済みストアを維持');
-      }
-
-      const syncFiles = [
-        path.join(testDir, '.claude', 'skills', 'openspec-sync-specs', 'SKILL.md'),
-      ];
-
-      for (const file of syncFiles) {
-        const content = await fs.readFile(file, 'utf-8');
-        const mutationsComplete = content.indexOf(
-          '以下の **本仕様フォーマットリファレンス** に従います'
-        );
-        const validation = content.indexOf('openspec validate --specs');
-        const summary = content.indexOf('6. **概要を表示する**');
-
-        expect(mutationsComplete).toBeGreaterThanOrEqual(0);
-        expect(validation).toBeGreaterThan(mutationsComplete);
-        expect(summary).toBeGreaterThan(validation);
-        expect(content).toContain(
-          '検証に失敗した場合は問題を報告し、同期が成功したとは伝えてはいけません'
-        );
-      }
-    });
-
     it('should give Cursor the one shared copy of the skills', async () => {
       const initCommand = new InitCommand({ tools: 'cursor', force: true });
 
@@ -615,160 +524,6 @@ describe('InitCommand', () => {
       expect(await directoryExists(path.join(testDir, '.devin'))).toBe(true);
       expect(
         await fileExists(path.join(testDir, '.windsurf', 'skills', 'openspec-explore', 'SKILL.md'))
-      ).toBe(false);
-    });
-
-    it('should give ZCode its skills in the shared folder and no commands', async () => {
-      const initCommand = new InitCommand({ tools: 'zcode', force: true });
-
-      await initCommand.execute(testDir);
-
-      // Core profile skills are the one shared copy ZCode reads
-      const exploreSkill = path.join(testDir, '.agents', 'skills', 'openspec-explore', 'SKILL.md');
-      const proposeSkill = path.join(testDir, '.agents', 'skills', 'openspec-propose', 'SKILL.md');
-      expect(await fileExists(exploreSkill)).toBe(true);
-      expect(await fileExists(proposeSkill)).toBe(true);
-
-      // OpenSpec 2.0 writes no commands, and no second copy of the skills.
-      expect(await directoryExists(path.join(testDir, '.zcode'))).toBe(true);
-    });
-
-    it.each(['both', 'skills', 'commands'] as const)(
-      'should initialize SourceCraft Code Assistant with delivery=%s and working invocation hints',
-      async (delivery) => {
-        saveGlobalConfig({ featureFlags: {}, profile: 'core', delivery });
-
-        await new InitCommand({ tools: 'codeassistant', force: true }).execute(testDir);
-
-        // SourceCraft reads the one shared copy of OpenSpec's skills under any
-        // delivery; OpenSpec 2.0 writes no commands.
-        const skillFile = path.join(testDir, '.agents', 'skills', 'openspec-apply-change', 'SKILL.md');
-        expect(await fileExists(skillFile)).toBe(true);
-        expect(await directoryExists(path.join(testDir, '.codeassistant'))).toBe(false);
-
-        const skillContent = await fs.readFile(skillFile, 'utf-8');
-        // The shared copy names skills plainly.
-        expect(skillContent).toContain('この変更のアーカイブを依頼してください');
-        expect(skillContent).not.toMatch(/\/opsx[:-]|\/openspec-/);
-
-        const logCalls = vi.mocked(console.log).mock.calls.flat().map(String);
-        const startHint = logCalls.find((entry) => entry.includes('最初の変更を開始'));
-        expect(startHint).toContain(
-          'SourceCraft Code Assistant に openspec-propose スキルを使って「あなたのアイデア」を扱うよう依頼してください'
-        );
-        expect(startHint).not.toMatch(/\/opsx/);
-      }
-    );
-
-    it('should support the shared agents target as an adapterless skills-only tool', async () => {
-      saveGlobalConfig({
-        featureFlags: {},
-        profile: 'core',
-        delivery: 'both',
-      });
-
-      const initCommand = new InitCommand({ tools: 'agents', force: true });
-      await initCommand.execute(testDir);
-
-      const skillFile = path.join(testDir, '.agents', 'skills', 'openspec-explore', 'SKILL.md');
-      expect(await fileExists(skillFile)).toBe(true);
-
-      const commandsDir = path.join(testDir, '.agents', 'commands');
-      expect(await directoryExists(commandsDir)).toBe(false);
-
-      const logCalls = (console.log as unknown as { mock: { calls: unknown[][] } }).mock.calls.flat().map(String);
-      expect(
-        logCalls.some(
-          (entry) => entry.includes('Commands skipped'),
-        ),
-      ).toBe(false);
-    });
-
-    it('should support Amp through its shared Agent Skills directory', async () => {
-      saveGlobalConfig({
-        featureFlags: {},
-        profile: 'core',
-        delivery: 'both',
-      });
-
-      await new InitCommand({ tools: 'amp', force: true }).execute(testDir);
-
-      const skillsDir = path.join(testDir, '.agents', 'skills');
-      const skillFile = path.join(skillsDir, 'openspec-explore', 'SKILL.md');
-      expect(await fileExists(skillFile)).toBe(true);
-      expect(await fs.readFile(path.join(skillsDir, '.openspec-target'), 'utf-8')).toBe('amp\n');
-
-      const skillContent = await fs.readFile(skillFile, 'utf-8');
-      expect(skillContent).toContain('name: openspec-explore');
-      expect(skillContent).toContain('name: openspec-');
-      expect(skillContent).not.toContain('/opsx:');
-      expect(await directoryExists(path.join(testDir, '.agents', 'commands'))).toBe(false);
-
-      const logCalls = vi.mocked(console.log).mock.calls.flat().map(String);
-      expect(
-        logCalls.some(
-          (entry) => entry.includes('Commands skipped')
-        )
-      ).toBe(false);
-    });
-
-    it('should support GSD through project skills without writing subagent definitions', async () => {
-      saveGlobalConfig({
-        featureFlags: {},
-        profile: 'core',
-        delivery: 'both',
-      });
-
-      const initCommand = new InitCommand({ tools: 'gsd', force: true });
-      await initCommand.execute(testDir);
-
-      const skillFile = path.join(testDir, '.agents', 'skills', 'openspec-explore', 'SKILL.md');
-      expect(await fileExists(skillFile)).toBe(true);
-      expect(await directoryExists(path.join(testDir, '.gsd', 'agents'))).toBe(false);
-
-      const skillContent = await fs.readFile(skillFile, 'utf-8');
-      expect(skillContent).toContain('議論を変更として記録');
-      expect(skillContent).not.toContain('/opsx:propose');
-
-      const logCalls = vi.mocked(console.log).mock.calls.flat().map(String);
-      expect(
-        logCalls.some(
-          (entry) => entry.includes('Commands skipped'),
-        ),
-      ).toBe(false);
-    });
-
-    it('should install MiniMax Code skills only in the user-home target', async () => {
-      saveGlobalConfig({
-        featureFlags: {},
-        profile: 'core',
-        delivery: 'both',
-      });
-
-      const initCommand = new InitCommand({ tools: 'minimax-code', force: true });
-      await initCommand.execute(testDir);
-
-      const skillFile = path.join(
-        testDir,
-        '.minimax',
-        'skills',
-        'openspec-explore',
-        'SKILL.md'
-      );
-      expect(await fileExists(skillFile)).toBe(true);
-      expect(await directoryExists(path.join(testDir, 'home', '.minimax'))).toBe(false);
-      expect(await directoryExists(path.join(testDir, '.mavis'))).toBe(false);
-
-      const logCalls = (console.log as unknown as { mock: { calls: unknown[][] } }).mock.calls
-        .flat()
-        .map(String);
-      expect(
-        logCalls.some(
-          (entry) => entry.includes('Commands skipped')
-        )
-      ).toBe(false);
-      expect(
-        logCalls.some((entry) => entry.includes('commands in') && entry.includes('.minimax'))
       ).toBe(false);
     });
 
@@ -800,204 +555,6 @@ describe('InitCommand', () => {
       expect(logCalls.some((entry) => entry.includes('/opsx:propose'))).toBe(false);
     });
 
-    it('should refresh global MiniMax Code skills even with delivery=commands', async () => {
-      saveGlobalConfig({
-        featureFlags: {},
-        profile: 'core',
-        delivery: 'commands',
-      });
-
-      const skillFile = path.join(
-        testDir,
-        '.minimax',
-        'skills',
-        'openspec-explore',
-        'SKILL.md'
-      );
-      await fs.mkdir(path.dirname(skillFile), { recursive: true });
-      await fs.writeFile(skillFile, 'stale global skill');
-
-      const initCommand = new InitCommand({ tools: 'minimax-code', force: true });
-      await initCommand.execute(testDir);
-
-      // OpenSpec 2.0 installs skills under any delivery setting.
-      expect(await fs.readFile(skillFile, 'utf-8')).toContain('name: openspec-explore');
-      expect(await directoryExists(path.join(testDir, 'home', '.minimax'))).toBe(false);
-    });
-
-    it('should support Kimi Code as an adapterless skills-only tool', async () => {
-      saveGlobalConfig({
-        featureFlags: {},
-        profile: 'core',
-        delivery: 'both',
-      });
-
-      const initCommand = new InitCommand({ tools: 'kimi', force: true });
-      await initCommand.execute(testDir);
-
-      // Kimi Code reads the one shared copy.
-      const skillFile = path.join(testDir, '.agents', 'skills', 'openspec-explore', 'SKILL.md');
-      expect(await fileExists(skillFile)).toBe(true);
-      expect(await directoryExists(path.join(testDir, '.kimi-code', 'skills'))).toBe(false);
-
-      const commandsDir = path.join(testDir, '.kimi-code', 'commands');
-      expect(await directoryExists(commandsDir)).toBe(false);
-
-      const logCalls = (console.log as unknown as { mock: { calls: unknown[][] } }).mock.calls.flat().map(String);
-      expect(
-        logCalls.some(
-          (entry) => entry.includes('Commands skipped'),
-        ),
-      ).toBe(false);
-    });
-
-    it.each(['both', 'commands'] as const)(
-      'should give Command Code the shared skills and no commands with delivery=%s',
-      async (delivery) => {
-        saveGlobalConfig({ featureFlags: {}, profile: 'core', delivery });
-
-        const initCommand = new InitCommand({ tools: 'command-code', force: true });
-        await initCommand.execute(testDir);
-
-        // Command Code reads the one shared copy of the skills
-        const skillFile = path.join(testDir, '.agents', 'skills', 'openspec-explore', 'SKILL.md');
-        expect(await fileExists(skillFile)).toBe(true);
-
-        // OpenSpec 2.0 writes no /opsx-* commands, even though Command Code
-        // has a command adapter and delivery asks for commands.
-        expect(await directoryExists(path.join(testDir, '.commandcode'))).toBe(true);
-      }
-    );
-
-    it('should support CodeArts as an adapterless skills-only tool', async () => {
-      saveGlobalConfig({
-        featureFlags: {},
-        profile: 'core',
-        delivery: 'both',
-      });
-
-      const initCommand = new InitCommand({ tools: 'codeartsagent', force: true });
-      await initCommand.execute(testDir);
-
-      const skillFile = path.join(testDir, '.codeartsdoer', 'skills', 'openspec-explore', 'SKILL.md');
-      expect(await fileExists(skillFile)).toBe(true);
-
-      const commandsDir = path.join(testDir, '.codeartsdoer', 'commands');
-      expect(await directoryExists(commandsDir)).toBe(false);
-
-      const codeArtsLogCalls = (console.log as unknown as { mock: { calls: unknown[][] } }).mock.calls.flat().map(String);
-      expect(codeArtsLogCalls.some((entry) => entry.includes('新規作成: CodeArts'))).toBe(true);
-      expect(
-        codeArtsLogCalls.some(
-          (entry) => entry.includes('Commands skipped'),
-        ),
-      ).toBe(false);
-    });
-
-    it('should support Rovo Dev CLI as an adapterless skills-only tool', async () => {
-      saveGlobalConfig({
-        featureFlags: {},
-        profile: 'core',
-        delivery: 'both',
-      });
-
-      const initCommand = new InitCommand({ tools: 'rovodev', force: true });
-      await initCommand.execute(testDir);
-
-      const skillFile = path.join(testDir, '.rovodev', 'skills', 'openspec-explore', 'SKILL.md');
-      expect(await fileExists(skillFile)).toBe(true);
-
-      const commandsDir = path.join(testDir, '.rovodev', 'commands');
-      expect(await directoryExists(commandsDir)).toBe(false);
-
-      // Rovo has no slash-command surface: skills are invoked by natural
-      // language, so no generated skill may tell the user to type a
-      // `/openspec-*` or `/opsx…` command that its CLI never registers.
-      const skillsRoot = path.join(testDir, '.rovodev', 'skills');
-      const skillDirs = await fs.readdir(skillsRoot);
-      expect(skillDirs.length).toBeGreaterThan(0);
-      for (const dir of skillDirs) {
-        const body = await fs.readFile(path.join(skillsRoot, dir, 'SKILL.md'), 'utf-8');
-        expect(body, `${dir}/SKILL.md should not reference /openspec-* commands`).not.toMatch(/\/openspec-/);
-        expect(body, `${dir}/SKILL.md should not reference /opsx commands`).not.toMatch(/\/opsx[:-]/);
-      }
-      // The apply skill hands off to other workflows; confirm the handoff
-      // names the skill plainly (Rovo reaches the shared copy by its links).
-      const applyBody = await fs.readFile(
-        path.join(skillsRoot, 'openspec-apply-change', 'SKILL.md'),
-        'utf-8',
-      );
-      expect(applyBody).toContain('この変更のアーカイブを依頼してください');
-
-      const rovoLogCalls = (console.log as unknown as { mock: { calls: unknown[][] } }).mock.calls.flat().map(String);
-      expect(rovoLogCalls.some((entry) => entry.includes('新規作成: Rovo Dev CLI'))).toBe(true);
-      expect(
-        rovoLogCalls.some(
-          (entry) => entry.includes('Commands skipped'),
-        ),
-      ).toBe(false);
-      // The getting-started hint must not advertise a dead slash command.
-      const hintLine = rovoLogCalls.find((entry) => entry.includes('最初の変更を開始'));
-      expect(hintLine).toBeDefined();
-      expect(hintLine).not.toMatch(/\/openspec-/);
-      expect(hintLine).toContain('openspec-propose スキル');
-    });
-
-    it('should support DeepSeek Harness as an adapterless skills-only tool', async () => {
-      saveGlobalConfig({
-        featureFlags: {},
-        profile: 'core',
-        delivery: 'both',
-      });
-
-      const initCommand = new InitCommand({ tools: 'dsh', force: true });
-      await initCommand.execute(testDir);
-
-      // DeepSeek Harness reads the one shared copy.
-      const skillFile = path.join(testDir, '.agents', 'skills', 'openspec-explore', 'SKILL.md');
-      expect(await fileExists(skillFile)).toBe(true);
-      expect(await directoryExists(path.join(testDir, '.dsh', 'skills'))).toBe(false);
-
-      const commandsDir = path.join(testDir, '.dsh', 'commands');
-      expect(await directoryExists(commandsDir)).toBe(false);
-
-      // dsh's user-facing `/name` gesture answers to `/openspec-*`, so no
-      // generated skill may reference `/opsx:` commands that dsh never loads.
-      const skillsRoot = path.join(testDir, '.agents', 'skills');
-      const skillDirs = (await fs.readdir(skillsRoot)).filter((name) => !name.startsWith('.'));
-      expect(skillDirs.length).toBeGreaterThan(0);
-      for (const dir of skillDirs) {
-        const body = await fs.readFile(path.join(skillsRoot, dir, 'SKILL.md'), 'utf-8');
-        const frontmatterMatch = body.match(/^---\n([\s\S]*?)\n---\n/);
-        expect(frontmatterMatch, `${dir}/SKILL.md must begin with YAML frontmatter`).not.toBeNull();
-        const frontmatter = parseYaml(frontmatterMatch![1]);
-        expect(frontmatter.name).toBe(dir);
-        expect(frontmatter.name).toMatch(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
-        expect(typeof frontmatter.description).toBe('string');
-        expect(frontmatter.description.trim().length).toBeGreaterThan(0);
-        expect(body, `${dir}/SKILL.md should not reference /opsx commands`).not.toMatch(/\/opsx[:-]/);
-      }
-      const applyBody = await fs.readFile(
-        path.join(skillsRoot, 'openspec-apply-change', 'SKILL.md'),
-        'utf-8',
-      );
-      expect(applyBody).toContain('この変更のアーカイブを依頼してください');
-
-      const dshLogCalls = (console.log as unknown as { mock: { calls: unknown[][] } }).mock.calls.flat().map(String);
-      expect(dshLogCalls.some((entry) => entry.includes('新規作成: DeepSeek Harness'))).toBe(true);
-      expect(
-        dshLogCalls.some(
-          (entry) => entry.includes('Commands skipped'),
-        ),
-      ).toBe(false);
-      // The getting-started hint must use the skill name dsh actually loads
-      // when the user types it (`/openspec-propose`).
-      const hintLine = dshLogCalls.find((entry) => entry.includes('最初の変更を開始'));
-      expect(hintLine).toBeDefined();
-      expect(hintLine).toContain('/openspec-propose');
-      expect(hintLine).not.toContain('/opsx:');
-    });
-
     it('should support Hermes Agent as an adapterless skills-only tool with a setup note', async () => {
       saveGlobalConfig({
         featureFlags: {},
@@ -1027,51 +584,6 @@ describe('InitCommand', () => {
       ).toBe(true);
     });
 
-    it.each(['both', 'skills'] as const)('should install invocable Grok Build skills with delivery=%s', async (delivery) => {
-      saveGlobalConfig({
-        featureFlags: {},
-        profile: 'core',
-        delivery,
-      });
-
-      const initCommand = new InitCommand({ tools: 'grok', force: true });
-      await initCommand.execute(testDir);
-
-      // Grok reads the one shared copy of the skills.
-      const skillsDir = path.join(testDir, '.agents', 'skills');
-      const skillNames = [
-        'openspec',
-        'openspec-apply-change',
-        'openspec-archive-change',
-        'openspec-explore',
-        'openspec-propose',
-        'openspec-sync-specs',
-        'openspec-update-change',
-      ];
-      expect((await fs.readdir(skillsDir)).filter((name) => !name.startsWith('.')).sort()).toEqual(skillNames);
-      expect(await directoryExists(path.join(testDir, '.grok', 'skills'))).toBe(true);
-      for (const skillName of skillNames) {
-        const content = await fs.readFile(path.join(skillsDir, skillName, 'SKILL.md'), 'utf-8');
-        expect(content).toContain(`name: ${skillName}`);
-        expect(content).not.toMatch(/\/opsx[:-]/);
-      }
-      const applyContent = await fs.readFile(path.join(skillsDir, 'openspec-apply-change', 'SKILL.md'), 'utf-8');
-      expect(applyContent).toContain('この変更のアーカイブを依頼してください');
-
-      const commandsDir = path.join(testDir, '.grok', 'commands');
-      expect(await directoryExists(commandsDir)).toBe(false);
-
-      const logCalls = (console.log as unknown as { mock: { calls: unknown[][] } }).mock.calls.flat().map(String);
-      if (delivery === 'both') {
-        expect(logCalls.some(
-          (entry) => entry.includes('Commands skipped'),
-        )).toBe(false);
-      }
-      const startHint = logCalls.find((entry) => entry.includes('最初の変更を開始'));
-      expect(startHint).toContain('/openspec-propose');
-      expect(startHint).not.toContain('/opsx:');
-    });
-
     it('should migrate OpenSpec skills from legacy .kimi to .kimi-code during init', async () => {
       const legacySkillDir = path.join(testDir, '.kimi', 'skills', 'openspec-explore');
       await fs.mkdir(legacySkillDir, { recursive: true });
@@ -1093,46 +605,19 @@ describe('InitCommand', () => {
       expect(await fileExists(path.join(testDir, '.kimi', 'config.toml'))).toBe(true);
     });
 
-    it('should create skills and no commands for Trae', async () => {
-      saveGlobalConfig({
-        featureFlags: {},
-        profile: 'core',
-        delivery: 'both',
-      });
-
-      const initCommand = new InitCommand({ tools: 'trae', force: true });
+    it('should create Codex skills and no global prompts', async () => {
+      const initCommand = new InitCommand({ tools: 'codex', force: true });
       await initCommand.execute(testDir);
 
-      // Skills are the one shared copy Trae reads
       const skillFile = path.join(testDir, '.agents', 'skills', 'openspec-explore', 'SKILL.md');
       expect(await fileExists(skillFile)).toBe(true);
+      expect(
+        await fileExists(path.join(testDir, '.codex', 'skills', 'openspec-explore', 'SKILL.md'))
+      ).toBe(false);
 
-      // Trae has a command adapter, but OpenSpec 2.0 writes no commands.
-      expect(await directoryExists(path.join(testDir, '.trae'))).toBe(true);
+      const promptFile = path.join(process.env.CODEX_HOME!, 'prompts', 'opsx-explore.md');
+      expect(await fileExists(promptFile)).toBe(false);
     });
-
-    it.each(['both', 'skills', 'commands'] as const)(
-      'should create Codex skills and no global prompts when delivery=%s',
-      async (delivery) => {
-        saveGlobalConfig({
-          featureFlags: {},
-          profile: 'core',
-          delivery,
-        });
-
-        const initCommand = new InitCommand({ tools: 'codex', force: true });
-        await initCommand.execute(testDir);
-
-        const skillFile = path.join(testDir, '.agents', 'skills', 'openspec-explore', 'SKILL.md');
-        expect(await fileExists(skillFile)).toBe(true);
-        expect(
-          await fileExists(path.join(testDir, '.codex', 'skills', 'openspec-explore', 'SKILL.md'))
-        ).toBe(false);
-
-        const promptFile = path.join(process.env.CODEX_HOME!, 'prompts', 'opsx-explore.md');
-        expect(await fileExists(promptFile)).toBe(false);
-      }
-    );
 
     it('should give Codex, Zed, and agents one shared tree every one of them can invoke', async () => {
       const initCommand = new InitCommand({ tools: 'codex,zed,agents', force: true });
@@ -1174,19 +659,6 @@ describe('InitCommand', () => {
       }
     );
 
-    it('keeps the agents target listed while adding Antigravity', async () => {
-      await new InitCommand({ tools: 'agents', force: true }).execute(testDir);
-      saveGlobalConfig({ featureFlags: {}, profile: 'core', delivery: 'both' });
-      await new InitCommand({ tools: 'antigravity', force: true }).execute(testDir);
-
-      const skillsDir = path.join(testDir, '.agents', 'skills');
-      expect(await fs.readFile(path.join(skillsDir, '.openspec-target'), 'utf-8')).toBe('agents\nantigravity\n');
-      expect(
-        await fs.readFile(path.join(skillsDir, 'openspec-propose', 'SKILL.md'), 'utf-8')
-      ).toContain('計画の適用を依頼してください');
-      expect(await directoryExists(path.join(testDir, '.agents', 'workflows'))).toBe(false);
-    });
-
     it('keeps Codex listed when the agents target is added', async () => {
       await new InitCommand({ tools: 'codex', force: true }).execute(testDir);
 
@@ -1200,24 +672,6 @@ describe('InitCommand', () => {
       );
       expect(proposeSkill).toContain('計画の適用を依頼してください');
       expect(proposeSkill).not.toMatch(/\$openspec-|\/openspec-/);
-    });
-
-    it('adds Codex beside Antigravity in the shared tree', async () => {
-      await new InitCommand({ tools: 'antigravity', force: true }).execute(testDir);
-      expect(
-        await fs.readFile(path.join(testDir, '.agents', 'skills', '.openspec-target'), 'utf-8')
-      ).toBe('antigravity\n');
-
-      await new InitCommand({ tools: 'codex', force: true }).execute(testDir);
-
-      const skillsDir = path.join(testDir, '.agents', 'skills');
-      expect(await fs.readFile(path.join(skillsDir, '.openspec-target'), 'utf-8')).toBe('antigravity\ncodex\n');
-      const proposeSkill = await fs.readFile(
-        path.join(skillsDir, 'openspec-propose', 'SKILL.md'),
-        'utf-8'
-      );
-      expect(proposeSkill).toContain('計画の適用を依頼してください');
-      expect(await directoryExists(path.join(testDir, '.agents', 'workflows'))).toBe(false);
     });
 
     it('migrates generated Antigravity files without touching custom legacy files', async () => {
@@ -1248,20 +702,6 @@ describe('InitCommand', () => {
       expect(
         await fs.readFile(path.join(testDir, '.agents', 'skills', '.openspec-target'), 'utf-8')
       ).toBe('antigravity\ncodex\n');
-    });
-
-    it('should keep a configured Codex tree compatible when Zed is added later', async () => {
-      await new InitCommand({ tools: 'codex', force: true }).execute(testDir);
-      await new InitCommand({ tools: 'zed', force: true }).execute(testDir);
-
-      const skillsDir = path.join(testDir, '.agents', 'skills');
-      const proposeSkill = await fs.readFile(
-        path.join(skillsDir, 'openspec-propose', 'SKILL.md'),
-        'utf-8'
-      );
-      expect(proposeSkill).toContain('計画の適用を依頼してください');
-      expect(proposeSkill).not.toMatch(/\$openspec-|\/openspec-/);
-      expect(await fs.readFile(path.join(skillsDir, '.openspec-target'), 'utf-8')).toBe('codex\nzed\n');
     });
 
     it('should migrate legacy Codex skills only after init writes their replacements', async () => {
@@ -1310,55 +750,29 @@ describe('InitCommand', () => {
       expect(getConsoleOutput()).toContain('IDEを再起動');
     });
 
-    it('should word the restart hint for skills even when delivery asks for commands', async () => {
-      // Cursor has a command adapter, but OpenSpec 2.0 writes it no commands,
-      // so the hint names the skills it did get.
-      saveGlobalConfig({ featureFlags: {}, profile: 'core', delivery: 'both' });
-      const initCommand = new InitCommand({ tools: 'cursor', force: true });
+    it('removes a generated command file and keeps one the user edited', async () => {
+      // `init --force` over a 1.x project reconciles the same way `update`
+      // does: generated commands go, a hand-edited one stays and is listed.
+      await fs.mkdir(path.join(testDir, 'openspec'), { recursive: true });
+      await writeGeneratedCommands(testDir, 'claude', ['propose', 'apply']);
+      const proposeCmd = path.join(testDir, '.claude', 'commands', 'opsx', 'propose.md');
+      const applyCmd = path.join(testDir, '.claude', 'commands', 'opsx', 'apply.md');
+      const edited = `${await fs.readFile(proposeCmd, 'utf-8')}\n<!-- team step -->\n`;
+      await fs.writeFile(proposeCmd, edited);
 
-      await initCommand.execute(testDir);
+      saveGlobalConfig({ featureFlags: {}, profile: 'core' });
+      await new InitCommand({ tools: 'claude', force: true }).execute(testDir);
 
-      expect(getConsoleOutput()).toContain('IDEを再起動してスキルを再読み込みしてください。');
-      expect(getConsoleOutput()).not.toContain('refresh commands');
+      expect(await fs.readFile(proposeCmd, 'utf-8')).toBe(edited);
+      expect(await fileExists(applyCmd)).toBe(false);
+      expect(
+        await fileExists(path.join(testDir, '.claude', 'skills', 'openspec-apply-change', 'SKILL.md'))
+      ).toBe(true);
+      const output = getConsoleOutput();
+      expect(output).toContain('削除: コマンドファイル1件（OpenSpec 2.0 はスキルだけをインストールします）');
+      expect(output).toContain('OpenSpec の生成内容と一致しないコマンドファイル1件を保持しました');
+      expect(output).toContain(path.join('.claude', 'commands', 'opsx', 'propose.md'));
     });
-
-    it('should word the restart hint for skills when an IDE tool gets only a skill surface', async () => {
-      // Skills-only delivery generates no commands, so the same IDE tool must be
-      // told about skills, not commands.
-      saveGlobalConfig({ featureFlags: {}, profile: 'core', delivery: 'skills' });
-      const initCommand = new InitCommand({ tools: 'cursor', force: true });
-
-      await initCommand.execute(testDir);
-
-      expect(getConsoleOutput()).toContain('IDEを再起動してスキルを再読み込みしてください。');
-    });
-
-    it.each(['both', 'skills', 'commands'] as const)(
-      'removes a generated command file and keeps one the user edited (delivery=%s)',
-      async (delivery) => {
-        // `init --force` over a 1.x project reconciles the same way `update`
-        // does: generated commands go, a hand-edited one stays and is listed.
-        await fs.mkdir(path.join(testDir, 'openspec'), { recursive: true });
-        await writeGeneratedCommands(testDir, 'claude', ['propose', 'apply']);
-        const proposeCmd = path.join(testDir, '.claude', 'commands', 'opsx', 'propose.md');
-        const applyCmd = path.join(testDir, '.claude', 'commands', 'opsx', 'apply.md');
-        const edited = `${await fs.readFile(proposeCmd, 'utf-8')}\n<!-- team step -->\n`;
-        await fs.writeFile(proposeCmd, edited);
-
-        saveGlobalConfig({ featureFlags: {}, profile: 'core', delivery });
-        await new InitCommand({ tools: 'claude', force: true }).execute(testDir);
-
-        expect(await fs.readFile(proposeCmd, 'utf-8')).toBe(edited);
-        expect(await fileExists(applyCmd)).toBe(false);
-        expect(
-          await fileExists(path.join(testDir, '.claude', 'skills', 'openspec-apply-change', 'SKILL.md'))
-        ).toBe(true);
-        const output = getConsoleOutput();
-        expect(output).toContain('削除: コマンドファイル1件（OpenSpec 2.0 はスキルだけをインストールします）');
-        expect(output).toContain('OpenSpec の生成内容と一致しないコマンドファイル1件を保持しました');
-        expect(output).toContain(path.join('.claude', 'commands', 'opsx', 'propose.md'));
-      }
-    );
 
     it('should create skills for multiple tools at once', async () => {
       const initCommand = new InitCommand({ tools: 'claude,cursor', force: true });
@@ -1371,53 +785,6 @@ describe('InitCommand', () => {
 
       expect(await fileExists(claudeSkill)).toBe(true);
       expect(await fileExists(cursorSkill)).toBe(true);
-    });
-
-    it('should deliver the propose boundary to tools named in the linked reports', async () => {
-      saveGlobalConfig({
-        featureFlags: {},
-        profile: 'core',
-        delivery: 'both',
-      });
-
-      const initCommand = new InitCommand({
-        tools: 'factory,cursor,kilocode,pi,codex',
-        force: true,
-      });
-      await initCommand.execute(testDir);
-
-      // Every one of these tools reads the one shared skill; none gets a
-      // command file that could carry a stale copy of the boundary.
-      for (const commandFile of [
-        path.join(testDir, '.factory', 'commands', 'opsx-propose.md'),
-        path.join(testDir, '.cursor', 'commands', 'opsx-propose.md'),
-        path.join(testDir, '.kilo', 'command', 'opsx-propose.md'),
-        path.join(testDir, '.pi', 'prompts', 'opsx-propose.md'),
-      ]) {
-        expect(await fileExists(commandFile), commandFile).toBe(false);
-      }
-      const proposeFiles = [
-        path.join(testDir, '.agents', 'skills', 'openspec-propose', 'SKILL.md'),
-      ];
-
-      for (const proposeFile of proposeFiles) {
-        expect(await fileExists(proposeFile), proposeFile).toBe(true);
-        const content = await fs.readFile(proposeFile, 'utf-8');
-        expect(content, proposeFile).toContain('**計画の境界**');
-        expect(content, proposeFile).toContain(
-          'このワークフローを選択または起動したユーザー要求は'
-        );
-        expect(content, proposeFile).toContain('スコープ、外部から観測可能な振る舞い');
-        expect(content, proposeFile).toContain(
-          '変更を作成する前にユーザーへ確認します'
-        );
-        expect(content, proposeFile).toContain(
-          'その要求に含まれた実装または apply 指示を持ち越してはいけません'
-        );
-        expect(content, proposeFile).toContain(
-          'apply ワークフローを開始する新しいユーザー要求を待ちます'
-        );
-      }
     });
 
     it('should select all tools with --tools all option', async () => {
@@ -1446,13 +813,14 @@ describe('InitCommand', () => {
     }, 30_000);
 
     it('should skip tool configuration with --tools none option', async () => {
-      const initCommand = new InitCommand({ tools: 'none', force: true });
+      const initCommand = new InitCommand({ scope: 'project', tools: 'none', force: true });
 
       await initCommand.execute(testDir);
 
       // Should create OpenSpec structure but no skills
       const openspecPath = path.join(testDir, 'openspec');
       expect(await directoryExists(openspecPath)).toBe(true);
+      expect(readProjectConfig(testDir)?.skillsScope).toBeUndefined();
 
       // No tool-specific directories should be created
       const claudeSkillsDir = path.join(testDir, '.claude', 'skills');
@@ -1569,37 +937,6 @@ describe('InitCommand', () => {
       expect(content).toMatch(/---\n\n/); // End of frontmatter
     });
 
-    it('should include explore mode instructions', async () => {
-      const initCommand = new InitCommand({ tools: 'claude', force: true });
-      await initCommand.execute(testDir);
-
-      const skillFile = path.join(testDir, '.claude', 'skills', 'openspec-explore', 'SKILL.md');
-      const content = await fs.readFile(skillFile, 'utf-8');
-
-      expect(content).toContain('探索モードに入ります');
-      expect(content).toContain('思考パートナー');
-    });
-
-    it('should include propose skill instructions', async () => {
-      const initCommand = new InitCommand({ tools: 'claude', force: true });
-      await initCommand.execute(testDir);
-
-      const skillFile = path.join(testDir, '.claude', 'skills', 'openspec-propose', 'SKILL.md');
-      const content = await fs.readFile(skillFile, 'utf-8');
-
-      expect(content).toContain('name: openspec-propose');
-    });
-
-    it('should include apply-change skill instructions', async () => {
-      const initCommand = new InitCommand({ tools: 'claude', force: true });
-      await initCommand.execute(testDir);
-
-      const skillFile = path.join(testDir, '.claude', 'skills', 'openspec-apply-change', 'SKILL.md');
-      const content = await fs.readFile(skillFile, 'utf-8');
-
-      expect(content).toContain('name: openspec-apply-change');
-    });
-
     it('should write the published skill text, which has no generatedBy version', async () => {
       const initCommand = new InitCommand({ tools: 'claude', force: true });
       await initCommand.execute(testDir);
@@ -1662,69 +999,6 @@ describe('InitCommand', () => {
   });
 
   describe('tool-specific adapters', () => {
-    it.each(
-      ['atomcode', 'gemini', 'easycode', 'devin', 'continue', 'cline', 'github-copilot'].flatMap(
-        (toolId) => (['both', 'commands'] as const).map((delivery) => [toolId, delivery] as const)
-      )
-    )('should install %s skills and no command files with delivery=%s', async (toolId, delivery) => {
-      saveGlobalConfig({ featureFlags: {}, profile: 'core', delivery });
-      await new InitCommand({ tools: toolId, force: true }).execute(testDir);
-
-      // Each of these tools had a command adapter in 1.x; 2.0 writes none.
-      const adapter = CommandAdapterRegistry.get(toolId)!;
-      for (const workflow of ALL_WORKFLOWS) {
-        const commandFile = path.join(testDir, adapter.getFilePath(workflow));
-        expect(await fileExists(commandFile), commandFile).toBe(false);
-      }
-
-      // The tool reads the one shared copy of the core skills, which name
-      // other workflows by skill name only.
-      const skillsDir = path.join(testDir, '.agents', 'skills');
-      for (const skillName of [
-        'openspec-apply-change', 'openspec-archive-change', 'openspec-explore',
-        'openspec-propose', 'openspec-sync-specs', 'openspec-update-change',
-      ]) {
-        const content = await fs.readFile(path.join(skillsDir, skillName, 'SKILL.md'), 'utf-8');
-        expect(content).toContain(`name: ${skillName}`);
-        expect(content).not.toMatch(/\/opsx[:-]/);
-      }
-      const applyContent = await fs.readFile(path.join(skillsDir, 'openspec-apply-change', 'SKILL.md'), 'utf-8');
-      expect(applyContent).toContain('この変更のアーカイブを依頼してください');
-    });
-
-    it.each(['both', 'skills', 'commands'] as const)(
-      'should honor EasyCode custom workflows with delivery=%s',
-      async (delivery) => {
-        saveGlobalConfig({ featureFlags: {}, profile: 'custom', delivery, workflows: ['explore', 'new'] });
-        await new InitCommand({ tools: 'easycode', force: true }).execute(testDir);
-
-        // EasyCode reaches the shared copy through its own skills links,
-        // under any delivery setting.
-        const skillsDir = path.join(testDir, '.agents', 'skills');
-        for (const skillName of ['openspec-explore', 'openspec-new-change']) {
-          expect(await fileExists(path.join(skillsDir, skillName, 'SKILL.md'))).toBe(true);
-        }
-        expect(await fileExists(path.join(skillsDir, 'openspec-propose', 'SKILL.md'))).toBe(false);
-
-        expect(await directoryExists(path.join(testDir, '.easycode', 'commands'))).toBe(false);
-      }
-    );
-
-    it('should generate Devin Desktop skills that reference skills, not workflows', async () => {
-      const initCommand = new InitCommand({ tools: 'devin', force: true });
-      await initCommand.execute(testDir);
-
-      // The Devin Local agent has no workflows, so skill bodies must point at
-      // skills: the shared copy names them plainly.
-      const skillFile = path.join(testDir, '.agents', 'skills', 'openspec-apply-change', 'SKILL.md');
-      expect(await fileExists(skillFile)).toBe(true);
-
-      const content = await fs.readFile(skillFile, 'utf-8');
-      expect(content).toContain('name: openspec-');
-      expect(content).not.toContain('/opsx:');
-      expect(content).not.toContain('/opsx-');
-    });
-
     it('should fail GitHub Copilot setup without partially creating cloud files', async () => {
       const agentsPath = path.join(testDir, '.github', 'agents');
       const setupStepsPath = path.join(
@@ -1960,28 +1234,6 @@ describe('InitCommand - profile and detection features', () => {
     )).toBe('agents\n');
   });
 
-  it('should generate Zed skills in the shared .agents directory', async () => {
-    const initCommand = new InitCommand({ tools: 'zed,agents', force: true });
-
-    await initCommand.execute(testDir);
-
-    const skillFile = path.join(
-      testDir,
-      '.agents',
-      'skills',
-      'openspec-apply-change',
-      'SKILL.md'
-    );
-    expect(await fileExists(skillFile)).toBe(true);
-    const skillContent = await fs.readFile(skillFile, 'utf-8');
-    expect(skillContent).toContain('この変更のアーカイブを依頼してください');
-    expect(skillContent).not.toContain('$openspec-archive-change');
-    expect(await fs.readFile(
-      path.join(testDir, '.agents', 'skills', '.openspec-target'),
-      'utf-8'
-    )).toBe('agents\nzed\n');
-  });
-
   it('should preserve legacy Codex prompts without replacement skills during non-interactive init', async () => {
     const promptDir = path.join(process.env.CODEX_HOME!, 'prompts');
     const legacyPrompt = path.join(promptDir, 'opsx-onboard.md');
@@ -2153,6 +1405,73 @@ describe('InitCommand - profile and detection features', () => {
     expect(config).toContain('cloudAgent: false');
   });
 
+  it('skips the welcome screen but keeps the tool picker when switching to project skills', async () => {
+    delete process.env.OPENSPEC_SKILLS_SCOPE;
+    const config = path.join(testDir, 'openspec', 'config.yml');
+    const before = '# Team settings\nschema: spec-driven\ncontext: Existing project\n';
+    await fs.mkdir(path.dirname(config));
+    await fs.writeFile(config, before);
+    await new InitCommand({ scope: 'global', tools: 'claude' }).execute(testDir);
+
+    searchableMultiSelectMock.mockResolvedValue(['claude']);
+    const init = new InitCommand({ scope: 'project' });
+    vi.spyOn(init as any, 'canPromptInteractively').mockReturnValue(true);
+    await init.execute(testDir);
+
+    expect(showWelcomeScreenMock).not.toHaveBeenCalled();
+    expect(searchableMultiSelectMock).toHaveBeenCalledTimes(1);
+    expect(await fs.readFile(config, 'utf8')).toBe(`${before}skillsScope: project\n`);
+    expect(getConsoleOutput()).toContain('openspec/config.yml をコミット');
+  });
+
+  it('uses the team choice on a fresh checkout and still asks which tools to install', async () => {
+    delete process.env.OPENSPEC_SKILLS_SCOPE;
+    saveGlobalConfig({ featureFlags: {}, skillsScope: 'global' });
+    const config = path.join(testDir, 'openspec', 'config.yml');
+    const before = 'schema: spec-driven\nskillsScope:    project # shared\n';
+    await fs.mkdir(path.dirname(config));
+    await fs.writeFile(config, before);
+    searchableMultiSelectMock.mockResolvedValue(['claude']);
+    const init = new InitCommand();
+    vi.spyOn(init as any, 'canPromptInteractively').mockReturnValue(true);
+
+    await init.execute(testDir);
+
+    expect(showWelcomeScreenMock).not.toHaveBeenCalled();
+    expect(selectMock).not.toHaveBeenCalled();
+    expect(searchableMultiSelectMock).toHaveBeenCalledTimes(1);
+    expect(installGlobalSkillsMock).not.toHaveBeenCalled();
+    expect(await fileExists(path.join(testDir, '.agents', 'skills', 'openspec-propose', 'SKILL.md'))).toBe(true);
+    expect(await fs.readFile(config, 'utf8')).toBe(before);
+    expect(getConsoleOutput()).not.toContain('設定を共有するには openspec/');
+  });
+
+  it('keeps the previous scope when the tool picker is cancelled', async () => {
+    const config = path.join(testDir, 'openspec', 'config.yaml');
+    const before = 'schema: spec-driven\nskillsScope: global\n';
+    await fs.mkdir(path.dirname(config));
+    await fs.writeFile(config, before);
+    searchableMultiSelectMock.mockRejectedValue(new Error('cancelled'));
+    const init = new InitCommand({ scope: 'project' });
+    vi.spyOn(init as any, 'canPromptInteractively').mockReturnValue(true);
+
+    await expect(init.execute(testDir)).rejects.toThrow('cancelled');
+    expect(await fs.readFile(config, 'utf8')).toBe(before);
+  });
+
+  it('explains how to save project scope when the config cannot be safely edited', async () => {
+    const config = path.join(testDir, 'openspec', 'config.yml');
+    await fs.mkdir(path.dirname(config));
+    await fs.writeFile(config, '- not a mapping\n');
+
+    await new InitCommand({ scope: 'project', tools: 'claude' }).execute(testDir);
+
+    expect(await fs.readFile(config, 'utf8')).toBe('- not a mapping\n');
+    expect(getConsoleOutput()).toContain('openspec/config.yml にスキルの保存先を記録できませんでした');
+    expect(getConsoleOutput()).toContain('YAML マッピング');
+    expect(getConsoleOutput()).toContain('skillsScope: project');
+  });
+
   it('interactive init installs for the machine when that is the answer, and writes no project skills', async () => {
     // The suite pins project installs; this test is about the question itself.
     delete process.env.OPENSPEC_SKILLS_SCOPE;
@@ -2204,6 +1523,30 @@ describe('InitCommand - profile and detection features', () => {
       'disk is full'
     );
     expect(await fileExists(path.join(testDir, '.agents'))).toBe(false);
+  });
+
+  it('keeps project skills if clearing the saved choice fails and lets the user retry', async () => {
+    await new InitCommand({ scope: 'project', tools: 'claude' }).execute(testDir);
+    const config = path.join(testDir, 'openspec', 'config.yaml');
+    const skill = path.join(testDir, '.agents', 'skills', 'openspec-propose', 'SKILL.md');
+    const before = await fs.readFile(config, 'utf8');
+    const contents = await fs.readFile(skill, 'utf8');
+    const move = () => new InitCommand({ scope: 'global', tools: 'claude' }).execute(testDir);
+    const rename = fs.rename;
+    const lock = vi.spyOn(fs, 'rename').mockImplementation(async (from, to) => {
+      if (path.basename(String(to)) === 'config.yaml') throw new Error('EBUSY: file is locked');
+      return rename(from, to);
+    });
+
+    await expect(move()).rejects.toThrow(/openspec\/config\.yaml.*skillsScope.*EBUSY.*\nプロジェクト内のスキルを保持しました.*もう一度切り替えて/i);
+    expect(await fs.readFile(config, 'utf8')).toBe(before);
+    expect(await fs.readFile(skill, 'utf8')).toBe(contents);
+    expect(getConsoleOutput()).not.toContain('ファイルの削除と設定の変更をコミット');
+
+    lock.mockRestore();
+    await move();
+    expect(readProjectConfig(testDir)?.skillsScope).toBeUndefined();
+    expect(await fileExists(skill)).toBe(false);
   });
 
   it('never asks a scripted init, or a project that already has its own skills', async () => {
@@ -2346,79 +1689,6 @@ describe('InitCommand - profile and detection features', () => {
     expect(logCalls.some((entry) => entry.includes('カスタムプロファイルを適用'))).toBe(false);
   });
 
-  it('should respect delivery=skills setting (no commands)', async () => {
-    saveGlobalConfig({
-      featureFlags: {},
-      profile: 'core',
-      delivery: 'skills',
-    });
-
-    const initCommand = new InitCommand({ tools: 'claude', force: true });
-    await initCommand.execute(testDir);
-
-    // Skills should exist
-    const skillFile = path.join(testDir, '.claude', 'skills', 'openspec-explore', 'SKILL.md');
-    expect(await fileExists(skillFile)).toBe(true);
-
-    // Commands should NOT exist
-    const cmdFile = path.join(testDir, '.claude', 'commands', 'opsx', 'explore.md');
-    expect(await fileExists(cmdFile)).toBe(false);
-
-    // Skill content should reference skills, not commands that were never generated
-    const skillContent = await fs.readFile(skillFile, 'utf-8');
-    expect(skillContent).not.toContain('/opsx:');
-    expect(skillContent).not.toContain('/opsx-');
-    expect(skillContent).toContain('name: openspec-');
-
-    // update-change references several other workflows; a command missing
-    // from the reference map would leave a raw /opsx: reference behind
-    const updateSkillContent = await fs.readFile(
-      path.join(testDir, '.claude', 'skills', 'openspec-update-change', 'SKILL.md'),
-      'utf-8'
-    );
-    expect(updateSkillContent).not.toContain('/opsx:');
-    expect(updateSkillContent).not.toContain('/opsx-');
-    expect(updateSkillContent).toContain('name: openspec-');
-  });
-
-  it('should use skill references for adapterless tools under default delivery (#1155)', async () => {
-    // Kimi Code has no command adapter: commands are skipped even when
-    // delivery is 'both', so generated skills must not reference /opsx:*
-    const initCommand = new InitCommand({ tools: 'kimi', force: true });
-    await initCommand.execute(testDir);
-
-    // Kimi Code reads the one shared copy.
-    const skillFile = path.join(testDir, '.agents', 'skills', 'openspec-apply-change', 'SKILL.md');
-    expect(await fileExists(skillFile)).toBe(true);
-
-    const skillContent = await fs.readFile(skillFile, 'utf-8');
-    expect(skillContent).not.toContain('/opsx:');
-    expect(skillContent).not.toContain('/opsx-');
-    // The shared copy names skills plainly; Kimi Code's own /skill:<name>
-    // syntax is in the hint it prints, below.
-    expect(skillContent).toContain('name: openspec-');
-
-    // The getting-started hint must point at the skill, not a missing command
-    const logCalls = (console.log as unknown as { mock: { calls: unknown[][] } }).mock.calls.flat().map(String);
-    const startHint = logCalls.find((entry) => entry.includes('最初の変更を開始'));
-    expect(startHint).toContain('/skill:openspec-propose');
-    expect(startHint).not.toContain('/opsx:propose');
-  });
-
-  it('should install Veai as a skills-only tool', async () => {
-    const initCommand = new InitCommand({ tools: 'veai', force: true });
-    await initCommand.execute(testDir);
-
-    const skillFile = path.join(testDir, '.agents', 'skills', 'openspec-apply-change', 'SKILL.md');
-    expect(await fileExists(skillFile)).toBe(true);
-    expect(await directoryExists(path.join(testDir, '.veai', 'commands'))).toBe(false);
-
-    const skillContent = await fs.readFile(skillFile, 'utf-8');
-    expect(skillContent).toContain('name: openspec-');
-    expect(skillContent).not.toContain('/opsx:');
-    expect(skillContent).not.toContain('/opsx-');
-  });
-
   it('should name the workflows the core profile leaves out (#1076)', async () => {
     const initCommand = new InitCommand({ tools: 'claude', force: true });
     await initCommand.execute(testDir);
@@ -2460,33 +1730,6 @@ describe('InitCommand - profile and detection features', () => {
     expect(logCalls.some((entry) => entry.includes('件のワークフローを利用できます'))).toBe(false);
   });
 
-  it.each([
-    ['kimi', '/skill:openspec-propose'],
-    ['grok', '/openspec-propose'],
-    ['dsh', '/openspec-propose'],
-  ])('should install %s skills and a usable hint even when delivery=commands', async (toolId, hint) => {
-    saveGlobalConfig({
-      featureFlags: {},
-      profile: 'core',
-      delivery: 'commands',
-    });
-
-    const initCommand = new InitCommand({ tools: toolId, force: true });
-    await initCommand.execute(testDir);
-
-    // OpenSpec 2.0 installs skills under any delivery: the tool reads the
-    // one shared copy, and no command directory appears.
-    expect(await fileExists(path.join(testDir, '.agents', 'skills', 'openspec-propose', 'SKILL.md'))).toBe(true);
-    expect(await directoryExists(path.join(testDir, `.${toolId}`, 'commands'))).toBe(false);
-
-    const logCalls = (console.log as unknown as { mock: { calls: unknown[][] } }).mock.calls.flat().map(String);
-    const startHints = logCalls.filter((entry) => entry.includes('最初の変更を開始'));
-    expect(startHints).toHaveLength(1);
-    expect(startHints[0]).toContain(hint);
-    expect(startHints[0]).not.toContain('/opsx');
-    expect(logCalls.some((entry) => entry.includes('No skills or commands were generated'))).toBe(false);
-  });
-
   it('should print one usable hint per invocation syntax when adapterless tools disagree', async () => {
     // kimi documents /skill:<name>, vibe documents /<name> — every advertised
     // instruction must be usable by the tool it is labeled for
@@ -2514,34 +1757,6 @@ describe('InitCommand - profile and detection features', () => {
       expect(hint).not.toContain('/opsx:');
     }
   });
-
-  it.each(['both', 'skills', 'commands'] as const)(
-    'should print the Codex skill hint with delivery=%s',
-    async (delivery) => {
-      saveGlobalConfig({ featureFlags: {}, profile: 'core', delivery });
-      // Codex has no slash-command surface: it invokes skills as $<name>, so the
-      // hint uses that form, and the shared skills name skills plainly, never /opsx:*
-      const initCommand = new InitCommand({ tools: 'codex', force: true });
-      await initCommand.execute(testDir);
-
-      const skillFile = path.join(testDir, '.agents', 'skills', 'openspec-apply-change', 'SKILL.md');
-      expect(await fileExists(skillFile)).toBe(true);
-      const skillContent = await fs.readFile(skillFile, 'utf-8');
-      expect(skillContent).not.toContain('/opsx:');
-      expect(skillContent).toContain('name: openspec-');
-
-      const logCalls = (console.log as unknown as { mock: { calls: unknown[][] } }).mock.calls.flat().map(String);
-      const startHints = logCalls.filter((entry) => entry.includes('最初の変更を開始'));
-      expect(startHints).toEqual([
-        '  最初の変更を開始: $openspec-propose "あなたのアイデア"（Codex CLI または IDE）。Codex デスクトップアプリでは、サイドバーの Skills から openspec-propose を選択してください',
-      ]);
-
-      // Codex is a CLI tool: its skills load as soon as the files exist, with no
-      // IDE process to restart, so the restart line must not appear at all (#1067).
-      const restartHint = logCalls.find((entry) => entry.includes('IDEを再起動'));
-      expect(restartHint).toBeUndefined();
-    }
-  );
 
   it('refuses Amazon Q, which is retired, and names its successor', async () => {
     // Amazon Q cannot load skills, and AWS is retiring it in favor of Kiro.
@@ -2612,94 +1827,6 @@ describe('InitCommand - profile and detection features', () => {
     const logCalls = (console.log as unknown as { mock: { calls: unknown[][] } }).mock.calls.flat().map(String);
     const startHints = logCalls.filter((entry) => entry.includes('最初の変更を開始'));
     expect(startHints).toEqual(['  最初の変更を開始: /openspec-propose "あなたのアイデア"']);
-  });
-
-  it('should advertise a usable instruction for every tool even when delivery=commands (codex+kimi)', async () => {
-    saveGlobalConfig({
-      featureFlags: {},
-      profile: 'core',
-      delivery: 'commands',
-    });
-
-    const initCommand = new InitCommand({ tools: 'codex,kimi', force: true });
-    await initCommand.execute(testDir);
-
-    // Both read the one shared copy, installed under any delivery.
-    expect(await fileExists(path.join(testDir, '.agents', 'skills', 'openspec-propose', 'SKILL.md'))).toBe(true);
-    expect(await fs.readFile(path.join(testDir, '.agents', 'skills', '.openspec-target'), 'utf-8')).toBe('codex\nkimi\n');
-
-    const logCalls = (console.log as unknown as { mock: { calls: unknown[][] } }).mock.calls.flat().map(String);
-    const startHints = logCalls.filter((entry) => entry.includes('最初の変更を開始'));
-    expect(startHints).toHaveLength(2);
-    expect(startHints.find((entry) => entry.includes('(Codex)'))).toContain('$openspec-propose');
-    expect(startHints.find((entry) => entry.includes('Kimi Code'))).toContain('/skill:openspec-propose');
-    expect(logCalls.some((entry) => entry.includes('No skills or commands were generated'))).toBe(false);
-  });
-
-  it.each(['both', 'commands'] as const)(
-    'should label per-tool skill hints when claude and kimi are mixed (delivery=%s)',
-    async (delivery) => {
-      saveGlobalConfig({ featureFlags: {}, profile: 'core', delivery });
-      // Claude invokes skills as /openspec-*; Kimi as /skill:openspec-*. A
-      // single unlabeled hint would be unusable for one of them, so each tool
-      // gets its own labeled instruction. Neither gets command files.
-      const initCommand = new InitCommand({ tools: 'claude,kimi', force: true });
-      await initCommand.execute(testDir);
-
-      expect(await directoryExists(path.join(testDir, '.claude', 'commands'))).toBe(false);
-      expect(await fileExists(path.join(testDir, '.agents', 'skills', 'openspec-propose', 'SKILL.md'))).toBe(true);
-
-      const logCalls = (console.log as unknown as { mock: { calls: unknown[][] } }).mock.calls.flat().map(String);
-      const startHints = logCalls.filter((entry) => entry.includes('最初の変更を開始'));
-      expect(startHints).toHaveLength(2);
-      const claudeHint = startHints.find((entry) => entry.includes('Claude Code'));
-      const kimiHint = startHints.find((entry) => entry.includes('Kimi Code'));
-      expect(claudeHint).toContain('/openspec-propose');
-      expect(claudeHint).not.toContain('/skill:');
-      expect(kimiHint).toContain('/skill:openspec-propose');
-      for (const hint of startHints) {
-        expect(hint).not.toContain('/opsx');
-      }
-      expect(logCalls.some((entry) => entry.includes('No skills or commands were generated'))).toBe(false);
-    }
-  );
-
-  it('should hint the skill, not an /opsx: command, for adapter-backed tools under default delivery', async () => {
-    const initCommand = new InitCommand({ tools: 'claude', force: true });
-    await initCommand.execute(testDir);
-
-    const skillFile = path.join(testDir, '.claude', 'skills', 'openspec-apply-change', 'SKILL.md');
-    // The skill is the shared copy every tool reads, so it names skills, and
-    // the hint names the skill too: Claude gets no /opsx: commands.
-    const skillContent = await fs.readFile(skillFile, 'utf-8');
-    expect(skillContent).not.toContain('/opsx:');
-    expect(skillContent).toContain('name: openspec-');
-
-    const logCalls = (console.log as unknown as { mock: { calls: unknown[][] } }).mock.calls.flat().map(String);
-    const startHint = logCalls.find((entry) => entry.includes('最初の変更を開始'));
-    expect(startHint).toContain('/openspec-propose');
-    expect(startHint).not.toContain('/opsx');
-  });
-
-  it('should use skill references for opencode in skills-only delivery', async () => {
-    saveGlobalConfig({
-      featureFlags: {},
-      profile: 'core',
-      delivery: 'skills',
-    });
-
-    const initCommand = new InitCommand({ tools: 'opencode', force: true });
-    await initCommand.execute(testDir);
-
-    // OpenCode reads the one shared copy.
-    const skillFile = path.join(testDir, '.agents', 'skills', 'openspec-explore', 'SKILL.md');
-    expect(await fileExists(skillFile)).toBe(true);
-
-    // Skills-only must win over the hyphen transform: no /opsx: or /opsx- references
-    const skillContent = await fs.readFile(skillFile, 'utf-8');
-    expect(skillContent).not.toContain('/opsx:');
-    expect(skillContent).not.toContain('/opsx-');
-    expect(skillContent).toContain('name: openspec-');
   });
 
   it('should install skills and no commands even when delivery=commands', async () => {

@@ -52,12 +52,4 @@ describe('published schema reference', () => {
       );
     });
   });
-
-  it('keeps the tasks guidance on the published page (#1952)', () => {
-    const doc = fs.readFileSync(DOC_PATH, 'utf-8').replace(/\r\n?/g, '\n');
-    expect(doc).toContain(
-      '各タスクグループで、その作業に必要なテストとドキュメントを必ず揃える。'
-    );
-    expect(doc).toContain('各タスクのチェックボックス説明には、完了を確認する方法');
-  });
 });

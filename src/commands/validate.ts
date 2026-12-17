@@ -21,10 +21,11 @@ import { getAvailableChanges } from './workflow/shared.js';
 import { nearestMatches } from '../utils/match.js';
 import { promises as fs } from 'fs';
 import { getTaskProgressDetailForChange, type SchemaGlobCache } from '../utils/task-progress.js';
+import { loadChangePreset } from '../utils/change-metadata.js';
 import { FileSystemUtils } from '../utils/file-system.js';
 import { folderStyleNameProblem } from '../core/id.js';
 import { readConfigParseError } from '../core/project-config.js';
-import { readLifecycleConfigForRoot } from '../core/lifecycle.js';
+import { checkLifecycleConfigs } from '../core/lifecycle.js';
 
 type ItemType = 'change' | 'spec';
 /** `validate --all` の一括結果にはプロジェクト設定の検証も含める。 */
@@ -361,6 +362,7 @@ export class ValidateCommand {
         process.exitCode = 1;
         return;
       }
+      loadChangePreset(changeDir, root.path);
       const report = await validator.validateChangeDeltaSpecs(changeDir, {
         mainSpecsDir: root.specsDir,
         projectRoot: root.path,
@@ -419,9 +421,9 @@ export class ValidateCommand {
       bullets.push('- ドメインごとに入れ子にできるのは仕様のみです。変更ディレクトリは常に同じ階層に配置します');
     } else if (type === 'change' && conflictIssue) {
       bullets.push('- この変更は skip_specs（仕様差分なし）を宣言しています。specs/ 配下のファイルを削除するか、要件が変わる場合は .openspec.yaml から skip_specs を削除してください');
-      bullets.push('- skip_specs は .openspec.yaml が有効な変更メタデータの場合のみ使用できます（既知のスキーマを指定する schema: <name> が必要です）');
+      bullets.push('- skip_specs は .openspec.yaml が有効な変更メタデータの場合のみ使用できます（既知のスキーマまたはリンク済みのプリセットが必要です）');
     } else if (type === 'change' && invalidMarkerIssue) {
-      bullets.push('- skip_specs マーカーを使用できるよう .openspec.yaml を修正してください（既知のスキーマを指定する schema: <name> が必要です）');
+      bullets.push('- skip_specs マーカーを使用できるよう .openspec.yaml を修正してください（既知のスキーマまたはリンク済みのプリセットが必要です）');
       bullets.push('- または .openspec.yaml から skip_specs を削除し、仕様差分を追加してください');
     } else if (type === 'change') {
       bullets.push('- 変更に specs/ 配下の差分があることを確認（## ADDED/MODIFIED/REMOVED/RENAMED Requirements 見出しを使用）');
@@ -500,6 +502,7 @@ export class ValidateCommand {
             durationMs: Date.now() - start,
           };
         }
+        loadChangePreset(changeDir, root.path);
         const report = await validator.validateChangeDeltaSpecs(changeDir, {
           mainSpecsDir: root.specsDir,
           projectRoot: root.path,
@@ -510,14 +513,12 @@ export class ValidateCommand {
     }
     // ライフサイクル設定を厳密に検証するのは --all のときだけ。
     // 設定に誤りがあっても --specs、--changes、個別の検証は実行できる。
-    const lifecycle = scope.config ? readLifecycleConfigForRoot(root) : { status: 'unconfigured' as const };
-    const configResults: BulkItemResult[] = lifecycle.status === 'unconfigured' ? [] : [{
+    const lifecycleIssues = scope.config ? checkLifecycleConfigs(root) : null;
+    const configResults: BulkItemResult[] = lifecycleIssues === null ? [] : [{
       id: 'lifecycle',
       type: 'config',
-      valid: lifecycle.status === 'ok',
-      issues: lifecycle.status === 'invalid'
-        ? lifecycle.issues.map((message) => ({ level: 'ERROR' as const, path: 'lifecycle', message }))
-        : [],
+      valid: lifecycleIssues.length === 0,
+      issues: lifecycleIssues.map((message) => ({ level: 'ERROR' as const, path: 'lifecycle', message })),
       durationMs: 0,
     }];
     for (const id of specIds) {

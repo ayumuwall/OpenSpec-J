@@ -365,7 +365,7 @@ references:
   - { id: team-context, remote: "git@github.com:acme/team-context.git" }
 ```
 
-remote の記録は同期ではありません。OpenSpec が勝手に clone、pull、push することはありません。
+remote を記録しても同期は行われません。OpenSpec が自動でストアを clone、pull、push することはありません。
 
 ### デフォルトストアを宣言する
 
@@ -1132,7 +1132,7 @@ openspec config <subcommand> [options]
 | `unset <key>` | キーを削除 |
 | `reset` | デフォルトに戻す |
 | `edit` | `$EDITOR` で開く |
-| `profile [preset]` | ワークフロープロファイルを対話的またはプリセットで設定 |
+| `profile [name]` | ワークフロープロファイルを対話形式または名前の指定で設定 |
 
 **例:**
 
@@ -1168,7 +1168,7 @@ openspec config edit
 # ウィザードでプロファイルを設定
 openspec config profile
 
-# すばやく core へ切り替え（`delivery` は維持）
+# ショートカットでワークフローを core に切り替え（`delivery` は維持）
 openspec config profile core
 ```
 

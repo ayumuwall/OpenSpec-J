@@ -53,6 +53,7 @@ v2.3.0 のコードに残る、日本語版固有の判定・変換・互換処�
 
 ## Commander の標準ヘルプの日本語化
 
+- `preset` の独自の引数表示では、親の `configureHelp()` を引き継いでから `subcommandTerm` を指定する。上書きだけでは見出しが英語に戻る。
 - 本家にはない `src/cli/help.ts` の `configureJapaneseHelp` を、`src/cli/index.ts` で子コマンド登録前に適用する。これにより、組み込みヘルプの見出しと選択肢・既定値などの表示ラベルを子・孫コマンドにも継承させる。
 - `optionDescription` / `argumentDescription` はラベルを日本語化しつつ、付加情報を表示する条件を Commander に合わせる。Commander 更新時にこの条件を取り落とすと、日本語版だけ既定値などの表示が変わる。対応する回帰検査は `test/cli-help.test.ts`。
 - 未知のオプションは `configureOutput` の `outputError` で日本語化する。Commander がオプション名、修正候補、終了コードを決める。Commander を更新する際は、出力の書式が変わっても候補の案内が日本語で表示されることを確認する。
@@ -60,3 +61,7 @@ v2.3.0 のコードに残る、日本語版固有の判定・変換・互換処�
 ## プロジェクト設定の YAML 診断
 
 - `src/core/project-config.ts` の `formatConfigYamlError` は、設定の警告、`validate`、ライフサイクルの診断で共有する。基本の文言は YAML パーサーのエラーコードで選び、閉じ記号・引用符・エイリアスの詳細にはライブラリの文言も使う。ライブラリを更新する際は、閉じ記号の案内と行・列の表示を確認する。
+
+## プリセット設定の診断
+
+- `src/core/presets/preset.ts` の `parsePresetSettings` は、プロジェクト設定の警告をプリセットのエラーに変換する。プリセットでは無効な設定を無視して続行できないため、日本語の「無視します」に相当する文末と設定ファイルを指す接頭辞も取り除く。

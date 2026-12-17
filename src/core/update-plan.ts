@@ -9,6 +9,7 @@
  */
 
 import path from 'path';
+import type { GlobalSkillChange } from './global-skill-changes.js';
 import * as fs from 'fs';
 import os from 'os';
 import { FileSystemUtils } from '../utils/file-system.js';
@@ -53,6 +54,13 @@ export interface UpdatePlanFailure {
 
 export interface UpdatePlan {
   changes: UpdatePlanChange[];
+  /** Machine-wide writes are separate from the non-interactive project plan. */
+  globalSkills?: {
+    write: 'definite' | 'possible';
+    /** Setup hasn't selected tools yet, so changes cover only the shared folder. */
+    toolSelectionPending?: true;
+    changes: GlobalSkillChange[];
+  };
   /**
    * Steps a terminal user would be asked about. `changes` lists them as a
    * non-interactive run makes them. Empty for an ordinary refresh.
@@ -63,6 +71,12 @@ export interface UpdatePlan {
    * broken tool must not cost the caller the rest of the plan.
    */
   failures: UpdatePlanFailure[];
+  /**
+   * Whether an interactive update would prompt the user. Always false with
+   * `--force`. Excludes the CLI upgrade prompt, which depends on a version
+   * check a dry run never makes.
+   */
+  asks: boolean;
 }
 
 /** Every filesystem mutation `update` makes while generating artifacts. */
@@ -295,7 +309,7 @@ export class UpdatePlanRecorder implements UpdateFileOps {
    * it. A file written and then removed, or rewritten with the bytes it
    * already had, is no change at all.
    */
-  getPlan(): UpdatePlan {
+  getPlan(): Omit<UpdatePlan, 'asks'> {
     const byPath = new Map<string, UpdatePlanChange>();
     for (const [filePath, tool] of this.touched) {
       const before = originalEntry(filePath);
@@ -518,10 +532,9 @@ function listFilesRecursively(dirPath: string): string[] {
 /** Human-readable rendering of a dry-run plan. */
 export function formatUpdatePlan(plan: UpdatePlan): string {
   const lines: string[] = [];
+  const globalNote = plan.notes.find(note => note.code === 'global-skills');
   if (plan.changes.length === 0) {
-    // 以下の注記に、このプロジェクトのファイル以外への更新内容を示す。
-    const elsewhere = plan.notes.some((note) => note.code === 'global-skills');
-    lines.push(elsewhere ? 'このフォルダ内で変更されるファイルはありません。' : '変更はありません。スキルは最新です。');
+    if (!plan.globalSkills && !globalNote) lines.push('変更はありません。スキルは最新です。');
   } else {
     lines.push(`${plan.changes.length} 個のファイルを変更する予定です:`);
     const width = Math.max(...plan.changes.map((change) => change.action.length));
@@ -529,8 +542,23 @@ export function formatUpdatePlan(plan: UpdatePlan): string {
       lines.push(`  ${change.action.padEnd(width)}  ${change.path}  (${change.tool})`);
     }
   }
+  if (plan.globalSkills) {
+    if (lines.length) lines.push('');
+    // Only a direct refresh has the global-skills note. A project preview
+    // describes an alternative to the local changes above.
+    if (plan.globalSkills.toolSelectionPending) {
+      lines.push('グローバルスキルをセットアップする場合:');
+      lines.push('共有ファイルのみ表示しています。ツールを選択した後に、各ツールのフォルダに編集済みのファイルがないか確認します。');
+    } else {
+      lines.push(globalNote?.message ?? 'グローバルスキルに切り替える場合:');
+    }
+    for (const { action, path, edit } of plan.globalSkills.changes) {
+      lines.push(`  ${action.padEnd(6)}  ${path}${edit === 'clean' ? '' : ' (' + edit + ')'}`);
+    }
+  }
   for (const note of plan.notes) {
-    lines.push('');
+    if (plan.globalSkills && note === globalNote) continue;
+    if (lines.length) lines.push('');
     lines.push(`注記: ${note.message}`);
   }
   for (const failure of plan.failures) {

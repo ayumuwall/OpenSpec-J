@@ -16,6 +16,9 @@ import { getSchemaDir, listSchemas } from '../../core/artifact-graph/index.js';
 import type { ReferenceIndexEntry } from '../../core/references.js';
 import type { OperationLifecycleFields } from '../../core/lifecycle.js';
 import { isRootSelectionError } from '../../core/root-selection.js';
+import { isPresetError, PresetError } from '../../core/presets/errors.js';
+import type { Preset } from '../../core/presets/preset.js';
+import { linkedPresetNames, loadLinkedPreset } from '../../core/presets/project.js';
 
 // -----------------------------------------------------------------------------
 // Types
@@ -41,6 +44,8 @@ export interface ApplyInstructions extends OperationLifecycleFields {
   changeName: string;
   changeDir: string;
   schemaName: string;
+  /** この変更が使うプリセット名（ある場合）。 */
+  preset?: string;
   contextFiles: Record<string, string[]>;
   progress: {
     total: number;
@@ -66,7 +71,7 @@ export interface ApplyInstructions extends OperationLifecycleFields {
   instruction: string;
   /** Referenced-store index (read-only upstream context; omitted when none declared) */
   references?: ReferenceIndexEntry[];
-  /** Current project background from the selected root. */
+  /** 選択したルートから取得した現在のプロジェクトの背景。 */
   context?: string;
   /** Current advisory guidance for apply. */
   operationGuidance?: string[];
@@ -74,13 +79,17 @@ export interface ApplyInstructions extends OperationLifecycleFields {
 
 export interface ArchiveInstructions extends OperationLifecycleFields {
   changeName: string;
-  /** Current project background from the selected root. */
+  /** この変更が使うプリセット名（ある場合）。 */
+  preset?: string;
+  /** 選択したルートから取得した現在のプロジェクトの背景。 */
   context?: string;
   /** Current advisory guidance for archive. */
   operationGuidance?: string[];
 }
 
 export interface CreateInstructions extends OperationLifecycleFields {
+  /** 変更に使用する予定のプリセット名（ある場合）。 */
+  preset?: string;
   /** 選択したルートから取得した現在のプロジェクトの背景。 */
   context?: string;
 }
@@ -100,7 +109,7 @@ export function printJson(payload: unknown): void {
 }
 
 export function statusFromError(error: unknown): ChangeCommandStatus {
-  if (isRootSelectionError(error)) {
+  if (isRootSelectionError(error) || isPresetError(error)) {
     return { ...error.diagnostic };
   }
 
@@ -274,4 +283,25 @@ export function validateSchemaExists(schemaName: string, projectRoot?: string): 
     );
   }
   return schemaName;
+}
+
+/**
+ * Chooses the preset for a new change: the one named by `--preset`, or else
+ * the first one the project links. A change created with `--schema` uses none.
+ */
+export function choosePresetForNewChange(
+  options: { preset?: string; schema?: string },
+  projectRoot: string
+): Preset | undefined {
+  if (options.preset !== undefined && options.schema) {
+    throw new PresetError("--preset と --schema は併用できません。どちらか一方を指定してください。", 'preset_and_schema', {
+      target: 'preset',
+      fix: "プリセットのスキーマを使う場合は --schema を、プリセットを使わない場合は --preset を外してください。",
+    });
+  }
+  if (options.schema) {
+    return undefined;
+  }
+  const name = options.preset ?? linkedPresetNames(projectRoot)[0];
+  return name === undefined ? undefined : loadLinkedPreset(name, projectRoot);
 }

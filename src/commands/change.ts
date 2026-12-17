@@ -6,7 +6,9 @@ import { Validator } from '../core/validation/validator.js';
 import { VALIDATION_MESSAGES } from '../core/validation/constants.js';
 import { ChangeParser } from '../core/parsers/change-parser.js';
 import { Change, Delta } from '../core/schemas/index.js';
+import { prepareLinkedPresets } from '../core/presets/project.js';
 import type { RootOutput } from '../core/root-selection.js';
+import { loadChangePreset } from '../utils/change-metadata.js';
 import { isInteractive } from '../utils/interactive.js';
 import { getActiveChangeIds } from '../utils/item-discovery.js';
 import {
@@ -83,6 +85,17 @@ export class ChangeCommand {
     return path.join(this.rootPath ?? process.cwd(), 'openspec', 'specs');
   }
 
+  /** Gets linked presets ready. Root-aware callers already have. */
+  private async preparePresets(json?: boolean): Promise<void> {
+    if (this.rootPath === undefined) {
+      await prepareLinkedPresets(process.cwd(), (repo) => {
+        if (!json) {
+          console.error(`プリセット集 ${repo} をダウンロードしています...`);
+        }
+      });
+    }
+  }
+
   /**
    * Show a change proposal.
    * - Text mode: raw markdown passthrough (no filters)
@@ -92,6 +105,7 @@ export class ChangeCommand {
    *   JSON モードでは MODIFIED 差分に付与する
    */
   async show(changeName?: string, options?: { json?: boolean; requirementsOnly?: boolean; deltasOnly?: boolean; diff?: boolean; noInteractive?: boolean; rootOutput?: RootOutput }): Promise<void> {
+    await this.preparePresets(options?.json);
     const changesPath = this.getChangesPath();
 
     if (!changeName) {
@@ -123,6 +137,7 @@ export class ChangeCommand {
     if (!isChangeDirectoryName(changesPath, changeDir)) {
       throw new Error(`変更 "${changeName}" が ${proposalPath} に見つかりません`);
     }
+    loadChangePreset(changeDir, this.rootPath ?? process.cwd());
 
     try {
       await fs.access(proposalPath);
@@ -502,6 +517,7 @@ export class ChangeCommand {
   }
 
   async validate(changeName?: string, options?: { strict?: boolean; json?: boolean; noInteractive?: boolean }): Promise<void> {
+    await this.preparePresets(options?.json);
     const changesPath = path.join(process.cwd(), 'openspec', 'changes');
     
     if (!changeName) {
@@ -535,7 +551,8 @@ export class ChangeCommand {
     } catch {
       throw new Error(`変更 "${changeName}" が見つかりません (${changeDir})`);
     }
-    
+    loadChangePreset(changeDir, process.cwd());
+
     const validator = new Validator(options?.strict || false);
     const report = await validator.validateChangeDeltaSpecs(changeDir, {
       // Derived from changesPath so the main specs come from the same root the
@@ -586,9 +603,9 @@ export class ChangeCommand {
     );
     if (conflictIssue) {
       bullets.push('- この変更は skip_specs（仕様差分なし）を宣言しています。specs/ 配下のファイルを削除するか、要件が変わる場合は .openspec.yaml から skip_specs を削除してください');
-      bullets.push('- skip_specs は .openspec.yaml が有効な変更メタデータの場合だけ使用できます（schema: <name> が必要です）');
+      bullets.push('- skip_specs は .openspec.yaml が有効な変更メタデータの場合だけ使用できます（既知のスキーマまたはリンク済みのプリセットが必要です）');
     } else if (invalidMarkerIssue) {
-      bullets.push('- skip_specs を使用できるよう .openspec.yaml を修正してください（schema: <name> が必要です）');
+      bullets.push('- skip_specs を使用できるよう .openspec.yaml を修正してください（既知のスキーマまたはリンク済みのプリセットが必要です）');
       bullets.push('- または .openspec.yaml から skip_specs を削除し、仕様差分を追加してください');
     } else {
       bullets.push('- 変更に specs/ 配下の差分があることを確認（## ADDED/MODIFIED/REMOVED/RENAMED Requirements 見出しを使用）');

@@ -1,11 +1,22 @@
 import {
+  combineLifecycleConfigs,
   lifecycleHookProblem,
   readLifecycleConfigForRoot,
+  readPresetLifecycle,
   resolveLifecycleActions,
   toLifecycleError,
   type LifecycleActionItem,
+  type LifecycleConfig,
+  type LifecycleConfigRead,
+  type LifecycleError,
 } from '../core/lifecycle.js';
-import { resolveRootForCommand, toRootOutput, withStoreFlag } from '../core/root-selection.js';
+import { linkedPresetNames, loadLinkedPresets } from '../core/presets/project.js';
+import {
+  resolveRootForCommand,
+  toRootOutput,
+  withStoreFlag,
+  type ResolvedOpenSpecRoot,
+} from '../core/root-selection.js';
 
 export interface LifecycleActionsOptions {
   at?: string;
@@ -43,6 +54,65 @@ function printAction(action: LifecycleActionItem, index: number, withInstruction
   if (withInstructions) {
     for (const line of action.instructions.split('\n')) {
       console.log(`     | ${line}`);
+    }
+  }
+}
+
+interface HookActions {
+  hook: string;
+  actions: LifecycleActionItem[];
+}
+
+interface PresetActions {
+  name: string;
+  hooks: HookActions[];
+  error?: LifecycleError;
+}
+
+/** フックは最初のトリガーの出現順、アクションはトリガー順に並べる。 */
+function listHooks(config: LifecycleConfig): HookActions[] {
+  return [...new Set(config.triggers.map((trigger) => trigger.on))].map((hook) => ({
+    hook,
+    actions: resolveLifecycleActions(config, hook),
+  }));
+}
+
+/**
+ * The actions of each linked preset, in the order they're linked. A preset
+ * whose actions can't be used has an error instead, and one with none is left out.
+ */
+function listPresetActions(root: ResolvedOpenSpecRoot, project: LifecycleConfigRead): PresetActions[] {
+  return loadLinkedPresets(root.path).flatMap((preset): PresetActions[] => {
+    const read = readPresetLifecycle(preset);
+    const { name } = preset;
+    if (read.status === 'unconfigured') {
+      return [];
+    }
+    const combined = combineLifecycleConfigs(preset, read, project);
+    if (combined.status === 'invalid') {
+      return [{ name, hooks: [], error: toLifecycleError(combined, root) }];
+    }
+    const hooks = read.status === 'ok' ? listHooks(read.config) : [];
+    return hooks.length > 0 ? [{ name, hooks }] : [];
+  });
+}
+
+function printPresetActions(presets: PresetActions[], atHook: boolean): void {
+  for (const { name, hooks, error } of presets) {
+    console.log();
+    console.log(`プリセット: ${name}`);
+    if (error) {
+      for (const issue of error.issues) {
+        console.log(`  エラー: ${issue}`);
+      }
+      console.log(`  修正方法: ${error.fix}`);
+    }
+    for (const { hook, actions } of hooks) {
+      if (!atHook) {
+        console.log();
+        console.log(hook);
+      }
+      actions.forEach((action, index) => printAction(action, index, atHook));
     }
   }
 }
@@ -92,33 +162,59 @@ export async function lifecycleActionsCommand(options: LifecycleActionsOptions):
     return;
   }
   const config = read.status === 'ok' ? read.config : { actions: {}, triggers: [] };
+  const presets = listPresetActions(root, read);
+  const linksPresets = linkedPresetNames(root.path).length > 0;
 
-  if (options.at !== undefined) {
-    const actions = resolveLifecycleActions(config, options.at);
+  const { at } = options;
+  if (at !== undefined) {
+    const actions = resolveLifecycleActions(config, at);
+    const presetsAtHook = presets
+      .map((preset) => ({ ...preset, hooks: preset.hooks.filter(({ hook }) => hook === at) }))
+      .filter(({ hooks, error }) => hooks.length > 0 || error);
     if (options.json) {
-      console.log(JSON.stringify({ hook: options.at, root: toRootOutput(root), actions }, null, 2));
+      const payload = {
+        hook: at,
+        root: toRootOutput(root),
+        actions,
+        ...(linksPresets
+          ? {
+              presets: presetsAtHook.map(({ name, hooks, error }) =>
+                error ? { name, error } : { name, actions: hooks[0].actions }
+              ),
+            }
+          : {}),
+      };
+      console.log(JSON.stringify(payload, null, 2));
       return;
     }
-    if (actions.length === 0) {
-      console.log(`${options.at} にライフサイクルアクションは設定されていません。`);
+    if (actions.length === 0 && presetsAtHook.length === 0) {
+      console.log(`${at} にライフサイクルアクションは設定されていません。`);
       return;
     }
-    console.log(`${options.at}`);
+    console.log(at);
     actions.forEach((action, index) => printAction(action, index, true));
+    printPresetActions(presetsAtHook, true);
     return;
   }
 
-  // フックは最初のトリガーの出現順、アクションはトリガー順に並べる。
-  const hooks = [...new Set(config.triggers.map((trigger) => trigger.on))].map((hook) => ({
-    hook,
-    actions: resolveLifecycleActions(config, hook),
-  }));
+  const hooks = listHooks(config);
 
   if (options.json) {
-    console.log(JSON.stringify({ root: toRootOutput(root), hooks }, null, 2));
+    const payload = {
+      root: toRootOutput(root),
+      hooks,
+      ...(linksPresets
+        ? {
+            presets: presets.map(({ name, hooks, error }) =>
+              error ? { name, error } : { name, hooks }
+            ),
+          }
+        : {}),
+    };
+    console.log(JSON.stringify(payload, null, 2));
     return;
   }
-  if (hooks.length === 0) {
+  if (hooks.length === 0 && presets.length === 0) {
     console.log('ライフサイクルアクションは設定されていません。');
     console.log(
       'ワークフローのフックにエージェント向けの指示を割り当てるには、openspec/config.yaml の lifecycle: に actions と triggers を追加してください。'
@@ -131,6 +227,7 @@ export async function lifecycleActionsCommand(options: LifecycleActionsOptions):
     console.log(hook);
     actions.forEach((action, index) => printAction(action, index, false));
   }
+  printPresetActions(presets, false);
   console.log();
   console.log(
     `フックを指定して指示を表示: ${withStoreFlag(root, 'openspec lifecycle actions --at <hook>')}`

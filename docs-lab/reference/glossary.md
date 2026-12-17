@@ -22,6 +22,8 @@ OpenSpec には、Git、CI、エージェントツールでは別の意味を持
 | **Main specs**      | `openspec/specs/`ツリーです。現在合意されているシステムの振る舞いを表します。archive するとデルタがここへマージされます。まだ仕様がない機能では`ADDED`要件から作成します。                                                     | [アーカイブする](../start/quickstart.md#ステップ-5archive) |
 | **OpenSpec root**   | コマンドが解決して操作する`openspec/`ツリーです。自分のリポジトリまたはストアのツリーを使います。                                                                             | [ストア](../multi-repo/stores.md#where-artifacts-get-created-when-using-stores) |
 | **OPSX**            | 現在の OpenSpec ワークフローシステムです。1.x のコマンドは `/opsx:` 接頭辞を使っていました。                                                                                      |  |
+| **Preset**          | プロジェクトからリンクして使う OpenSpec の共有設定です。スキーマに加え、コンテキスト、ルール、指示、ライフサイクルアクションを含められます。                                  | [プリセット](../customize/presets.md)                         |
+| **Preset collection** | プリセットとそこで使うスキーマをまとめた Git リポジトリまたはフォルダです。                                                                                                   | [プリセット](../customize/presets.md)                         |
 | **Profile**         | init がインストールするワークフローを決めます。`core`または`custom`です。                                                                                                     | [プロファイル](../customize/profiles.md)                      |
 | **Propose**         | 変更提案を作成し、すべての計画アーティファクトを 1 手順で生成します。スキル：`openspec-propose`。                                                                             | [クイックスタート](../start/quickstart.md)                    |
 | **Registry**        | `registry.yaml`に保存される、マシン単位の登録済みストア一覧です。パッケージレジストリではありません。                                                                         | [CLI](cli.md#openspec-store)                                 |

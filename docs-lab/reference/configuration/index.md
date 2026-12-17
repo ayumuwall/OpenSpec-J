@@ -9,3 +9,4 @@
 | [CLI 設定（config.json）](config-json.md)              | `~/.config/openspec/config.json`（Windows では異なります）  | 自分のマシンでの openspec CLI の動作                               |
 | 環境変数                   | シェルまたは CI 環境                                        | テレメトリのオプトアウトと、設定/データディレクトリの場所          |
 | ストア                                                 | `~/.local/share/openspec/stores/`（Windows では異なります） | マルチリポジトリ用ストアのレジストリとメタデータ                   |
+| [取得済みのプリセット集](config-yaml.md#downloads)     | `~/.local/share/openspec/presets/`（Windows では異なります） | プロジェクトが Git リポジトリからリンクしているプリセット |

@@ -598,6 +598,47 @@ export class StoreCommand {
     }
   }
 
+  async bind(targetPath: string, options: StoreJsonOptions = {}): Promise<void> {
+    try {
+      const { bindStoreCheckout } = await import('../core/store/bind.js');
+      const result = await bindStoreCheckout({ targetPath });
+      if (options.json) {
+        printJson({ ...result, status: [] });
+        return;
+      }
+      console.log(
+        result.changed
+          ? `${result.project} のストア '${result.store}' に ${result.path} を関連付けました`
+          : `ストア '${result.store}' はすでに ${result.path} に関連付けられています`
+      );
+      console.log(`関連付けファイル: ${result.binding}`);
+    } catch (error) {
+      this.handleFailure(
+        options.json,
+        { store: null, project: null, path: null, binding: null, status: [] },
+        error
+      );
+    }
+  }
+
+  async unbind(options: StoreJsonOptions = {}): Promise<void> {
+    try {
+      const { unbindStoreCheckout } = await import('../core/store/bind.js');
+      const result = await unbindStoreCheckout();
+      if (options.json) {
+        printJson({ ...result, status: [] });
+        return;
+      }
+      console.log(
+        result.removed
+          ? `${result.project} のストアのチェックアウトの関連付けを解除しました。${result.path ? `${result.path} の` : ''}チェックアウトは削除していません。`
+          : `${result.project} にはストアのチェックアウトが関連付けられていません。`
+      );
+    } catch (error) {
+      this.handleFailure(options.json, { project: null, path: null, removed: false, status: [] }, error);
+    }
+  }
+
   async remove(id: string, options: StoreRemoveOptions = {}): Promise<void> {
     try {
       const target = await prepareStoreCleanup({ id });

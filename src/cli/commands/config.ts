@@ -23,7 +23,7 @@ export function registerConfigCommand(program: Command): void {
     .command('path')
     .description('設定ファイルの場所を表示')
     .action(async () => {
-      const { configPathCommand } = await import('../../commands/config.js');
+      const { configPathCommand } = await import('../../commands/config-read.js');
       configPathCommand();
     });
 
@@ -33,7 +33,7 @@ export function registerConfigCommand(program: Command): void {
     .description('現在の設定をすべて表示')
     .option('--json', 'JSON で出力')
     .action(async (options: { json?: boolean }) => {
-      const { configListCommand } = await import('../../commands/config.js');
+      const { configListCommand } = await import('../../commands/config-read.js');
       configListCommand(options);
     });
 
@@ -42,7 +42,7 @@ export function registerConfigCommand(program: Command): void {
     .command('get <key>')
     .description('特定の値を取得（raw、スクリプト向け）')
     .action(async (key: string) => {
-      const { configGetCommand } = await import('../../commands/config.js');
+      const { configGetCommand } = await import('../../commands/config-read.js');
       configGetCommand(key);
     });
 
@@ -86,12 +86,12 @@ export function registerConfigCommand(program: Command): void {
       await configEditCommand();
     });
 
-  // config profile [preset]
+  // config profile [name]
   configCmd
-    .command('profile [preset]')
-    .description('ワークフローのプロファイルを設定（対話選択またはプリセット指定）')
-    .action(async (preset?: string) => {
+    .command('profile [name]')
+    .description('ワークフローのプロファイルを設定（対話選択または名前を指定）')
+    .action(async (name?: string) => {
       const { configProfileCommand } = await import('../../commands/config.js');
-      await configProfileCommand(preset);
+      await configProfileCommand(name);
     });
 }

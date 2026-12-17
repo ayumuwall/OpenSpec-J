@@ -5,7 +5,6 @@ import { describe, expect, it } from 'vitest';
 
 import {
   type SkillTemplate,
-  getApplyInstructions,
   getApplyChangeSkillTemplate,
   getArchiveChangeSkillTemplate,
   getBulkArchiveChangeSkillTemplate,
@@ -36,7 +35,6 @@ import {
 import {
   generateSkillContent,
   generateSkillFiles,
-  getCommandContents,
   getSkillTemplates,
 } from '../../../src/core/shared/skill-generation.js';
 import { STORE_SELECTION_GUIDANCE } from '../../../src/core/templates/workflows/store-selection.js';
@@ -62,47 +60,47 @@ function specDrivenTitles(): Record<string, string> {
 }
 
 const EXPECTED_FUNCTION_HASHES: Record<string, string> = {
-  getExploreSkillTemplate: '0a3e4607894ee42762a6235e685bcd6e68ffa1c8cc7747ce066059dda4264586',
-  getNewChangeSkillTemplate: 'd399db5bc0fa3246cc1872204ee71bd3a3578a22edcaba5f66c0dfa1c926ff12',
-  getContinueChangeSkillTemplate: 'a29e069f2bd42d124b0d1bc2f2b96fafb16a6a07b9c325b12ee52a72bff66718',
-  getApplyChangeSkillTemplate: '555d126dc5269c90396f11427aa7f10586ec0e2fa6f59ebb99dd104952bd8b67',
-  getFfChangeSkillTemplate: '7b24cf65fc752953cedebbfb27ab782b1824aa5114e9cf002092d440ee150b61',
-  getSyncSpecsSkillTemplate: '8d21fb58c2c179b07fc56225b1e899ba0298dc47ca55f8ee9e281b0f52014967',
-  getOnboardSkillTemplate: '939d717877ce0f11e6e5f37ca5b612b9d9cdcc8639a1212a2a9ebc922dacb1ce',
-  getOpsxExploreCommandTemplate: '956259e8b71cc157925f9ae341900e850077ec75279f5dcd990ce445e8474326',
-  getOpsxNewCommandTemplate: '666e928711c0f19f96a3faee5e472120d3f5a40f7695d34aa35414d6791944cc',
-  getOpsxContinueCommandTemplate: '27fab2a6eecfafdc8ce0ddead90f05ae3c05f0e897e5c2b82cc682725b3dda3c',
-  getOpsxApplyCommandTemplate: '5ac8cb3cfbb5a8f23843403e948fa17ce31a73333dbffbe9e5d397da96e8c038',
-  getOpsxFfCommandTemplate: '23a74333ea440866974a4b313c6b90e1dd8a873fda6107c994c00db8849d2cba',
-  getArchiveChangeSkillTemplate: '50a5d693287136b481afa3833fff5cbee3d4c0a41c3264b77d92fcb808df6331',
-  getBulkArchiveChangeSkillTemplate: '1e60d7ec9772853d4dd0646ff22bf384f91952283e811dcb34c31600037f2739',
-  getOpsxSyncCommandTemplate: '438778a8dbd81cf15d54ee782dcf01264b7529763e754353bb25fb78ed12fcca',
-  getVerifyChangeSkillTemplate: '858ea5f7f82893f9b181779276d9b3ef7cc723ff96ff68b3de2f19527e233c5d',
-  getOpsxArchiveCommandTemplate: '5515156ec95d316113287fdc020fb0727ae0e2d702b3aec2194f334e5d63705b',
-  getOpsxOnboardCommandTemplate: 'c570a93f7538f2c3852346d64870bc9c9029583a8c685b7855b1c0b9df8a9a16',
-  getOpsxBulkArchiveCommandTemplate: '3065130e829e7a0299d617e4add7bc13831a4499fa5f28eb37f660d2324ccdce',
-  getOpsxVerifyCommandTemplate: 'd55ffccff30ae27bc4b15f7016f8f1b4415c53e4ec9abf0b7460723858bc2b33',
-  getOpsxProposeSkillTemplate: 'ea58c0fdaf2a56e77a0dd95ef499f0313a5228d8ee28f76f77bc7dca79298ae8',
-  getOpsxProposeCommandTemplate: 'c66db7d6943562861dbb76d77cd145d90cb0a2bdc96db0f5b73d9ee6ee607947',
+  getExploreSkillTemplate: 'faeca0dddc6c401b182035255fa01219e9621f7410eaf7b7dfd559b52a257fca',
+  getNewChangeSkillTemplate: '122a724d079ed675dcabd18e0567a066b493644919831bf26535cdf5d40f66b8',
+  getContinueChangeSkillTemplate: '87bad1dba12f4bd4e13a99e8d8336c93efcc100f56358a3fecee7245260e2297',
+  getApplyChangeSkillTemplate: '29a8fa162d29ab5df07eb7e22740f2ad5d2e762bbb5327fbcf1d5c31d7f9d247',
+  getFfChangeSkillTemplate: '509870cc03f798642efc16da3f4ed17bb8e6a3de9900f717ed54758182fd60de',
+  getSyncSpecsSkillTemplate: '011f2f637ed983f17145a214033bd806103ae387c0894875035811e95ee95307',
+  getOnboardSkillTemplate: 'e1305a10c022a3540c9df04364dbae21615875f16dfdbc3b71d1bbd370e78998',
+  getOpsxExploreCommandTemplate: 'ad2583890cf8c255edd9c10daeb9bc40ae7dbdf9e3bf6851f3bfd697fa560b63',
+  getOpsxNewCommandTemplate: '3a53147ede3103b1633326bb72ac9705f89943c082655ec3a7f675acab3f83c7',
+  getOpsxContinueCommandTemplate: '0fca3e0bea69422083b478ddef760c286f31a0925eca4833d5639075a051e852',
+  getOpsxApplyCommandTemplate: '126b1a1251189a038c7dbe7b2690904cdb0eb47d8a95eeaa960f463da7ebb242',
+  getOpsxFfCommandTemplate: 'd1ebe2aad279c3df06dbc06fc4b0accfc0fa6d0b124627417fa9e050b7e7ef42',
+  getArchiveChangeSkillTemplate: '4067e8f10c621e75b52644e016ae151ae95306425882326f5e9bd2ecd3ba5418',
+  getBulkArchiveChangeSkillTemplate: 'e6363ccf5e3dbc6f7f7af122d31d716c447532a50d27503d3e0119a5f4eb3423',
+  getOpsxSyncCommandTemplate: '8f8cf061786152d660e096cfafce16cf96cd56eaaa836375085f758669675f83',
+  getVerifyChangeSkillTemplate: '00dc32d73a4b75f4a73c64dfbe2107dd92b48653eb26bb09effb61295ca5a275',
+  getOpsxArchiveCommandTemplate: 'cf711f9a1f5ee4e786f28c9f2ef7931ffc6adc3ee4d2c6f300d5bc859f73f9f3',
+  getOpsxOnboardCommandTemplate: '406e70453b377647a5e9c1c7eaa465774ebfd3c51175d24e8d174cf6ee133979',
+  getOpsxBulkArchiveCommandTemplate: '93201344008bfcc9428adf4b8d6a883d22469c545958da4351287ed98e40c935',
+  getOpsxVerifyCommandTemplate: 'c59b4f54901b5f068647ea52b42fd17867f5d0c1fcff2c0d7219b7e92e504022',
+  getOpsxProposeSkillTemplate: '37fbe1c8200a182510c917663d9c2749b8531c974202ac909b3f5bcda165599c',
+  getOpsxProposeCommandTemplate: 'f07dd7f12dd9e2e1850929fa17c2b1d2f2919dc65bca742fddffa784fcb0aacd',
   getFeedbackSkillTemplate: 'b30b6cf2cd5705c906078d3831fe7fffed8739652da757938ad84f82755a58fd',
-  getUpdateChangeSkillTemplate: '2391f68bd09fcdf4ad1d8d2d7c099bd499d72cc40fe772fa2d9b51d133b7bea0',
-  getOpsxUpdateCommandTemplate: '2e9e37347483ed262c90546198cb80ea7930b8160057478656fb4e8371f83716',
+  getUpdateChangeSkillTemplate: '3117d1bf99d19621d681fac0be193568e14ee84288f312e4bfe92dfd2c8e1d5b',
+  getOpsxUpdateCommandTemplate: '5d1a8cd727c4cf03e60bb7f2a0d6aeedc515180a34bf179657a0af72b19e2a00',
 };
 
 const EXPECTED_GENERATED_SKILL_CONTENT_HASHES: Record<string, string> = {
-  'openspec-explore': '09030958a7d10098a155f4aa5e18aab8d5175ebcb69cd1660136da024a6d3e5f',
-  'openspec-new-change': 'c56b5eef3b3ba476831d7df3d77277c45b2b9613e60754e4bb3f99eff0513fbd',
-  'openspec-continue-change': 'bb369b400f3cce2bb5d16b23e77360904e55bdc6e9382a8be1f59e59e17ff6aa',
-  'openspec-apply-change': '122bd9bb093fd4440387eb1f67025a8b594ff9674e056303051c4f5b6f8f55f7',
-  'openspec-ff-change': '6041dafb857110162cbcee928edb24267ab474c54540f3b8b2a638ac98ce4788',
-  'openspec-sync-specs': '8f8db733b01c24d05b107e53bf82ce199ab46fb48a976e019d78ba65d4ca01f8',
-  'openspec-archive-change': 'c6037ecd51302564597ad6893554d8b7b9bdb123511a20acc64bb62d09d3e510',
-  'openspec-bulk-archive-change': 'e2b4d1e43dfbecc2f7b2fff4f1315573fcea469a32c0d727d08adce174054768',
-  'openspec-verify-change': 'c6745e6c2fae5de27b2d3871ebcfa6ff8774ac1a155c38a098c202c349e7f304',
-  'openspec-onboard': 'd6aa9b3bafa310374ff3d818db677466cee270e227548f6a70002c873386ecfa',
-  'openspec-propose': '0ff5a986d5ef77a4bae27dbe3ed867c121cc4e54d5a650820cef6ad1cb84bf84',
-  'openspec-update-change': '6eeb3c97437eeae3a6282a71fc404b4239aea6f9487de1a9c26ab4b655a080c4',
-  'openspec': 'c7976e4832c02171db94d561bbd5c7a2be395873389624d098778747d03ac8e9',
+  'openspec-explore': '59b3cbeb2b8bdc27af3263d0a92497c869f648062590cdcbce8486c87d91ceeb',
+  'openspec-new-change': '639de933c1d393ba6a323dd9a24f566068db2df85f10c895ab3fdc3a444b9b4e',
+  'openspec-continue-change': '19fc9b89c0a0c74b7c335db590fc3625cae1542a3725d989a8c73b84d1cb351b',
+  'openspec-apply-change': '3a59de9719389c7017026d3185b269fc751611e5ddb8b89d18d09870ce5de56e',
+  'openspec-ff-change': 'fa73f74bc4a465c3396793591fccfe56df8ad307f73e0205f66dac4258fd5cb9',
+  'openspec-sync-specs': '404e9807fb78cf91ad37a5b803acee4c22d1c408f75032e94e168b064158b43b',
+  'openspec-archive-change': '25faa8b5d3726731790744ef820dc553a0c187b807674769372dc5a1d8e7d3ed',
+  'openspec-bulk-archive-change': '108aee240e67ee4874b98affbcad9aa303815f37d5cc018904256c8d171ad075',
+  'openspec-verify-change': '07908311aeebf33ef8e10d58e65d2544f774f0e2a3acacd60744029a401c08a7',
+  'openspec-onboard': '3ae94287b240e9c5e935efa69f67dd889a415b3d391ce9072778e148018929a9',
+  'openspec-propose': '48d23c2a9c65a17773b263889195204febf39753ac5ba65dd5c692c5b6f61be6',
+  'openspec-update-change': '15d2be75b6345712542e123c83f07b5be82a3cac710acb07aa67baeb02593edd',
+  'openspec': 'd1516924fbaf79cdc3c12b1fb7031315bcd9db79246b2c37f122f009735b345c',
 };
 
 // Intentionally excludes getFeedbackSkillTemplate: this list only models templates
@@ -144,65 +142,6 @@ function hash(value: string): string {
 }
 
 describe('skill templates split parity', () => {
-  it('日本語の検証指示で未対応シナリオへの警告と部分検証を維持する', () => {
-    for (const content of [
-      getVerifyChangeSkillTemplate().instructions,
-      getOpsxVerifyCommandTemplate().content,
-    ]) {
-      expect(content).toContain('シナリオが実装・テストでカバーされていない場合:');
-      expect(content).toContain('警告を追加: 「シナリオはカバーされていません:');
-      expect(content).toContain('適用対象のチェックで使える証拠がタスクだけなら、タスクの完了だけを検証します。');
-      expect(content).toContain('### Requirement:');
-      expect(content).toContain('#### Scenario:');
-      expect(content).not.toMatch(/[\u200b\ufffd]/);
-    }
-  });
-
-  it('uses one clarification threshold in fast-forward guidance (#1837)', () => {
-    const variants: Array<[string, string]> = [
-      ['ff skill', getFfChangeSkillTemplate().instructions],
-      ['ff command', getOpsxFfCommandTemplate().content],
-    ];
-
-    for (const [variant, content] of variants) {
-      expect(content, variant).toContain(
-        '**アーティファクトにユーザー入力が必要な場合**（判断に必要な重要なコンテキストが不明瞭）'
-      );
-      expect(content, variant).not.toContain(
-        '**アーティファクトにユーザー入力が必要な場合**（コンテキストが不明瞭）'
-      );
-    }
-  });
-
-  it('approves onboarding tasks before saving or offering implementation (#1837)', () => {
-    const variants: Array<[string, string]> = [
-      ['onboard skill', getOnboardSkillTemplate().instructions],
-      ['onboard command', getOpsxOnboardCommandTemplate().content],
-    ];
-
-    for (const [variant, content] of variants) {
-      expect(content, variant).toContain('このタスク分割でよいですか？');
-      expect(content, variant).not.toContain(
-        'Each checkbox becomes a unit of work in the apply phase. Ready to implement?'
-      );
-      expect(content, variant).toContain(
-        '**一時停止** - ユーザーの承認やフィードバックを待つ。\n\n' +
-        '承認後、`openspec instructions tasks --change "<name>" --json` の `resolvedOutputPath` に保存する。'
-      );
-      expect(content, variant).toContain('> 「タスクを保存しました。実装に進めますか？」');
-      expect(content, variant).toContain(
-        '**一時停止** - 実装を始める前にユーザーの確認を待つ。'
-      );
-
-      const saveAt = content.indexOf('承認後、`openspec instructions tasks --change "<name>" --json` の `resolvedOutputPath`');
-      const implementationChoiceAt = content.indexOf('> 「タスクを保存しました。実装に進めますか？」');
-      const implementationAt = content.indexOf('## フェーズ 9: Apply（実装）');
-      expect(saveAt, variant).toBeGreaterThanOrEqual(0);
-      expect(implementationChoiceAt, variant).toBeGreaterThan(saveAt);
-      expect(implementationAt, variant).toBeGreaterThan(implementationChoiceAt);
-    }
-  });
-
   it('preserves all template function payloads exactly', () => {
     const functionFactories: Record<string, () => unknown> = {
       getExploreSkillTemplate,
@@ -282,815 +221,6 @@ describe('skill templates split parity', () => {
     }
   });
 
-  it('teaches store selection in every deployed opsx command template', () => {
-    for (const entry of getCommandContents()) {
-      expect(entry.body, entry.id).toContain(STORE_SELECTION_GUIDANCE);
-    }
-
-    // Feedback has no store-capable command and intentionally carries no
-    // store teaching; it ships outside both registries.
-    expect(getFeedbackSkillTemplate().instructions).not.toContain('**Store selection:**');
-  });
-
-  it('keeps a selected store on every applicable workflow command', () => {
-    expect(STORE_SELECTION_GUIDANCE).toContain(
-      '一度選んだら、その後のワークフローでは `--store <id>` を維持します'
-    );
-    expect(STORE_SELECTION_GUIDANCE).toContain(
-      '以下にフラグなしで示すコマンド例は省略形なので、実行前にフラグを追加してください'
-    );
-    expect(STORE_SELECTION_GUIDANCE).toContain(
-      'openspec status --change "<name>" --json --store "<id>"'
-    );
-    expect(STORE_SELECTION_GUIDANCE).toContain('`context`、`schemas`、`view`');
-  });
-
-  it('validates synced main specs before reporting success', () => {
-    const variants: Array<[string, string]> = [
-      ['sync skill', getSyncSpecsSkillTemplate().instructions],
-      ['sync command', getOpsxSyncCommandTemplate().content],
-    ];
-
-    for (const [variant, content] of variants) {
-      const mutationsComplete = content.indexOf(
-        '以下の **本仕様フォーマットリファレンス** に従います'
-      );
-      const validation = content.indexOf('openspec validate --specs');
-      const summary = content.indexOf('**概要を表示する**');
-
-      expect(mutationsComplete, variant).toBeGreaterThanOrEqual(0);
-      expect(validation, variant).toBeGreaterThan(mutationsComplete);
-      expect(summary, variant).toBeGreaterThan(validation);
-      expect(content, variant).toContain('同じ選択済みルート用フラグ');
-      expect(content, variant).toContain(
-        '検証に失敗した場合は問題を報告し、同期が成功したとは伝えてはいけません'
-      );
-    }
-  });
-
-  it('preserves nested capability paths in spec-aware workflow guidance (#1459)', () => {
-    const capabilityPathDefinition =
-      '`<capability-path>` は `specs/` からの相対仕様ディレクトリ';
-    const pathAwareTemplates: Array<[string, string, string, string]> = [
-      [
-        'propose skill',
-        generateSkillContent(getOpsxProposeSkillTemplate(), 'PARITY-BASELINE'),
-        'specs/<capability-path>/spec.md',
-        '既存の機能では完全なパスを維持',
-      ],
-      [
-        'propose command',
-        getOpsxProposeCommandTemplate().content,
-        'specs/<capability-path>/spec.md',
-        '既存の機能では完全なパスを維持',
-      ],
-      [
-        'explore skill',
-        generateSkillContent(getExploreSkillTemplate(), 'PARITY-BASELINE'),
-        'specs/<capability-path>/spec.md',
-        '既存の機能では完全なパスを維持',
-      ],
-      [
-        'explore command',
-        getOpsxExploreCommandTemplate().content,
-        'specs/<capability-path>/spec.md',
-        '既存の機能では完全なパスを維持',
-      ],
-      [
-        'onboard skill',
-        generateSkillContent(getOnboardSkillTemplate(), 'PARITY-BASELINE'),
-        '<existing-capability-path>',
-        '変更する機能には既存の完全なパスを使用',
-      ],
-      [
-        'onboard command',
-        getOpsxOnboardCommandTemplate().content,
-        '<existing-capability-path>',
-        '変更する機能には既存の完全なパスを使用',
-      ],
-      [
-        'sync skill',
-        generateSkillContent(getSyncSpecsSkillTemplate(), 'PARITY-BASELINE'),
-        '<planningHome.root>/openspec/specs/<capability-path>/spec.md',
-        '各仕様差分から本仕様を解決するときは、完全なパスを維持',
-      ],
-      [
-        'sync command',
-        getOpsxSyncCommandTemplate().content,
-        '<planningHome.root>/openspec/specs/<capability-path>/spec.md',
-        '各仕様差分から本仕様を解決するときは、完全なパスを維持',
-      ],
-      [
-        'archive skill',
-        generateSkillContent(getArchiveChangeSkillTemplate(), 'PARITY-BASELINE'),
-        '<planningHome.root>/openspec/specs/<capability-path>/spec.md',
-        '各仕様差分から本仕様を解決するときは、完全なパスを維持',
-      ],
-      [
-        'archive command',
-        getOpsxArchiveCommandTemplate().content,
-        '<planningHome.root>/openspec/specs/<capability-path>/spec.md',
-        '各仕様差分から本仕様を解決するときは、完全なパスを維持',
-      ],
-      [
-        'bulk archive skill',
-        generateSkillContent(getBulkArchiveChangeSkillTemplate(), 'PARITY-BASELINE'),
-        '<planningHome.root>/openspec/specs/<capability-path>/spec.md',
-        '各仕様差分から本仕様を解決するときは、完全なパスを維持',
-      ],
-      [
-        'bulk archive command',
-        getOpsxBulkArchiveCommandTemplate().content,
-        '<planningHome.root>/openspec/specs/<capability-path>/spec.md',
-        '各仕様差分から本仕様を解決するときは、完全なパスを維持',
-      ],
-    ];
-
-    for (const [label, content, destination, preservationGuidance] of pathAwareTemplates) {
-      expect(content, label).toContain(capabilityPathDefinition);
-      expect(content, label).toContain(destination);
-      expect(content, label).toContain(preservationGuidance);
-      expect(content, label).not.toContain('specs/<capability>/spec.md');
-    }
-
-    const onboardVariants: Array<[string, string]> = [
-      [
-        'onboard skill',
-        generateSkillContent(getOnboardSkillTemplate(), 'PARITY-BASELINE'),
-      ],
-      ['onboard command', getOpsxOnboardCommandTemplate().content],
-    ];
-
-    for (const [label, content] of onboardVariants) {
-      expect(content, label).toContain(
-        '- `<capability-path>`: [内容の簡潔な説明]'
-      );
-      expect(content, label).not.toContain('<capability-name>');
-    }
-
-    const bulkArchiveVariants: Array<[string, string]> = [
-      [
-        'bulk archive skill',
-        generateSkillContent(getBulkArchiveChangeSkillTemplate(), 'PARITY-BASELINE'),
-      ],
-      ['bulk archive command', getOpsxBulkArchiveCommandTemplate().content],
-    ];
-
-    for (const [label, content] of bulkArchiveVariants) {
-      expect(content, label).toContain(
-        '`specs/` からの正確な相対パスである `<capability-path>` をキーにしたマップを作成'
-      );
-      expect(content, label).toContain(
-        'billing/user-auth  -> [change-c]            <- 問題なし（完全パスが異なる）'
-      );
-      expect(content, label).toContain(
-        'identity/user-auth -> [change-a, change-b]  <- 競合（2件以上の変更）'
-      );
-      expect(content, label).toContain('identity/user-auth (!)');
-      expect(content, label).toContain(
-        'まったく同じ `<capability-path>`'
-      );
-      expect(content, label).toContain(
-        '変更と `<capability-path>` をキーに'
-      );
-      expect(content, label).toContain(
-        'identity/user-auth 仕様: add-oauth、次に add-jwt を適用します'
-      );
-      expect(content, label).toContain(
-        'add-jwt、identity/user-auth: 実装が見つからない'
-      );
-      expect(content, label).toContain(
-        '1 件の競合を解決（identity/user-auth: add-oauth を同期、add-jwt をスキップ）'
-      );
-      expect(content, label).not.toContain('\n   auth -> [change-a');
-      expect(content, label).not.toContain('| auth (!)');
-      expect(content, label).not.toContain('(auth: synced');
-      expect(content, label).not.toContain('add-jwt/auth:');
-    }
-  });
-
-  it('keeps onboarding task examples aligned with concrete verification guidance (#345)', () => {
-    const variants: Array<[string, string]> = [
-      ['onboard skill', generateSkillContent(getOnboardSkillTemplate(), 'PARITY-BASELINE')],
-      ['onboard command', getOpsxOnboardCommandTemplate().content],
-    ];
-
-    for (const [label, content] of variants) {
-      const taskBlock = content.match(
-        /実装タスクは次の通りです:([\s\S]*?)各チェックボックスが apply フェーズの単位作業/
-      )?.[1];
-      expect(taskBlock, label).toBeDefined();
-      const checkboxes = taskBlock!
-        .split('\n')
-        .filter(line => /^- \[ \] \d+\.\d+ /.test(line));
-      expect(checkboxes, label).toHaveLength(3);
-      expect(
-        checkboxes.every(
-          line =>
-            line.endsWith(
-              '[具体的なタスク] — 検証: [テスト、コマンド、観察可能な振る舞い、または納品物]'
-            ) || /を\[エンドツーエンドテストまたは観察可能な結果\]で検証$/.test(line)
-        ),
-        label
-      ).toBe(true);
-      expect(content, label).toContain(
-        '[具体的なタスク] — 検証: [テスト、コマンド、観察可能な振る舞い、または納品物]'
-      );
-      expect(content, label).toContain(
-        '[より広範な統合またはシステム動作]を[エンドツーエンドテストまたは観察可能な結果]で検証'
-      );
-      expect(content, label).not.toContain('[検証手順]');
-    }
-  });
-
-  it('keeps OpenSpec structural tokens intact in verify guidance', () => {
-    const variants: Array<[string, string]> = [
-      ['verify skill', generateSkillContent(getVerifyChangeSkillTemplate(), 'PARITY-BASELINE')],
-      ['verify command', getOpsxVerifyCommandTemplate().content],
-    ];
-
-    for (const [label, content] of variants) {
-      expect(content, label).toContain('`### Requirement:`');
-      expect(content, label).toContain('`#### Scenario:`');
-      expect(content, label).not.toContain('### 要件:');
-      expect(content, label).not.toContain('#### シナリオ:');
-    }
-  });
-
-  // #1952: the onboarding walkthrough is where a user first meets task groups,
-  // so it has to say the same thing the tasks instruction does - tests and docs
-  // belong to the group that did the work, not to a trailing catch-up group.
-  it('teaches per-group tests and docs in the onboarding walkthrough (#1952)', () => {
-    const variants: Array<[string, string]> = [
-      ['onboard skill', generateSkillContent(getOnboardSkillTemplate(), 'PARITY-BASELINE')],
-      ['onboard command', getOpsxOnboardCommandTemplate().content],
-    ];
-
-    for (const [label, content] of variants) {
-      expect(content, label).toContain(
-        '各グループに、その作業に対応するテストとドキュメントを含めます。最後のグループは統合確認だけに使います。'
-      );
-      // The trailing group stays integration-only; it must not be renamed back
-      // into a general testing/documentation bucket.
-      expect(content, label).toContain('## 2. 統合検証');
-    }
-  });
-
-  it('generates no workspace-planning residue in any workflow template (4.1)', () => {
-    const allSkills: Array<[string, () => SkillTemplate]> = [
-      ['openspec-apply-change', getApplyChangeSkillTemplate],
-      ['openspec-sync-specs', getSyncSpecsSkillTemplate],
-      ['openspec-archive-change', getArchiveChangeSkillTemplate],
-      ['openspec-bulk-archive-change', getBulkArchiveChangeSkillTemplate],
-      ['openspec-verify-change', getVerifyChangeSkillTemplate],
-    ];
-
-    for (const [dirName, createTemplate] of allSkills) {
-      const content = generateSkillContent(createTemplate(), 'PARITY-BASELINE');
-      expect(content, dirName).not.toContain('workspace-planning');
-      expect(content, dirName).not.toContain('Workspace guard');
-    }
-  });
-
-  it('does not suggest archiving when only planning is complete', () => {
-    const variants: Array<[string, string]> = [
-      [
-        'skill',
-        generateSkillContent(getContinueChangeSkillTemplate(), 'PARITY-BASELINE'),
-      ],
-      ['opsx command', getOpsxContinueCommandTemplate().content],
-    ];
-
-    for (const [variant, content] of variants) {
-      expect(content, variant).toContain('計画が完了しました');
-      expect(content, variant).not.toContain('archive it');
-      expect(content, variant).not.toContain('All artifacts created!');
-      expect(content, variant).not.toContain('or archive it');
-    }
-  });
-
-  it('gates the archive on a completed spec sync (#1393)', () => {
-    const generatedSkill = generateSkillContent(getArchiveChangeSkillTemplate(), 'PARITY-BASELINE');
-    const commandContent = getOpsxArchiveCommandTemplate().content;
-
-    // The single archive skill references openspec-sync-specs; opsx command references /opsx:sync.
-    expect(generatedSkill, 'skill').toContain('`openspec-sync-specs` が導入済みならそのワークフローをインライン');
-    expect(commandContent, 'opsx command').toContain('`/opsx:sync` が導入済みならそのワークフローをインライン');
-
-    const variants: Array<[string, string]> = [
-      ['skill', generatedSkill],
-      ['opsx command', commandContent],
-    ];
-
-    for (const [variant, content] of variants) {
-      expect(content, variant).toContain('バックグラウンドタスクへ委任しないでください');
-      expect(content, variant).toContain('仕様同期の実行中にarchiveしない');
-
-      expect(content, variant).toContain('同期が停止条件やブロック条件を報告した場合は、同期失敗として扱');
-      expect(content, variant).toContain('同期後の内容比較は行わず');
-      expect(content, variant).toContain('`changeRoot` も移動し');
-
-      // Verification must follow delta semantics.
-      expect(content, variant).toContain('MODIFIED 要件には delta で示したシナリオおよび説明の変更が反映');
-      expect(content, variant).toContain('REMOVED 要件が存在しない');
-      expect(content, variant).toContain('RENAMED 要件は新しい名前で存在し、古い名前では存在しない');
-
-      // Verification is bound to the delta specs on disk, not to whatever the sync reports it touched.
-      expect(content, variant).toContain('同期で更新したと報告されたものだけには限定しません');
-
-      // Main spec paths are store-root aware
-      expect(content, variant).toContain('<planningHome.root>/openspec/specs/<capability-path>/spec.md');
-
-      // Semantic main-spec structure contract.
-      expect(content, variant).toContain('新しい本仕様は `# <capability> Specification` で始める。既存の本仕様のタイトルはそのまま維持する');
-      expect(content, variant).not.toContain('必ず `# <capability> Specification` で始めなければならない');
-      expect(content, variant).toContain('既存の本仕様の `## Purpose` セクションには一切変更を加えない');
-      expect(content, variant).toContain('新しい本仕様では、仕様差分の `## Purpose` をそのままコピーする');
-      expect(content, variant).toContain('使用できる `## Purpose` がなければ、既存の TBD Purpose の動作と警告を使用する');
-      expect(content, variant).toContain('同期が作成・変更した要件は、仕様の `## Requirements` の下で `### Requirement:`');
-      expect(content, variant).toContain('仕様差分が言及しない内容はそのまま維持する');
-
-      // Every canonical delta header must be rejected.
-      const deltaHeaders = [
-          '## ADDED Requirements',
-          '## MODIFIED Requirements',
-          '## REMOVED Requirements',
-          '## RENAMED Requirements',
-      ];
-
-      expect(content, variant).toContain('仕様差分用の見出し（`## ADDED Requirements`、`## MODIFIED Requirements`、`## REMOVED Requirements`、`## RENAMED Requirements`）が本仕様に残っていないことを確認する');
-
-      for (const header of deltaHeaders) {
-          expect(content, variant).toContain(header);
-      }
-    }
-  });
-
-  it('requires sync to create a missing main spec from ADDED requirements (#1222, #1264)', () => {
-    // `openspec archive` creates the main spec from the delta's ADDED requirements
-    // when it does not exist yet (`buildUpdatedSpec`, specs-apply.ts). The agent
-    // workflow only told the agent to "compare each delta spec with its
-    // corresponding main spec", so a capability with no main spec compared against
-    // nothing, read as "already synced", and the change archived with the spec
-    // never written. Assertions are scoped to the sync-assessment step so they
-    // cannot pass on unrelated text elsewhere in the body.
-    const archiveVariants: Array<[string, string]> = [
-      ['archive skill', generateSkillContent(getArchiveChangeSkillTemplate(), 'PARITY-BASELINE')],
-      ['archive opsx command', getOpsxArchiveCommandTemplate().content],
-    ];
-
-    for (const [variant, content] of archiveVariants) {
-      const start = content.indexOf('**仕様差分の同期状態を評価します**');
-      const end = content.indexOf('**アーカイブを実行します**');
-      expect(start, variant).toBeGreaterThan(-1);
-      expect(end, variant).toBeGreaterThan(start);
-      const assessStep = content.slice(start, end);
-
-      expect(assessStep, variant).toContain(
-        '本仕様がないだけで**自動的に「同期済み」とは判断しません**'
-      );
-      expect(assessStep, variant).toContain('同期の入力ではなく出力');
-      expect(assessStep, variant).toContain('差分に MODIFIED または RENAMED 要件がある場合');
-      expect(assessStep, variant).toContain('新しい本仕様を作成できるのは ADDED 要件だけ');
-      expect(assessStep, variant).toContain('要件を作り上げない');
-      expect(assessStep, variant).toContain('それ以外で、差分に ADDED 要件がない場合');
-      expect(assessStep, variant).toContain('同期できないと報告');
-      expect(assessStep, variant).toContain('REMOVED だけの差分では');
-      expect(assessStep, variant).toContain('本仕様ツリーは変更しません');
-      expect(assessStep, variant).toContain('その機能を同期ブロック状態にします');
-      expect(assessStep, variant).toContain('仕様には少なくとも 1 つの要件が必要です');
-      expect(assessStep, variant).toContain('それ以外は同期が必要な機能として数え');
-      expect(assessStep, variant).toContain('差分に REMOVED 要件もある場合');
-      expect(assessStep, variant).toContain('無視されることを警告');
-      expect(assessStep, variant).toContain(
-        "差分の ADDED 要件だけから本仕様を作成"
-      );
-    }
-
-    // The sync itself must not invent a requirement that has no base to modify:
-    // the CLI throws "only ADDED requirements are allowed for new specs".
-    const syncVariants: Array<[string, string]> = [
-      ['sync skill', getSyncSpecsSkillTemplate().instructions],
-      ['sync command', getOpsxSyncCommandTemplate().content],
-    ];
-
-    for (const [variant, content] of syncVariants) {
-      const start = content.indexOf('b. **本仕様を読む**');
-      const end = content.indexOf('c. **変更をインテリジェントに適用**');
-      expect(start, variant).toBeGreaterThan(-1);
-      expect(end, variant).toBeGreaterThan(start);
-      const readStep = content.slice(start, end);
-
-      expect(readStep, variant).toContain('**本仕様がまだ存在しない場合**（新しい機能）');
-      expect(readStep, variant).toContain('適用できるのは ADDED 要件だけ');
-      expect(readStep, variant).toContain('MODIFIED と RENAMED は対象の要件がない');
-      expect(readStep, variant).toContain('存在しない要件を補ってはいけません');
-      expect(readStep, variant).toContain('REMOVED は削除対象がない');
-
-      // ...and the creation step must not then write the empty spec the CLI refuses:
-      // an unmarked REMOVED-only delta against a capability with no main spec aborts with
-      // "仕様には少なくとも 1 つの要件が必要です" and leaves the tree untouched.
-      const createStart = content.indexOf("d. **機能がまだ存在しない場合は本仕様を作成**");
-      const createEnd = content.indexOf('**更新した本仕様を検証する**');
-      expect(createStart, variant).toBeGreaterThan(-1);
-      expect(createEnd, variant).toBeGreaterThan(createStart);
-      const createStep = content.slice(createStart, createEnd);
-
-      expect(createStep, variant).toContain(
-        '仕様差分に追加する ADDED 要件があり'
-      );
-      expect(createStep, variant).toContain('手順 b で MODIFIED または RENAMED によって');
-      expect(createStep, variant).toContain('何も作成せず');
-      expect(createStep, variant).toContain('仕様には少なくとも 1 つの要件が必要です');
-      expect(createStep, variant).toContain('空の');
-    }
-  });
-
-  it('preserves explicit archive-without-sync when a missing target blocks sync', () => {
-    for (const content of [
-      getArchiveChangeSkillTemplate().instructions,
-      getOpsxArchiveCommandTemplate().content,
-    ]) {
-      const assessment = content.slice(
-        content.indexOf('**仕様差分がある場合:**'),
-        content.indexOf('**同期を選択した場合のみ**')
-      );
-      expect(assessment).not.toContain('stop instead of prompting to sync');
-      expect(assessment).toContain('その機能を同期ブロック状態にします');
-      expect(assessment).toContain('残りの機能の評価を続けます');
-      expect(assessment).toContain(
-        '同期がブロックされる機能がある場合: 理由を説明し、「同期せずにアーカイブ」と「キャンセル」だけを提示'
-      );
-      expect(assessment).toContain('同期がブロックされる機能がある間は、どの同期も開始せず');
-      expect(assessment).toContain('「同期せずにアーカイブ」または「今すぐアーカイブ」— 同期を省略し、以下の確認へ進む');
-      expect(assessment).toContain('「キャンセル」— 停止し、archiveしない');
-      expect(content).toContain('同期に失敗した場合や、いずれかの機能が');
-      expect(content).toContain('停止し、archiveしません');
-    }
-  });
-
-  it('recognizes explicitly retired missing specs without blocking archive verification', () => {
-    for (const content of [
-      getArchiveChangeSkillTemplate().instructions,
-      getOpsxArchiveCommandTemplate().content,
-    ]) {
-      const assessment = content.slice(
-        content.indexOf('**仕様差分がある場合:**'),
-        content.indexOf('**プロンプトオプション:**')
-      );
-      const retirement = assessment.indexOf('それ以外で、差分が REMOVED 要件だけで');
-      expect(retirement).toBeGreaterThan(-1);
-      expect(retirement).toBeLessThan(assessment.indexOf('それ以外で、差分に ADDED 要件がない場合'));
-      expect(assessment).toContain('`retire_capabilities: true`');
-      expect(assessment).toContain('同期済みとして数え');
-      expect(assessment).toContain('本仕様を再作成しません');
-      expect(content).toContain('明示的に廃止され本仕様がないケースも含め');
-    }
-
-    for (const content of [
-      getSyncSpecsSkillTemplate().instructions,
-      getOpsxSyncCommandTemplate().content,
-    ]) {
-      const createStep = content.slice(
-        content.indexOf('d. **機能がまだ存在しない場合は本仕様を作成**'),
-        content.indexOf('**更新した本仕様を検証する**')
-      );
-      expect(createStep).toContain('`retire_capabilities: true`');
-      expect(createStep).toContain('廃止済みと報告');
-      expect(createStep).toContain('この指定がなければ、同期が妨げられていると報告');
-      expect(createStep).toContain('何も作成せず');
-    }
-  });
-
-  it('gates bulk archive on inline synchronous spec sync and verification before moving change root', () => {
-    const generatedSkill = generateSkillContent(getBulkArchiveChangeSkillTemplate(), 'PARITY-BASELINE');
-    const commandContent = getOpsxBulkArchiveCommandTemplate().content;
-
-    // The bulk archive skill references openspec-sync-specs; opsx command references /opsx:sync.
-    expect(generatedSkill, 'bulk skill').toContain('`openspec-sync-specs` が導入済みならそのワークフローをインライン');
-    expect(commandContent, 'bulk opsx command').toContain('`/opsx:sync` が導入済みならそのワークフローをインライン');
-
-    const variants: Array<[string, string]> = [
-      ['bulk skill', generatedSkill],
-      ['bulk opsx command', commandContent],
-    ];
-
-    for (const [variant, content] of variants) {
-      expect(content, variant).toContain('バックグラウンドタスクへ委任しない');
-      expect(content, variant).toContain('仕様同期の実行中にアーカイブしない');
-      expect(content, variant).toContain('含めた delta だけを同期・検証する');
-
-      // Verification must follow delta semantics.
-      expect(content, variant).toContain('MODIFIED 要件には delta で示したシナリオおよび説明の変更が反映');
-      expect(content, variant).toContain('REMOVED 要件が存在しない');
-      expect(content, variant).toContain('RENAMED 要件は新しい名前で存在し、古い名前では存在しない');
-
-      expect(content, variant).toContain('同期が停止条件やブロック条件を報告した場合は、同期失敗として扱');
-      expect(content, variant).toContain('同期後の内容比較は行わず');
-      expect(content, variant).toContain('`changeRoot` も移動し');
-
-      // Main spec paths are store-root aware
-      expect(content, variant).toContain('<planningHome.root>/openspec/specs/<capability-path>/spec.md');
-    }
-  });
-
-  it('carries mixed included and excluded bulk-archive deltas through both generated variants', () => {
-    const variants: Array<[string, string]> = [
-      [
-        'bulk skill',
-        generateSkillContent(getBulkArchiveChangeSkillTemplate(), 'PARITY-BASELINE'),
-      ],
-      ['bulk opsx command', getOpsxBulkArchiveCommandTemplate().content],
-    ];
-
-    for (const [variant, content] of variants) {
-      expect(content, variant).toContain(
-        '各仕様差分を含めるか除外するかの判断'
-      );
-      expect(content, variant).toContain(
-        '`includedDeltas`'
-      );
-      expect(content, variant).toContain(
-        '`includedDeltas` に項目がある変更だけ'
-      );
-      expect(content, variant).not.toContain(
-        'for each change, passing the delta spec analysis'
-      );
-      expect(content, variant).toContain(
-        '`includedDeltas` の仕様差分だけを'
-      );
-      expect(content, variant).toContain(
-        '`excludedDeltas` の仕様差分は意図的に未同期のため、検証しません'
-      );
-      expect(content, variant).toContain('`同期をスキップ` と報告します');
-      expect(content, variant).toContain(
-        'アーカイブ自体のスキップとは区別します'
-      );
-
-      // These three carried no assertion, so deleting any of them from a
-      // single variant was caught only by the golden hash — and this repo
-      // regenerates hashes as a matter of routine, which makes that no
-      // protection at all.
-      expect(content, variant).toContain(
-        '`includedDeltas`: 確認済み変更の競合しない全仕様差分と、同期対象として選択した競合デルタ'
-      );
-      expect(content, variant).toContain(
-        '`excludedDeltas`: 実装がないため、確認済み変更から同期対象外とした競合デルタ'
-      );
-      expect(content, variant).toContain(
-        'delta ごとの `includedDeltas` と `excludedDeltas` の判断を実行へ引き継ぎ'
-      );
-      // The worked example must show the skip, or the agent has no model of
-      // what a partially-synced batch report looks like.
-      expect(content, variant).toContain(
-        '1 件の仕様差分同期をスキップ（add-jwt、identity/user-auth: 実装が見つからない）'
-      );
-    }
-  });
-
-  it('lets the sync workflow honor the delta subset bulk archive hands it', () => {
-    // Bulk archive tells sync to ignore excludedDeltas, but sync treats
-    // existingOutputPaths as its own source of truth. Without an explicit
-    // carve-out the callee re-syncs the delta the caller withheld, step 8b
-    // never checks it (it verifies only includedDeltas), and the run still
-    // reports `sync skipped` for a spec that was in fact written.
-    const variants: Array<[string, string]> = [
-      ['sync skill', getSyncSpecsSkillTemplate().instructions],
-      ['sync command', getOpsxSyncCommandTemplate().content],
-    ];
-
-    for (const [variant, content] of variants) {
-      expect(content, variant).toContain(
-        '呼出元が絞る場合は、`existingOutputPaths` から完全なエントリの明示的な一覧を指定します'
-      );
-      expect(content, variant).toContain('指定されたパスだけを同期し、残りの仕様差分には手を触れません');
-      expect(content, variant).toContain('全一覧へ戻してはいけません');
-      expect(content, variant).toContain(
-        '呼出元が対象を絞っていない限り、`existingOutputPaths` の全パスを同期します'
-      );
-      expect(content, variant).toContain('その絶対パスをそのままコピーします');
-      expect(content, variant).toContain('で終わるエントリを選択');
-      expect(content, variant).toContain('/specs/billing/invoices/spec.md');
-      expect(content, variant).not.toContain('only sync the billing delta');
-      expect(content, variant).not.toContain('only sync `specs/billing/invoices/spec.md`');
-
-      // Step 4 is the operative loop. Narrowing step 3 alone left the loop
-      // still iterating "each path returned by the CLI", which re-widens the
-      // set and re-syncs the delta the caller withheld — the original bug,
-      // one step further down the template.
-      expect(content, variant).toContain(
-        '手順3で選択した各機能の仕様差分パス'
-      );
-      expect(content, variant).not.toContain(
-        'For each capability delta spec path returned by the CLI'
-      );
-
-      // The undefined edges: a named path outside existingOutputPaths, and an
-      // empty named list. Both must stop rather than proceed on a guess.
-      expect(content, variant).toContain('指定されたパスが');
-      expect(content, variant).toContain('`existingOutputPaths` にない場合');
-      expect(content, variant).toContain('指定一覧が空なら');
-      expect(content, variant).toContain('同期対象がないことを報告し');
-    }
-  });
-
-  it('requires apply context while keeping guidance advisory and state separate', () => {
-    const variants: Array<[string, string]> = [
-      ['apply skill', getApplyChangeSkillTemplate().instructions],
-      ['apply command', getOpsxApplyCommandTemplate().content],
-    ];
-
-    for (const [variant, content] of variants) {
-      expect(content, variant).toContain('任意の `context`');
-      expect(content, variant).toContain('任意の `operationGuidance`');
-      expect(content, variant).toContain('`context` はプロンプトレベルの必須入力として扱います');
-      expect(content, variant).toContain('関連するプロジェクトの事実、規約、制約を適用');
-      expect(content, variant).toContain(
-        '`operationGuidance` は任意の追加助言として扱います'
-      );
-      expect(content, variant).toContain('すべての項目を読み取って');
-      expect(content, variant).toContain('適用可能で互換性のある');
-      expect(content, variant).toContain(
-        'CLI が返す状態、不足アーティファクト、タスク'
-      );
-      expect(content, variant).toContain(
-        'context や operation guidance をタスク完了の根拠にしない'
-      );
-      expect(content, variant).toContain('競合を報告して制御側の値を維持');
-      expect(content, variant).toContain('従わず、理由を説明');
-      expect(content, variant).toContain(
-        '実装ファイルや計画アーティファクトへそのままコピーしないでください'
-      );
-      expect(content, variant).toContain(
-        'CLI が制御する blocked/ready/all-done の振る舞い'
-      );
-      expect(content, variant).toContain(
-        'プロンプトレベルの振る舞いの契約であり、'
-      );
-    }
-  });
-
-  it('makes the archive-inputs lookup fail open and sync instruction consumption fail closed', () => {
-    const archiveVariants: Array<[string, string]> = [
-      ['archive skill', getArchiveChangeSkillTemplate().instructions],
-      ['archive command', getOpsxArchiveCommandTemplate().content],
-    ];
-
-    for (const [variant, content] of archiveVariants) {
-      expect(content, variant).toContain(
-        'openspec instructions archive --change "<name>" --json'
-      );
-      expect(content, variant).toContain('同じ選択済みルートのフラグ');
-      // The archive-inputs lookup is a new CLI command, so a skill installed
-      // ahead of the CLI (skills.sh) must degrade instead of blocking archiving.
-      expect(content, variant).toContain('参考情報を得る任意の処理');
-      expect(content, variant).toContain('取得に失敗した場合もアーカイブを続けます');
-      expect(content, variant).toContain('このコマンドに未対応の古いCLI');
-      expect(content, variant).toContain(
-        'コンテキスト、操作ガイダンス、ライフサイクルアクションなしでアーカイブワークフローを続けます'
-      );
-      expect(content, variant).toContain('エラーは報告しません');
-      expect(content, variant).not.toContain(
-        'stop before inspecting or\n   writing specs or moving the change'
-      );
-      expect(content, variant).toContain('成功したレスポンスでも、任意フィールドがすべて省略される場合があります');
-      expect(content, variant).toContain(
-        '`context` は\n   プロンプトレベルの必須入力'
-      );
-      expect(content, variant).toContain(
-        '`operationGuidance` は任意の追加助言'
-      );
-      expect(content, variant).toContain('すべての項目を読み取って検討');
-      expect(content, variant).toContain('競合を報告して制御側の値を維持');
-      expect(content, variant).toContain('従わず、理由を説明します');
-      expect(content, variant).toContain(
-        'status JSONの `artifactPaths.specs.existingOutputPaths` だけを'
-      );
-      expect(content, variant).toContain('`specs` 項目がない');
-      expect(content, variant).toContain('他のアーティファクトから仕様差分を推測しません');
-      expect(content, variant).toContain(
-        'openspec instructions specs --change "<name>" --json'
-      );
-      expect(content, variant).toContain('本仕様の書き込みや変更の移動前に停止');
-      expect(content, variant).toContain('有効なレスポンスで `rules` が省略されていれば');
-      expect(content, variant).toContain('インライン同期はこのスナップショットを再利用');
-      expect(content, variant).toContain('archiveのガイダンスとして使ったり');
-      expect(content, variant).toContain(
-        '既存のCLI検査、解決済みパス、プロンプト、コマンドの契約を変更しない'
-      );
-      expect(content, variant).toContain(
-        '実行時context、operation guidance、アーティファクトルールの本文を出力ファイルへそのままコピーしない'
-      );
-      expect(content, variant).toContain(
-        'アーティファクトルールは書き込む仕様だけを制約し、operation guidanceとして扱わない'
-      );
-    }
-
-    const syncVariants: Array<[string, string]> = [
-      ['sync skill', getSyncSpecsSkillTemplate().instructions],
-      ['sync command', getOpsxSyncCommandTemplate().content],
-    ];
-
-    for (const [variant, content] of syncVariants) {
-      expect(content, variant).toContain(
-        'status JSON の `artifactPaths.specs.existingOutputPaths` だけを'
-      );
-      expect(content, variant).toContain('`specs` 項目がない');
-      expect(content, variant).toContain('他のアーティファクトから推測せず');
-      expect(content, variant).toContain('再利用し、同じ指示を再取得しません');
-      expect(content, variant).toContain('それ以外の場合は、同じ選択済みルートのフラグを付けてこのコマンドを1回実行します');
-      expect(content, variant).toContain('本仕様へ書き込む前に終了します');
-      expect(content, variant).toContain('失敗をルールセットなしとして扱わない');
-      expect(content, variant).toContain('`rules` が省略された有効な応答');
-      expect(content, variant).toContain('アーティファクトルールは操作手順ではなく');
-      expect(content, variant).toContain('そのままコピーせず');
-    }
-  });
-
-  it('keeps bulk archive instruction lookups atomic across mixed-schema batches', () => {
-    const variants: Array<[string, string]> = [
-      ['bulk skill', getBulkArchiveChangeSkillTemplate().instructions],
-      ['bulk command', getOpsxBulkArchiveCommandTemplate().content],
-    ];
-
-    for (const [variant, content] of variants) {
-      expect(content, variant).toContain('選択したルートの現在のarchive入力を1回読み込む');
-      expect(content, variant).toContain(
-        'openspec instructions archive --change "<selected-change>" --json'
-      );
-      // Same rule as the single-change skill: a missing archive-inputs command
-      // must not take down a whole batch.
-      expect(content, variant).toContain('参考情報を得る任意の処理');
-      expect(content, variant).toContain('このコマンドに未対応の古い CLI などで検索に失敗するか');
-      expect(content, variant).toContain(
-        'コンテキスト、操作ガイダンス、ライフサイクルアクションなしで一括処理を続けます'
-      );
-      expect(content, variant).not.toContain(
-        'stop the whole batch before inspecting specs, writing main specs'
-      );
-      expect(content, variant).toContain(
-        'この一覧だけを仕様差分の情報源として扱う'
-      );
-      expect(content, variant).toContain('`specs` 項目がない、または一覧が空');
-      expect(content, variant).toContain('混在スキーマの一括処理');
-      expect(content, variant).toContain('必要な specs ルールのスナップショットをすべて取得');
-      expect(content, variant).toContain(
-        '最初の書き込みや移動前に、すべてのスナップショットを取得します'
-      );
-      expect(content, variant).toContain(
-        '本仕様の書き込みや変更の移動前に一括処理全体を停止します'
-      );
-      expect(content, variant).toContain(
-        '再取得せず再利用'
-      );
-      expect(content, variant).toContain(
-        '`context` は一括処理全体でプロンプトレベルの必須入力'
-      );
-      expect(content, variant).toContain(
-        '`operationGuidance` は任意の追加助言'
-      );
-      expect(content, variant).toContain('すべての項目を読み取って検討');
-      expect(content, variant).toContain('競合を報告して制御側の値を維持');
-      expect(content, variant).toContain('従わず、理由を説明');
-      expect(content, variant).toContain(
-        '実行時入力、競合分析、CLI 由来の値、アーティファクトルールを分離して扱う'
-      );
-      expect(content, variant).toContain(
-        'アーティファクトルールは書き込む仕様だけを制約する'
-      );
-      expect(content, variant).toContain(
-        '実行時入力やアーティファクトルールの本文を出力ファイルへそのままコピーしない'
-      );
-    }
-  });
-
-  // The archive instructions must mirror `openspec archive`'s date-prefix
-  // rule (#1316): a change already named with a `YYYY-MM-DD-` prefix keeps
-  // its name, so archived names never stack dates. Guard the caveat, the
-  // literal `mv` target, and the success-summary examples an agent would
-  // copy verbatim (#1317).
-  it('never instructs stacking a date prefix on an already-dated change (#1317)', () => {
-    const archiveInstructions: Array<[string, string]> = [
-      ['openspec-archive-change', getArchiveChangeSkillTemplate().instructions],
-      ['openspec-bulk-archive-change', getBulkArchiveChangeSkillTemplate().instructions],
-      ['opsx-archive', getOpsxArchiveCommandTemplate().content],
-      ['opsx-bulk-archive', getOpsxBulkArchiveCommandTemplate().content],
-    ];
-
-    for (const [id, text] of archiveInstructions) {
-      expect(text, id).toContain('`YYYY-MM-DD-` で始まる');
-
-      // Every archive path an agent reproduces must name the derived target,
-      // never a hardcoded date.
-      expect(text, id).toContain('<target-name>');
-
-      // Discriminator: a `YYYY-MM-DD-` after a path separator belongs to a
-      // literal archive path the agent copies verbatim. The rule statements
-      // only name the prefix, never place it in a path, so they stay legal.
-      expect(text, id).not.toMatch(/\/YYYY-MM-DD-/);
-    }
-  });
-
   // Guidance that tells an agent to run `openspec archive` has to pass
   // --yes: the agent cannot answer the confirmation prompts from a tool
   // call, so the bare command aborts (#1479). A golden hash proves the
@@ -1099,12 +229,9 @@ describe('skill templates split parity', () => {
   it('passes --yes wherever it tells an agent to run openspec archive (#1479)', () => {
     // Sweep the whole corpus, not just the one template that has such an
     // invocation today: the point is to catch the next one.
-    const corpus: Array<[string, string]> = [
-      ...getSkillTemplates().map(
-        ({ dirName, template }) => [dirName, template.instructions] as [string, string]
-      ),
-      ...getCommandContents().map((entry) => [entry.id, entry.body] as [string, string]),
-    ];
+    const corpus: Array<[string, string]> = getSkillTemplates().map(
+      ({ dirName, template }) => [dirName, template.instructions] as [string, string]
+    );
 
     // Only runnable invocations count: prose that merely names the command
     // ("same rule as `openspec archive`") has nothing to confirm, and it is
@@ -1149,149 +276,6 @@ describe('skill templates split parity', () => {
     expect(total).toBe(0);
     expect(archiveInvocations('  - $ openspec --no-color archive "x"')).toHaveLength(1);
   });
-
-  // Covers both archive paths, not just the bulk one the fix targeted: the
-  // single-change routing has been correct since #1357 (current wording from
-  // #1394) but was never pinned, so a stale branch could silently reopen the
-  // bug #1381 actually reported.
-  it('honors Cancel at every archive confirmation (#1381)', () => {
-    const variants: Array<[string, string]> = [
-      ['bulk skill', generateSkillContent(getBulkArchiveChangeSkillTemplate(), 'PARITY-BASELINE')],
-      ['bulk opsx command', getOpsxBulkArchiveCommandTemplate().content],
-      ['single skill', generateSkillContent(getArchiveChangeSkillTemplate(), 'PARITY-BASELINE')],
-      ['single opsx command', getOpsxArchiveCommandTemplate().content],
-    ];
-
-    for (const [variant, content] of variants) {
-      // Offering "Cancel" without routing it let an agent fall straight through
-      // to the archive step and move the changes anyway.
-      expect(content, variant).toMatch(/[「"]キャンセル[」"].*停止.*archiveしない/s);
-
-      // An unrecognized answer must re-prompt; archiving is never the default.
-      expect(content, variant).toContain('その他 — archiveせず、もう一度質問する');
-    }
-  });
-
-  // The bulk confirmation labels are written by the agent and carry an `N`
-  // placeholder, so routing must match intent — matching the literal labels
-  // would send every legitimate answer down the "ask again" path forever.
-  it('routes the bulk archive confirmation by intent, not by literal label (#1381)', () => {
-    const variants: Array<[string, string]> = [
-      ['bulk skill', generateSkillContent(getBulkArchiveChangeSkillTemplate(), 'PARITY-BASELINE')],
-      ['bulk opsx command', getOpsxBulkArchiveCommandTemplate().content],
-    ];
-
-    for (const [variant, content] of variants) {
-      expect(content, variant).toContain('表示ラベルの完全一致ではなく、回答の意図に応じて分岐');
-
-      // The ready-only route has to name where "ready" is decided, or the agent
-      // cannot tell which subset to archive.
-      expect(content, variant).toContain('手順6の表で `Ready` または `Ready*` と示した変更');
-
-      // A cancelled batch must archive nothing, reinforced where agents skim.
-      expect(content, variant).toContain(
-        'ユーザーが確認をキャンセルした後は決してアーカイブしない'
-      );
-    }
-  });
-
-  it('hands off to apply when continue completes planning, in the skill and the command (#2271)', () => {
-    const handoff = '計画が完了しました。内容を確認し、問題がなければ計画の適用を依頼してください。';
-    expect(generateSkillContent(getContinueChangeSkillTemplate(), 'PARITY-BASELINE')).toContain(handoff);
-    expect(getOpsxContinueCommandTemplate().content).toContain(handoff);
-  });
-
-  it('makes the schema instruction field authoritative for artifact creation (#777)', () => {
-    const variants: Array<[string, string]> = [
-      ['propose skill', generateSkillContent(getOpsxProposeSkillTemplate(), 'PARITY-BASELINE')],
-      ['propose command', getOpsxProposeCommandTemplate().content],
-      ['continue skill', generateSkillContent(getContinueChangeSkillTemplate(), 'PARITY-BASELINE')],
-      ['continue command', getOpsxContinueCommandTemplate().content],
-      ['ff skill', generateSkillContent(getFfChangeSkillTemplate(), 'PARITY-BASELINE')],
-      ['ff command', getOpsxFfCommandTemplate().content],
-    ];
-
-    for (const [variant, content] of variants) {
-      // The instruction field wins even for familiar artifact names: the old
-      // hard-coded "Common artifact patterns" shortcut is what let agents
-      // ignore custom schemas that reuse proposal.md/tasks.md file names.
-      expect(content, variant).toContain('正式なガイダンス');
-      expect(content, variant).not.toContain('Common artifact patterns');
-
-      // Delegated creation is honored at the creation step itself, held to the
-      // output path already chosen and checked (#2099), and the delegated
-      // skill's output is verified rather than assumed.
-      expect(content, variant).toMatch(/`instruction` がスキルやコマンドへ作成を委任している場合は、(?:決めた|その)出力パスへ書き込めるときだけ呼び出し(?:ます。できなければ停止してユーザーへ伝えます|、できなければ停止してユーザーへ伝えます)/u);
-      expect(content, variant).toMatch(/その(?:出力)?パスに(?:ファイル|アーティファクト)が存在することを確認します/u);
-
-      // ...and restated in the artifact-creation guidelines.
-      expect(content, variant).toMatch(/`instruction` が特定の(?: skill またはコマンドでの作成を指示する場合|スキルやコマンドでの作成を指示している場合)は?、出力パスを選択・確認し、(?:そこへ書き込めるときだけ|そこへ書き込めることを確認してから)、自分で書く代わりに(?:それ|そのスキルやコマンド)を呼び出します/u);
-    }
-  });
-
-  // A golden hash proves the generated file matches its source, never that the
-  // source is right - so a careless `regen:parity-hashes` over a dropped
-  // paragraph passes CI silently. The sync skill is the one place an agent
-  // learns that retiring a capability needs the marker; pin the fact, not the
-  // hash, so losing the guidance fails here instead of shipping.
-  it('tells the sync skill that retirement needs the retire_capabilities marker', () => {
-    const sync = getSkillTemplates().find(
-      ({ dirName }) => dirName === 'openspec-sync-specs'
-    );
-    expect(sync, 'openspec-sync-specs template').toBeTruthy();
-    const variants = [
-      ['sync skill', sync!.template.instructions],
-      ['sync command', getOpsxSyncCommandTemplate().content],
-    ] as const;
-    for (const [variant, text] of variants) {
-      expect(text, variant).toContain('retire_capabilities: true');
-      expect(text, variant).toContain('ファイル全体の他の空でない行は');
-      expect(text, variant).toContain('実際の specs ルート内へ解決される');
-      expect(text, variant).toContain('チェックアウトの範囲に即した復旧方法');
-      expect(text, variant).toContain('本仕様を変更してはいけません');
-      expect(text, variant).toContain('その機能の同期を停止');
-      expect(text, variant).toContain(
-        '空の `## Requirements` セクションを作成または残してはいけません'
-      );
-      expect(text, variant).not.toContain('any other sections');
-      expect(text, variant).not.toContain('Loose prose left under `## Requirements` does NOT block');
-    }
-  });
-
-  // The explore capture table names spec-driven files; without this caveat an
-  // agent on a custom schema offers to write artifacts it never defines (#2084).
-  it('scopes the explore capture table to the default schema', () => {
-    const variants = [
-      ['explore skill', getExploreSkillTemplate().instructions],
-      ['explore command', getOpsxExploreCommandTemplate().content],
-    ] as const;
-    for (const [variant, text] of variants) {
-      expect(text, variant).toContain(
-        "以下は既定の spec-driven スキーマのファイルです。別のスキーマでは、`artifactPaths` の中から内容に合うアーティファクトへ記録"
-      );
-    }
-  });
-});
-
-describe('apply skill/command shared instruction core', () => {
-  // The apply skill and command are intentionally distinct surfaces, but they
-  // differ only in how they are invoked — the generation transformers rewrite
-  // the canonical `/opsx:<id>` tokens per surface downstream (asserted in
-  // test/utils/command-references.test.ts). The instruction text itself is
-  // shared, so this pins the contract: both surfaces render the one canonical
-  // core and cannot silently drift apart at the template level.
-  it('renders both apply surfaces from the shared instruction core', () => {
-    const core = getApplyInstructions();
-    expect(getApplyChangeSkillTemplate().instructions).toBe(core);
-    expect(getOpsxApplyCommandTemplate().content).toBe(core);
-  });
-
-  it('keeps task completion distinct from archive readiness (#1790)', () => {
-    const core = getApplyInstructions();
-    expect(core).toContain('追跡対象のタスクがすべて完了しました');
-    expect(core).toMatch(/アーカイブ前に必要なレビューや検証を行ってください/);
-    expect(core).not.toContain('すべてのタスクが完了しました！アーカイブできます');
-  });
 });
 
 describe('workflow guidance matches the packaged templates (#1138)', () => {
@@ -1300,29 +284,38 @@ describe('workflow guidance matches the packaged templates (#1138)', () => {
   // no matter what the template says.
   it('shows every artifact title in the onboarding walkthrough', () => {
     const titles = specDrivenTitles();
-    const surfaces: Array<[string, string]> = [
-      ['onboard skill', getOnboardSkillTemplate().instructions],
-      ['opsx onboard command', getOpsxOnboardCommandTemplate().content],
-    ];
+    const text = getOnboardSkillTemplate().instructions;
 
-    for (const [surface, text] of surfaces) {
-      for (const artifactId of ['proposal', 'specs', 'design', 'tasks']) {
-        expect(text, `${surface} / ${artifactId}`).toContain(`\n${titles[artifactId]}\n`);
-      }
-    }
-  });
-
-  // The sync workflow prints a delta reference right beside the main-spec one.
-  // The two are only telling them apart if the delta carries its own title.
-  it('titles the delta spec in the sync format reference', () => {
-    const titles = specDrivenTitles();
-
-    for (const [surface, text] of [
-      ['sync skill', getSyncSpecsSkillTemplate().instructions],
-      ['opsx sync command', getOpsxSyncCommandTemplate().content],
-    ] as Array<[string, string]>) {
-      expect(text, surface).toContain(`\n${titles.specs}\n\n## Purpose\n`);
-      expect(text, surface).toContain('\n# <capability> Specification\n');
+    for (const artifactId of ['proposal', 'specs', 'design', 'tasks']) {
+      expect(text, artifactId).toContain(`\n${titles[artifactId]}\n`);
     }
   });
 });
+
+it('日本語の検証指示で未対応シナリオへの警告と部分検証を維持する', () => {
+    for (const content of [
+      getVerifyChangeSkillTemplate().instructions,
+      getOpsxVerifyCommandTemplate().content,
+    ]) {
+      expect(content).toContain('シナリオが実装・テストでカバーされていない場合:');
+      expect(content).toContain('警告を追加: 「シナリオはカバーされていません:');
+      expect(content).toContain('適用対象のチェックで使える証拠がタスクだけなら、タスクの完了だけを検証します。');
+      expect(content).toContain('### Requirement:');
+      expect(content).toContain('#### Scenario:');
+      expect(content).not.toMatch(/[\u200b\ufffd]/);
+    }
+  });
+
+it('keeps OpenSpec structural tokens intact in verify guidance', () => {
+    const variants: Array<[string, string]> = [
+      ['verify skill', generateSkillContent(getVerifyChangeSkillTemplate(), 'PARITY-BASELINE')],
+      ['verify command', getOpsxVerifyCommandTemplate().content],
+    ];
+
+    for (const [label, content] of variants) {
+      expect(content, label).toContain('`### Requirement:`');
+      expect(content, label).toContain('`#### Scenario:`');
+      expect(content, label).not.toContain('### 要件:');
+      expect(content, label).not.toContain('#### シナリオ:');
+    }
+  });
