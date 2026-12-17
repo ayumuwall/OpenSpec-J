@@ -60,14 +60,14 @@ function specDrivenTitles(): Record<string, string> {
 }
 
 const EXPECTED_FUNCTION_HASHES: Record<string, string> = {
-  getExploreSkillTemplate: 'faeca0dddc6c401b182035255fa01219e9621f7410eaf7b7dfd559b52a257fca',
+  getExploreSkillTemplate: 'ce3a68d11dab6bf7f21c8155bea8cd35ac3bc6c5b2ae88116cbe9067bc7c3547',
   getNewChangeSkillTemplate: '122a724d079ed675dcabd18e0567a066b493644919831bf26535cdf5d40f66b8',
   getContinueChangeSkillTemplate: '87bad1dba12f4bd4e13a99e8d8336c93efcc100f56358a3fecee7245260e2297',
   getApplyChangeSkillTemplate: '29a8fa162d29ab5df07eb7e22740f2ad5d2e762bbb5327fbcf1d5c31d7f9d247',
   getFfChangeSkillTemplate: '509870cc03f798642efc16da3f4ed17bb8e6a3de9900f717ed54758182fd60de',
   getSyncSpecsSkillTemplate: '011f2f637ed983f17145a214033bd806103ae387c0894875035811e95ee95307',
   getOnboardSkillTemplate: 'e1305a10c022a3540c9df04364dbae21615875f16dfdbc3b71d1bbd370e78998',
-  getOpsxExploreCommandTemplate: 'ad2583890cf8c255edd9c10daeb9bc40ae7dbdf9e3bf6851f3bfd697fa560b63',
+  getOpsxExploreCommandTemplate: '312bd374037468c2559b45b0afdbc2727d850183a673f751fa481e6fe469e473',
   getOpsxNewCommandTemplate: '3a53147ede3103b1633326bb72ac9705f89943c082655ec3a7f675acab3f83c7',
   getOpsxContinueCommandTemplate: '0fca3e0bea69422083b478ddef760c286f31a0925eca4833d5639075a051e852',
   getOpsxApplyCommandTemplate: '126b1a1251189a038c7dbe7b2690904cdb0eb47d8a95eeaa960f463da7ebb242',
@@ -88,7 +88,7 @@ const EXPECTED_FUNCTION_HASHES: Record<string, string> = {
 };
 
 const EXPECTED_GENERATED_SKILL_CONTENT_HASHES: Record<string, string> = {
-  'openspec-explore': '59b3cbeb2b8bdc27af3263d0a92497c869f648062590cdcbce8486c87d91ceeb',
+  'openspec-explore': '3ec9c0d6ea629ecdc6e4d72282f422626e81422b35adbf922e72715963bf8543',
   'openspec-new-change': '639de933c1d393ba6a323dd9a24f566068db2df85f10c895ab3fdc3a444b9b4e',
   'openspec-continue-change': '19fc9b89c0a0c74b7c335db590fc3625cae1542a3725d989a8c73b84d1cb351b',
   'openspec-apply-change': '3a59de9719389c7017026d3185b269fc751611e5ddb8b89d18d09870ce5de56e',

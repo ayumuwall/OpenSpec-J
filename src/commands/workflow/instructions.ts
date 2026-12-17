@@ -403,7 +403,7 @@ function toTaskItems(parsed: LocatedTask[]): TaskItem[] {
 }
 
 /**
- * アーティファクトを作成するコマンドを案内する。
+ * アーティファクトの作成手順を確認するコマンドを案内する。
  * core に含まれない openspec-continue-change スキルの代わりに、
  * すべてのプロファイルで利用できる CLI コマンドを使う。
  */
@@ -413,10 +413,10 @@ function describeArtifactRemedy(
   options: { many?: boolean } = {}
 ): string {
   const target = artifactId ?? '<artifact>';
-  const verb = options.many ? '各アーティファクトを作成してください。' : '作成してください。';
+  const targetLabel = options.many ? 'この変更に必要なアーティファクトを順に' : '不足しているアーティファクトを';
   return (
-    `\`openspec instructions ${target} --change ${changeName}\` で${verb}` +
-    `（\`openspec status --change ${changeName}\` で残りを確認できます）。`
+    `\`openspec instructions ${target} --change ${changeName}\` で作成手順を確認し、${targetLabel}作成してください。` +
+    `進捗は \`openspec status --change ${changeName}\` で確認できます。`
   );
 }
 
@@ -623,7 +623,7 @@ export async function generateApplyInstructions(
     const chain =
       missingPrerequisites.length > missingArtifacts.length
         ? `\n未作成（作成順）: ${missingPrerequisites.join(', ')}。` +
-          ` 適用前に、この変更で必要なものを作成してください。条件付きのものはスキーマで確認できます。`
+          `条件付きのものはスキーマで確認できます。`
         : '';
     instruction =
       `この変更はまだ適用できません。不足アーティファクト: ${missingArtifacts.join(', ')}。${chain}` +
@@ -650,7 +650,7 @@ export async function generateApplyInstructions(
     state = 'blocked';
     instruction =
       `${tracksFilename} は存在しますが、着手できるタスクがありません。` +
-      `\n${tracksFilename} にタスクを追加するか、再生成してください: ${describeArtifactRemedy(changeName, findArtifactIdFor(schema, tracksFile))}`;
+      `\n${tracksFilename} にタスクを追加するか、ファイルを再生成してください。\n${describeArtifactRemedy(changeName, findArtifactIdFor(schema, tracksFile))}`;
   } else if (
     tracksFile &&
     unavailableTrackingFiles.length === 0 &&

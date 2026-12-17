@@ -95,8 +95,8 @@ async function confirmGlobalChanges(changes: GlobalSkillChange[], input: GlobalI
     (canAsk ? '' : warning + '\n') +
     'グローバルスキルは変更していません。' +
     (input.movesProject ? 'このプロジェクト内のスキルも保持しました。' : '') +
-    '一覧にあるスキルフォルダの外に編集内容を保存してから、再実行してください。' +
-    (canAsk ? '' : '変更内容を確認するには、ターミナルで --tools を付けずに再実行してください。変更を破棄するには --force を指定します。')
+    '編集内容を残すには、上記のスキルフォルダの外にコピーを保存してから再実行してください。' +
+    (canAsk ? '' : '更新前に確認するには、ターミナルで再実行してください（openspec init の場合は --tools を省略してください）。--force を指定すると、確認せずに編集内容を破棄します。')
   );
 }
 
