@@ -232,15 +232,15 @@ openspec new change implement-checkout-promo-ui
 
 ```
    platform-reqs (store)                 api-server (code repo)
-   platform チームが管理                 product チームが管理
+   platform チームが管理                   product チームが管理
    ┌──────────────────────────┐          ┌──────────────────────────┐
    │ openspec/specs/          │ ◀────────│ openspec/config.yaml     │
-   │   payments/spec.md       │ 読み取り │   references:            │
+   │   payments/spec.md       │ 読み取り  │   references:            │
    │   auth/spec.md           │          │     - platform-reqs      │
    │                          │          │ openspec/specs/          │
-   │ openspec/changes/        │          │   (自分たちの設計)       │
-   │   platform 側の作業      │          │ openspec/changes/        │
-   │                          │          │   (自分たちの作業)       │
+   │ openspec/changes/        │          │   (自分たちの設計)         │
+   │   platform 側の作業       │          │ openspec/changes/        │
+   │                          │          │   (自分たちの作業)         │
    │                          │          └──────────────────────────┘
    └──────────────────────────┘
 ```
@@ -338,14 +338,14 @@ platform  (VS Code で開く)
 通常のコマンドは、次の順序で同じようにルートを解決します。
 
 ```
-1. --store <id>          明示的に指定した             → そのストア
-2. nearest openspec/     近くに実体のある計画ルート   → このリポジトリ
+1. --store <id>          明示的に指定した                 → そのストア
+2. nearest openspec/     近くに実体のある計画ルート        → このリポジトリ
    (cwd から親方向に探索)
-3. store: pointer        config.yaml が store を宣言  → そのストア
-4. defaultStore          グローバル設定でマシンの     → そのストア
+3. store: pointer        config.yaml が store を宣言    → そのストア
+4. defaultStore          グローバル設定でマシンの          → そのストア
                          デフォルトを指定
-5. none of the above     このマシンにストア登録あり?  → 選択ヒント付きエラー
-                         ストア登録なし?             → 現在のディレクトリ
+5. none of the above     このマシンにストア登録あり?       → 選択ヒント付きエラー
+                         ストア登録なし?                 → 現在のディレクトリ
                                                          (従来の挙動)
 ```
 

@@ -31,13 +31,13 @@ proposal ──► specs ──► design ──► tasks ──► implement
 ┌─────────────────────────────────────────────────────────────────┐
 │                          openspec/                              │
 │                                                                 │
-│   ┌──────────────────┐         ┌──────────────────────────┐    │
-│   │     specs/       │         │        changes/          │    │
-│   │                  │ ◄─────  │                          │    │
-│   │ source of truth  │  merge  │ one folder per change    │    │
-│   │ how things work  │  on     │ proposal · design ·      │    │
-│   │ today            │ archive │ tasks · delta specs      │    │
-│   └──────────────────┘         └──────────────────────────┘    │
+│   ┌──────────────────┐         ┌──────────────────────────┐     │
+│   │     specs/       │         │        changes/          │     │
+│   │                  │ ◄─────  │                          │     │
+│   │ source of truth  │  merge  │ one folder per change    │     │
+│   │ how things work  │  on     │ proposal · design ·      │     │
+│   │ today            │ archive │ tasks · delta specs      │     │
+│   └──────────────────┘         └──────────────────────────┘     │
 │                                                                 │
 └─────────────────────────────────────────────────────────────────┘
 ```

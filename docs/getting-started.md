@@ -14,8 +14,8 @@
 一連の操作を、各ステップの入力先とともに示します。
 
 ```text
-ターミナル   $ npm install -g @ayumuwall/openspec@latest
-ターミナル   $ cd your-project && openspec init
+ターミナル     $ npm install -g @ayumuwall/openspec@latest
+ターミナル     $ cd your-project && openspec init
 AIチャット    /opsx:explore                    (任意: 先に考えを整理する)
 AIチャット    /opsx:propose add-dark-mode      (AI が計画を下書きし、あなたが確認する)
 AIチャット    /opsx:apply                      (AI が実装する)

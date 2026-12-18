@@ -99,12 +99,12 @@ OpenSpec を使うと、**コードを書く前に、何を作るかを AI コ�
 ## 30 秒版
 
 ```text
-1. インストール   npm install -g @ayumuwall/openspec@latest
-2. 初期化         cd your-project && openspec init
-3. 探索           (AI チャットで)  /opsx:explore           ← 任意ですが、良い習慣です
-4. 提案           (AI チャットで)  /opsx:propose add-dark-mode
-5. 実装           (AI チャットで)  /opsx:apply
-6. アーカイブ     (AI チャットで)  /opsx:archive
+1. インストール     npm install -g @ayumuwall/openspec@latest
+2. 初期化          cd your-project && openspec init
+3. 探索            (AI チャットで)  /opsx:explore           ← 任意ですが、良い習慣です
+4. 提案            (AI チャットで)  /opsx:propose add-dark-mode
+5. 実装            (AI チャットで)  /opsx:apply
+6. アーカイブ       (AI チャットで)  /opsx:archive
 ```
 
 ステップ 1 と 2 はターミナルで実行します（Windows や本家の単体実行版は[インストール](installation.md)を参照）。残りは AI アシスタントのチャットで実行します。この分割だけは覚えてください。理由は [コマンドの仕組み](how-commands-work.md) で説明しています。ステップ 3 は任意ですが、迷ったときに `/opsx:explore` から始めるのは強い習慣です。

@@ -32,13 +32,13 @@ openspec view        # 対話型ダッシュボードを開く
 図にするとこうです。
 
 ```text
-        あなたのターミナル                     AI アシスタントのチャット
+        あなたのターミナル                        AI アシスタントのチャット
    ┌──────────────────────┐               ┌──────────────────────────────┐
-   │  $ openspec init     │  インストール │  /opsx:propose add-dark-mode  │
-   │  $ openspec list     │  ──────────►  │  /opsx:apply                  │
-   │  $ openspec view     │ コマンドと    │  /opsx:archive                │
-   └──────────────────────┘  スキル       └──────────────────────────────┘
-        openspec はここで実行                  /opsx:* はここで実行
+   │  $ openspec init     │  インストール   │  /opsx:propose add-dark-mode │
+   │  $ openspec list     │  ──────────►  │  /opsx:apply                 │
+   │  $ openspec view     │ コマンドと      │  /opsx:archive               │
+   └──────────────────────┘  スキル        └──────────────────────────────┘
+        openspec はここで実行                    /opsx:* はここで実行
 ```
 
 `openspec init` をターミナルで実行すると、AI ツール側にスラッシュコマンドやスキルがインストールされます。ターミナル側がチャット側をセットアップします。その後の日常的な作業は、主にチャットで進みます。

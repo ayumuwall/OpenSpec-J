@@ -2,7 +2,7 @@
 
 ## 対象
 
-v2.3.0 のコードに残る、日本語版固有の判定・変換・互換処理と、その依存関係を記録する。本家と共通の仕様、翻訳方針、単なる文言修正、作業・検証履歴は含めない。
+v2.4.1 のコードに残る、日本語版固有の判定・変換・互換処理と、その依存関係を記録する。本家と共通の仕様、翻訳方針、単なる文言修正、作業・検証履歴は含めない。
 
 ## 同梱スキルとロックファイルの取得元
 
@@ -26,7 +26,6 @@ v2.3.0 のコードに残る、日本語版固有の判定・変換・互換処�
 - `src/core/validation/validator.ts` の `enrichTopLevelError` は、英語の診断に加え、日本語の `VALIDATION_MESSAGES`、`Requirements セクションは必須です`、`Why セクション` を認識する。英語の `includes` 判定だけに戻すと、日本語診断に補足ガイドが付かなくなる。
 - 同関数の日本語・英語判定は補足との区切り（`。` / `. `）にも使う。補足を付ける条件と表示用の言語判定を分けて保持する。
 - `src/core/templates/workflows/project-root.ts` のストアエラー判定は、`src/core/root-selection.ts` の日本語診断 `での宣言:` / `のストア宣言が不正です:` と対応させる。英語の判定文へ戻すと、ストアの解決失敗を未初期化と混同する。
-- `src/utils/nested-change.ts` の日本語 `NESTED_CHANGE_ISSUE_MARKER` は、診断の生成と `src/commands/validate.ts` の案内選択で共有する。表示文だけを別の文字列にすると案内を選べなくなる。
 
 ## 旧 Codex スキルの日本語参照との互換性
 
@@ -35,21 +34,16 @@ v2.3.0 のコードに残る、日本語版固有の判定・変換・互換処�
 
 ## 旧コマンドの日本語入力見出しの検出
 
-- `src/core/command-generation/adapters/` の `atomcode.ts`、`command-code.ts`、`oh-my-pi.ts`、`opencode.ts`、`pi.ts` は、`Input` / `入力` と半角・全角コロンを認識する。v2.2.0 でも `src/core/shared/command-reconcile.ts` が生成内容を再現して旧コマンドを判別するため、この対応が必要。
+- `src/core/command-generation/adapters/` の `atomcode.ts`、`command-code.ts`、`oh-my-pi.ts`、`opencode.ts`、`pi.ts` は、`Input` / `入力` と半角・全角コロンを認識する。`init` と `update` では `src/core/shared/command-reconcile.ts` が生成内容を再現して旧コマンドを判別するため、この対応が必要。
 - Command Code の重複挿入防止は `Provided arguments` / `入力された引数` の両方を認識する。OpenCode の引数不要判定は `None required` に加え、日本語の `不要` / `指定不要` と後続の句読点などを認識する。日本語の語境界を英語用の `\b` へ置き換えない。
 
 ## 日本語の Purpose プレースホルダーの検出
 
 - `src/core/validation/constants.ts` の日本語 `PURPOSE_PLACEHOLDER_PREFIX` / `PURPOSE_PLACEHOLDER_SUFFIX` は、`src/core/specs-apply.ts` の生成と `src/core/validation/purpose-placeholder.ts` の検出で共有する。生成文だけを日本語化し、検出を英語文のままにすると未記入の Purpose を見逃す。
 
-## 日本語テンプレートを検査する正規表現
+## explore の図に使う記号の検査
 
-- `test/core/templates/explore.test.ts` / `update-change.test.ts` の語句検出は、日本語の確認・書き込み表現も対象にする。英語の `confirm` / `write` だけでは、日本語で追加された不適切な指示を検出できない。explore の文分割では日本語の句点 `。` も区切りにする。
-- explore の図の検査は `UNICODE_DIAGRAM_CHARACTER` で矢印・罫線などを検出する。本家の非 ASCII 文字全般を対象にする検査へ戻すと、日本語の説明文も図として扱ってしまう。
-
-## 日本語 FAQ のアンカー生成
-
-- `website/lib/remark-faq.ts` の `slugify` は Unicode プロパティエスケープ `\p{L}` / `\p{N}` で文字と数字を保持する。本家の ASCII 英数字だけを残す処理へ戻すと、日本語だけの FAQ 見出しから空のアンカーが生成される。
+- `test/core/templates/explore.test.ts` は、コードブロック内の矢印・罫線などを `UNICODE_DIAGRAM_CHARACTER` で検出する。本家のように非 ASCII 文字をすべて検出すると、日本語の説明文も誤って検出する。
 
 ## Commander の標準ヘルプの日本語化
 
