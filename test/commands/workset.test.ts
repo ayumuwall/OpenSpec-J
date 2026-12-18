@@ -106,7 +106,7 @@ describe('openspec workset (7.1)', { timeout: 30_000 }, () => {
         { cwd: tempDir, env }
       );
       expect(result.exitCode).toBe(1);
-      expect(result.stderr).toContain('temporarily disabled');
+      expect(result.stderr).toContain('一時的に無効');
       expect(result.stderr).toContain('--tool code');
     });
 
@@ -116,7 +116,7 @@ describe('openspec workset (7.1)', { timeout: 30_000 }, () => {
         { cwd: tempDir, env }
       );
       expect(result.exitCode).toBe(1);
-      expect(result.stderr).toContain('temporarily disabled');
+      expect(result.stderr).toContain('一時的に無効');
     });
 
     it('never presents a CLI agent as a known tool', async () => {
@@ -238,7 +238,7 @@ describe('openspec workset (7.1)', { timeout: 30_000 }, () => {
       expect(collision.exitCode).toBe(1);
       const status = parseJson(collision).status[0];
       expect(status.code).toBe('workset_member_invalid');
-      expect(status.message).toContain("duplicate member name 'web-app'");
+      expect(status.message).toContain("メンバー名の重複: 'web-app'");
       expect(status.fix).toContain('<name>=<path>');
     });
 
@@ -285,7 +285,7 @@ describe('openspec workset (7.1)', { timeout: 30_000 }, () => {
       expect(payload.worksets[1].tool).toBe('claude');
 
       const human = await runCLI(['workset', 'list'], { cwd: tempDir, env });
-      expect(human.stdout).toContain('platform  (opens in Claude Code)');
+      expect(human.stdout).toContain('platform  (Claude Code で開く)');
       expect(human.stdout).toContain(memberA);
     });
 
@@ -419,7 +419,7 @@ describe('openspec workset (7.1)', { timeout: 30_000 }, () => {
 
       expect(result.exitCode).toBe(0);
       expect(result.stdout).toContain(
-        "'platform' 用にこのターミナルを Claude Code に引き渡します（終了するとセッションも終わります）。"
+        "'platform' 用にこのターミナルで Claude Code を起動します（ツールを終了するとセッションも終了します）。"
       );
       const launch = readLaunchLog(fakeClaude.logPath);
       expect(launch.args).toEqual([
@@ -679,7 +679,7 @@ describe('openspec workset (7.1)', { timeout: 30_000 }, () => {
       expect(withTool.exitCode).toBe(1);
       const payload = parseJson(withTool);
       expect(payload.status[0].code).toBe('invalid_opener_config');
-      expect(payload.status[0].fix).toContain("'workspace-file' or 'attach-dirs'");
+      expect(payload.status[0].fix).toContain("'workspace-file' または 'attach-dirs'");
     });
   });
 

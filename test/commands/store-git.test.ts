@@ -394,7 +394,7 @@ describe('store git lifecycle', { timeout: REAL_GIT_TEST_TIMEOUT_MS }, () => {
     expect(registerStatus.code).toBe('store_register_root_unhealthy');
     expect(registerStatus.message).toContain('コミットのない Git リポジトリ');
     expect(registerStatus.fix).toBe(
-      'これがストア clone の場合: origin 側のストアで commit / push し、この clone に pull してから register を再実行してください。'
+      'ストアをクローンした場合は、クローン元のストアでコミットしてプッシュし、クローン先でプルしてから register を再実行してください。'
     );
   });
 });

@@ -631,7 +631,7 @@ export class StoreCommand {
       }
       console.log(
         result.removed
-          ? `${result.project} のストアのチェックアウトの関連付けを解除しました。${result.path ? `${result.path} の` : ''}チェックアウトは削除していません。`
+          ? `${result.project} とストアのチェックアウトの関連付けを解除しました。${result.path ? `${result.path} の` : ''}チェックアウトは削除していません。`
           : `${result.project} にはストアのチェックアウトが関連付けられていません。`
       );
     } catch (error) {

@@ -86,7 +86,7 @@ export async function initGitRepository(storeRoot: string): Promise<boolean> {
     await execGitWrite(['init'], { cwd: storeRoot });
   } catch (error) {
     throw new StoreError(
-      `Failed to initialize Git repository: ${error instanceof Error ? error.message : String(error)}`,
+      `Git リポジトリを初期化できませんでした: ${error instanceof Error ? error.message : String(error)}`,
       'store_git_init_failed',
       {
         target: 'store.git',
@@ -119,7 +119,7 @@ export async function assertGitCommitIdentity(probeCwd: string): Promise<void> {
       }
 
       throw new StoreError(
-        '利用可能な Git コミット作成者情報が未設定のため、setup で store の初回コミットを作成できません。',
+        'Git で使用できる作成者情報が設定されていないため、セットアップ時にストアの初回コミットを作成できません。',
         'store_git_identity_missing',
         {
           target: 'store.git',
@@ -158,7 +158,7 @@ export async function commitStoreFiles(
     }).catch(() => undefined);
 
     throw new StoreError(
-      `Failed to create the initial store commit: ${error instanceof Error ? error.message : String(error)}`,
+      `ストアの初回コミットを作成できませんでした: ${error instanceof Error ? error.message : String(error)}`,
       'store_git_commit_failed',
       {
         target: 'store.git',

@@ -243,7 +243,7 @@ describe('config profile interactive flow', () => {
       expect.objectContaining({
         value: 'verify',
         name: '変更を検証',
-        description: '変更に対する検証チェックを実行',
+        description: '変更内容を検証',
       }),
     ]));
   });

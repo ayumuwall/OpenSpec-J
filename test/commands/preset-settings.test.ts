@@ -171,7 +171,7 @@ describe('preset settings', { timeout: 30_000 }, () => {
 
       it('that nothing has still give a warning', async () => {
         const result = await read('', 'rules:\n  nothing: [a]\n');
-        expect(result.stderr).toContain('不明なアーティファクトID: "nothing"');
+        expect(result.stderr).toContain('不明なアーティファクト ID: "nothing"');
       });
     });
   });

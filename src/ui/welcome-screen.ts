@@ -40,7 +40,7 @@ function getWelcomeText(workflows: readonly string[]): string[] {
 
   return [
     chalk.white.bold('OpenSpec へようこそ'),
-    chalk.dim('軽量な仕様駆動フレームワーク'),
+    chalk.dim('軽量な仕様駆動開発フレームワーク'),
     '',
     chalk.white('このセットアップで次を構成します:'),
     // 2.0 はスキルのみ。ツールごとの呼び出し方は「はじめに」で案内する。

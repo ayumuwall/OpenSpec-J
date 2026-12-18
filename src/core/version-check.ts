@@ -985,13 +985,13 @@ export async function offerCliUpgrade(latestVersion: string): Promise<UpgradeOut
     return 'not-on-path';
   }
   if (compareVersions(version, OPENSPEC_VERSION) <= 0) {
-    console.log(chalk.yellow(`アップグレードは完了しましたが、"openspec" は依然として v${version} を報告しています。`));
+    console.log(chalk.yellow(`アップグレードは完了しましたが、"openspec" のバージョンは v${version} のままです。`));
     console.log(
       chalk.dim(
         binPath
           ? // インストール済みの実体を直接確認しているため、PATH の問題ではない。
-            `  npm は成功を報告しましたが、${binPath} は更新されていません。`
-          : '  PATH 上で先に見つかる別のインストールが実行されています。'
+            `  npm は正常に終了しましたが、${binPath} は更新されていません。`
+          : '  PATH の検索順で先に見つかった別の openspec が実行されています。'
       )
     );
     return 'not-on-path';

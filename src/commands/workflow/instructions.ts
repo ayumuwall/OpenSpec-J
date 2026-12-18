@@ -249,7 +249,7 @@ export function printInstructionsText(instructions: ArtifactInstructions, isBloc
   if (isBlocked) {
     const missing = dependencies.filter((d) => !d.done).map((d) => d.id);
     console.log('<warning>');
-    console.log('このアーティファクトには未完了の依存関係があります。先に完了するか、慎重に進めてください。');
+    console.log('前提となるアーティファクトがまだ完成していません。先にそちらを完成させるか、注意して作業を進めてください。');
     console.log(`不足: ${missing.join(', ')}`);
     console.log('</warning>');
     console.log();
@@ -282,7 +282,7 @@ export function printInstructionsText(instructions: ArtifactInstructions, isBloc
   // ルール（AI 向け制約。出力には含めない）
   if (rules && rules.length > 0) {
     console.log('<rules>');
-    console.log('<!-- これは従うべき制約です。出力には含めないでください。 -->');
+    console.log('<!-- 次の制約に従ってください。制約自体は出力に含めないでください。 -->');
     for (const rule of rules) {
       // Flattened so a newline cannot forge a sibling bullet, but never
       // truncated: these are instructions an agent has to follow in full.
@@ -665,14 +665,14 @@ export async function generateApplyInstructions(
     instruction = schemaInstruction?.trim() ?? '必要なアーティファクトがすべて完了しました。実装に進んでください。';
   } else {
     state = 'ready';
-    instruction = schemaInstruction?.trim() ?? 'コンテキストファイルを読み、未完了タスクを進め、進捗に合わせて完了マークする。\nブロッカーや不明点があれば一旦止めて確認する。';
+    instruction = schemaInstruction?.trim() ?? 'コンテキストファイルを読み、未完了のタスクを進めてください。タスクを終えるたびに完了のチェックを付けてください。\n作業を妨げる問題や不明点があれば、いったん作業を止めて確認してください。';
   }
 
   if (unavailableTrackingFiles.length > 0) {
     const unavailableDetails = unavailableTrackingFiles
       .map((file) => `- ${file.path}: ${file.reason}`)
       .join('\n');
-    instruction += `\n追跡対象の証拠を取得できなかったため、タスクの完了は未検証です:\n${unavailableDetails}`;
+    instruction += `\n進捗を確認するための情報を取得できなかったため、タスクの完了は未検証です:\n${unavailableDetails}`;
   }
 
   const warnings = [

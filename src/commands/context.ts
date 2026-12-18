@@ -85,7 +85,7 @@ function printHumanWorkingSet(workingSet: WorkingSet, declaredReferenceCount: nu
     // emptied-by-omission set must not claim nothing was declared.
     console.log(
       declaredReferenceCount > 0
-        ? '宣言済み参照はすべてこのルートに解決されます。作業セットはこのルートのみです。'
+        ? '設定された参照先はすべてこのルートです。作業セットはこのルートのみです。'
         : '参照は宣言されていません。作業セットはこのルートのみです。'
     );
   }

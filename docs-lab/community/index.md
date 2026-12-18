@@ -35,7 +35,7 @@
 | [openspec-steward](https://github.com/codecicada/openspec-steward) | 変更ワークフローを自動化し、シナリオの不足や仕様とのずれを CI で検出する Claude Code プラグインです。 |
 | [living-architecture](https://github.com/MotleyAI/living-architecture) | OpenSpec で変更を計画し、コードを LikeC4 のアーキテクチャモデルと照合する Claude Code プラグインと CLI です。 |
 | [spec-ctx](https://github.com/sonqh/spec-ctx) | 要件とシナリオに安定した ID を割り当て、各タスクに関係する仕様をエージェントへ渡す CLI です。 |
-| [harness-sample](https://github.com/ccalabro/harness-sample) | 仕様の承認を人間が担当しながらエージェント同士で協働する方法を示す Python プロジェクトです。 |
+| [harness-sample](https://github.com/ccalabro/harness-sample) | 人が仕様を承認し、複数のエージェントが連携して作業する例を示す Python プロジェクトです。 |
 
 ## スキーマやプロジェクトを掲載する
 

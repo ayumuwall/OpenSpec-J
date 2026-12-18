@@ -2,7 +2,7 @@
 
 > `config.yaml`に数行追加し、プロジェクトに合った方法で変更を計画させます。
 
-`openspec/config.yaml`では、ワークフローが変更を計画する方法を指定します。
+`openspec/config.yaml` では、変更を計画するときにワークフローが従う方針を指定します。
 
 たとえば、次の設定は[tasks.md](../reference/schemas/spec-driven/index.md)アーティファクトの作成ルールを追加します。
 

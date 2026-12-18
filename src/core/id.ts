@@ -25,11 +25,11 @@ export function toKebabCase(value: string): string {
 
 /** Human rendering of the grammar, shared so the wording never forks. */
 export const KEBAB_ID_DESCRIPTION =
-  'は小文字、数字、単一のハイフン区切りによる kebab-case でなければなりません';
+  'は英小文字と数字を使い、単語をハイフン 1 つで区切る kebab-case でなければなりません';
 
 /** The fix-line twin of KEBAB_ID_DESCRIPTION, shared for the same reason. */
 export const KEBAB_ID_FIX =
-  '小文字、数字、単一のハイフン区切りによる kebab-case を使用してください。';
+  '英小文字と数字を使い、単語をハイフン 1 つで区切る kebab-case を使用してください。';
 
 /**
  * The folder-safe-name grammar (store ids layer the kebab grammar on

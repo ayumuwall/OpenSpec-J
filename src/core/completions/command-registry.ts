@@ -185,7 +185,7 @@ export const COMMAND_REGISTRY: CommandDefinition[] = [
       },
       {
         name: 'diff',
-        description: '差分仕様の要件ごとの差分を表示（変更向け）',
+        description: '仕様の差分を要件ごとに表示（変更向け）',
       },
       {
         name: 'requirements',
@@ -255,7 +255,7 @@ export const COMMAND_REGISTRY: CommandDefinition[] = [
   },
   {
     name: 'instructions',
-    description: 'アーティファクト、変更の作成、適用、アーカイブ用の補足付き指示を出力',
+    description: 'アーティファクトの作成や変更の作成・適用・アーカイブに必要な補足付き指示を出力',
     acceptsPositional: true,
     positionals: [{ name: 'artifact', optional: true }],
     flags: [
@@ -300,7 +300,7 @@ export const COMMAND_REGISTRY: CommandDefinition[] = [
   },
   {
     name: 'templates',
-    description: 'スキーマ内の全アーティファクトで解決されたテンプレートパスを表示',
+    description: 'スキーマ内の各アーティファクトが使うテンプレートのパスを表示',
     flags: [
       {
         name: 'schema',
@@ -383,7 +383,7 @@ export const COMMAND_REGISTRY: CommandDefinition[] = [
           },
           {
             name: 'remote',
-            description: 'store.yaml に記録する正規 clone 元',
+            description: 'store.yaml に記録する正式なクローン元の URL',
             takesValue: true,
           },
           COMMON_FLAGS.json,
@@ -473,7 +473,7 @@ export const COMMAND_REGISTRY: CommandDefinition[] = [
   },
   {
     name: 'context',
-    description: '解決済み OpenSpec ルートの作業コンテキストを出力',
+    description: '対象の OpenSpec ルートの作業コンテキストを表示',
     flags: [
       COMMON_FLAGS.json,
       COMMON_FLAGS.store,
@@ -555,7 +555,7 @@ export const COMMAND_REGISTRY: CommandDefinition[] = [
         flags: [
           {
             name: 'yes',
-            description: '非対話で削除を確認',
+            description: '確認を求めずに削除',
           },
           COMMON_FLAGS.json,
         ],
@@ -598,7 +598,7 @@ export const COMMAND_REGISTRY: CommandDefinition[] = [
           },
           {
             name: 'diff',
-            description: '差分仕様の要件ごとの差分を表示',
+            description: '仕様の差分を要件ごとに表示',
           },
           COMMON_FLAGS.noInteractive,
         ],
@@ -690,7 +690,7 @@ export const COMMAND_REGISTRY: CommandDefinition[] = [
     subcommands: [
       {
         name: 'generate',
-        description: 'シェル用の補完スクリプトを生成（標準出力へ出力）',
+        description: 'シェルの補完スクリプトを生成して標準出力に書き出す',
         acceptsPositional: true,
         positionalType: 'shell',
         positionals: [{ name: 'shell', type: 'shell', optional: true }],
@@ -705,7 +705,7 @@ export const COMMAND_REGISTRY: CommandDefinition[] = [
         flags: [
           {
             name: 'verbose',
-            description: 'インストールの詳細出力を表示',
+            description: 'インストールの詳細を表示',
           },
         ],
       },
@@ -843,7 +843,7 @@ export const COMMAND_REGISTRY: CommandDefinition[] = [
     subcommands: [
       {
         name: 'which',
-        description: 'スキーマの解決元を表示',
+        description: 'スキーマの読み込み元を表示',
         acceptsPositional: true,
         positionalType: 'schema-name',
         positionals: [{ name: 'name', type: 'schema-name', optional: true }],
@@ -851,7 +851,7 @@ export const COMMAND_REGISTRY: CommandDefinition[] = [
           COMMON_FLAGS.json,
           {
             name: 'all',
-            description: 'すべてのスキーマを解決元付きで一覧表示',
+            description: 'すべてのスキーマと読み込み元を一覧表示',
           },
         ],
       },
@@ -888,7 +888,7 @@ export const COMMAND_REGISTRY: CommandDefinition[] = [
       },
       {
         name: 'init',
-        description: '新しいプロジェクトローカルスキーマを作成',
+        description: 'プロジェクト専用のスキーマを作成',
         acceptsPositional: true,
         positionals: [{ name: 'name' }],
         flags: [

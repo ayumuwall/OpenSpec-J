@@ -17,7 +17,7 @@ OpenSpec には 3 つのカスタマイズレベルがあります。
 - **Set a default schema** - Skip `--schema` on every command
 - **Inject project context** - AI sees your tech stack, conventions, etc.
 - **Add per-artifact rules** - Custom rules for specific artifacts
-- **Add per-operation guidance** - Advisory preferences for apply and archive work
+- **操作ごとに指針を追加する** - 適用時やアーカイブ時に参考にする方針を指定します
 - **統合の選択を記録** - 例: [GitHub Copilot クラウドコーディングエージェント](supported-tools.md#github-copilot-cloud-coding-agent)のオプトイン
 
 - **デフォルトスキーマを設定** — 各コマンドでの `--schema` 指定を省略
@@ -106,7 +106,7 @@ openspec new change my-feature
 
 **操作別ガイダンス:**
 
-`operations.apply.guidance` と `operations.archive.guidance` は、エージェントが各操作をどのように進めるかを示す任意の助言配列です。`rules` とは別で、操作ガイダンスはアーティファクト内容を制約せず、アーティファクトルールが操作ガイダンスとして扱われることもありません。
+`operations.apply.guidance` と `operations.archive.guidance` は、エージェントが各操作をどのように進めるかを示す任意で指定できる指針の配列です。`rules` とは別で、操作ガイダンスはアーティファクト内容を制約せず、アーティファクトルールが操作ガイダンスとして扱われることもありません。
 
 applyとarchiveは実行時に次の入力を取得します。
 

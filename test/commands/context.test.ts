@@ -129,7 +129,7 @@ describe('openspec context (4.1)', () => {
       'schema: spec-driven\nreferences:\n  - team-context\n'
     );
     const human = await runCLI(['context', '--store', 'team-context'], { cwd: tempDir, env });
-    expect(human.stdout).toContain('宣言済み参照はすべてこのルートに解決されます');
+    expect(human.stdout).toContain('設定された参照先はすべてこのルートです');
     expect(human.stdout).not.toContain('参照は宣言されていません');
   });
 

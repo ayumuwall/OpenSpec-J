@@ -28,7 +28,7 @@ export function registerStoreCommand(program: Command): void {
     .option('--path <path>', 'ストアを配置するフォルダー（例: ~/openspec/<id>）')
     .option('--init-git', 'Git リポジトリを初期化し、初回コミットを作成（デフォルト）')
     .option('--no-init-git', 'すべての Git 操作を省略（init も初回コミットも行いません）')
-    .option('--remote <url>', 'store.yaml に記録する正規 clone 元')
+    .option('--remote <url>', 'store.yaml に記録する正式なクローン元の URL')
     .option('--json', 'JSON として出力')
     .action(async (id: string | undefined, options: StoreSetupOptions) => {
       const storeCommand = await loadStoreCommand();
@@ -39,7 +39,7 @@ export function registerStoreCommand(program: Command): void {
     .command('register [path]')
     .description('既存のローカルストアを登録')
     .option('--id <id>', 'ストア ID（デフォルトはメタデータまたはフォルダー名）')
-    .option('--yes', '正常な OpenSpec ルートにストア識別メタデータを作成することを確認')
+    .option('--yes', '正常な OpenSpec ルートにストア識別用のメタデータを作成することに同意')
     .option('--json', 'JSON として出力')
     .action(async (inputPath: string | undefined, options: StoreRegisterOptions) => {
       const storeCommand = await loadStoreCommand();

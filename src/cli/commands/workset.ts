@@ -72,7 +72,7 @@ export function registerWorksetCommand(program: Command): void {
   workset
     .command('remove <name>')
     .description('保存済みワークセットを削除（メンバーフォルダーは削除しません）')
-    .option('--yes', '非対話で削除を確認')
+    .option('--yes', '確認を求めずに削除')
     .option('--json', 'JSON として出力')
     .action(async (name: string, _options: WorksetRemoveOptions, command: Command) => {
       const worksetCommand = await loadWorksetCommand();

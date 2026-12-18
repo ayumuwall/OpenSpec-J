@@ -1130,7 +1130,7 @@ describe('store command', { timeout: 30_000 }, () => {
     expect(conflict.exitCode).toBe(1);
     const conflictStatus = parseJson(conflict).status[0];
     expect(conflictStatus.code).toBe('store_id_conflict');
-    expect(conflictStatus.message).toContain('ストア ID ごとに 1 つの checkout');
+    expect(conflictStatus.message).toContain('1 つのストア ID に登録できるチェックアウトは 1 つだけです');
     expect(conflictStatus.message).toContain(expectedExistingPath(original));
     expect(conflictStatus.fix).toContain('openspec store unregister team-context');
     expect(conflictStatus.fix).not.toContain('別のストア ID');
@@ -1145,7 +1145,7 @@ describe('store command', { timeout: 30_000 }, () => {
     expect(mismatchRegistered.exitCode).toBe(1);
     const mismatchRegisteredStatus = parseJson(mismatchRegistered).status[0];
     expect(mismatchRegisteredStatus.code).toBe('store_metadata_id_mismatch');
-    expect(mismatchRegisteredStatus.fix).toContain('ストア ID ごとに 1 つの checkout');
+    expect(mismatchRegisteredStatus.fix).toContain('1 つのストア ID に登録できるチェックアウトは 1 つだけです');
     expect(mismatchRegisteredStatus.fix).toContain('unregister team-context');
     expect(mismatchRegisteredStatus.fix).not.toContain('--id team-context を使うか');
 

@@ -204,7 +204,7 @@ function assertValidStoreIds(ids: string[], label: string): void {
     if (!isKebabId(id)) {
       throw invalidStoreStateError(
         label,
-        `'${id}': ${KEBAB_ID_DESCRIPTION}`
+        `'${id}'${KEBAB_ID_DESCRIPTION}`
       );
     }
   }

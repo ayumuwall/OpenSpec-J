@@ -163,7 +163,7 @@ function printHumanHealth(health: RelationshipHealth, declaredReferenceCount: nu
   // the index, so an emptied-by-omission list gets its own line.
   const referencesEmptyLine =
     health.references.length === 0 && declaredReferenceCount > 0
-      ? '(宣言済み参照はすべてこのルートに解決されます)'
+      ? '(設定された参照先はすべてこのルートです)'
       : '(宣言なし)';
   printEntrySection(
     '参照',

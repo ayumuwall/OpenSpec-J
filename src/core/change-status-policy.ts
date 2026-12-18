@@ -78,7 +78,7 @@ function editScope(input: ActionContextInput): Pick<ActionContext, 'allowedEditR
   if (!input.store) {
     return {
       allowedEditRoots: [input.projectRoot],
-      constraints: ['リポジトリ内の変更アーティファクトと実装編集は、このプロジェクト内に限定されます。'],
+      constraints: ['変更のアーティファクトも実装も、このプロジェクト内でのみ編集してください。'],
     };
   }
 
@@ -88,7 +88,7 @@ function editScope(input: ActionContextInput): Pick<ActionContext, 'allowedEditR
     return {
       allowedEditRoots: [implementationRoot, input.projectRoot],
       constraints: [
-        `${planning} 実装の編集は、このストアを宣言する現在のパス上のプロジェクト ${implementationRoot} で行います。他のリポジトリを編集する前に、ユーザーへ確認してください。`,
+        `${planning} 実装を編集するのは、現在のパスでこのストアを指定しているプロジェクト ${implementationRoot} です。他のリポジトリを編集する前に、ユーザーに確認してください。`,
       ],
     };
   }
@@ -96,7 +96,7 @@ function editScope(input: ActionContextInput): Pick<ActionContext, 'allowedEditR
   return {
     allowedEditRoots: [input.projectRoot],
     constraints: [
-      `${planning} OpenSpec は、この変更を実装するリポジトリを特定できませんでした。編集するリポジトリをユーザーに確認し、そこで実装を編集してください。`,
+      `${planning} OpenSpec は、この変更を実装するリポジトリを特定できませんでした。どのリポジトリを編集するかユーザーに確認し、そこで実装してください。`,
     ],
   };
 }

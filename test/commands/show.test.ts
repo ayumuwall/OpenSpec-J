@@ -82,7 +82,7 @@ describe('top-level show command', () => {
       { encoding: 'utf-8', cwd: testDir }
     );
     expect(res.status).toBe(0);
-    expect(res.stderr).toContain('change には無効なフラグを無視します: scenarios');
+    expect(res.stderr).toContain('change では次のフラグを使用できないため無視します: scenarios');
   });
 
   it('auto-detects spec id and supports spec-only flags', () => {
@@ -115,7 +115,7 @@ describe('top-level show command', () => {
       expect(err).toBeDefined();
       expect(err.status).not.toBe(0);
       const stderr = err.stderr.toString();
-      expect(stderr).toContain('あいまいです');
+      expect(stderr).toContain('変更と仕様の両方に一致します');
       expect(stderr).toContain('--type change|spec');
     } finally {
       process.chdir(originalCwd);

@@ -43,7 +43,7 @@ export const ProjectConfigSchema = z.object({
   context: z
     .string()
     .optional()
-    .describe('全アーティファクト指示へ注入するプロジェクトコンテキスト'),
+    .describe('各アーティファクトの作成指示に含めるプロジェクトコンテキスト'),
 
   // Optional: per-artifact rules (additive to schema's built-in guidance)
   rules: z
@@ -645,8 +645,8 @@ export function validateConfigRules(
     if (!validArtifactIds.has(artifactId)) {
       const validIds = Array.from(validArtifactIds).sort().join(', ');
       warnings.push(
-        `rules 内の不明なアーティファクトID: "${artifactId}". ` +
-          `利用可能なすべてのスキーマに一致するアーティファクトがありません。既知のアーティファクトID: ${validIds}`
+        `rules 内の不明なアーティファクト ID: "${artifactId}"。` +
+          `利用できるスキーマのいずれにも該当するアーティファクトがありません。既知のアーティファクト ID: ${validIds}`
       );
     }
   }

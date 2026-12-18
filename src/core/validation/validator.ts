@@ -795,7 +795,7 @@ export class Validator {
           `MODIFIED "${block.name}" に、現在の仕様に残っているシナリオがありません: ` +
           `${diff.missing.map(name => `"${name}"`).join(', ')}。` +
           `${describeScenarioBalance(diff)}` +
-          '省略されたシナリオを MODIFIED ブロックへコピーしてください（MODIFIED 要件はブロック全体を置き換えるため、アーカイブはシナリオを失う変更を拒否します）。',
+          '省略されたシナリオを MODIFIED ブロックへコピーしてください。MODIFIED は要件のブロック全体を置き換えるため、シナリオが失われる場合はアーカイブできません。',
       });
     }
     return issues;

@@ -1,17 +1,17 @@
 # OpenSpec エージェント契約
 
-`openspec` CLI の機械可読サーフェス。`src/` に対して検証済み (capstone Audit、2026 年 6 月 11 日)。以下のすべての形状は、出力コードから文書化されています。
+ここでは、`openspec` CLI の出力をプログラムから利用する際の仕様を説明します。各出力形式は、実際に出力を生成する `src/` のコードに基づいています（2026 年 6 月 11 日の最終監査で確認済み）。
 
 ## 1. 一般的な規則
 
-- **呼び出しごとに 1 つの JSON ドキュメント。** `--json` モードでは、stdout は 1 つの JSON ドキュメント (2 つのスペースをきれいに出力) を保持します。人間の散文、スピナー、およびストアのバナーは標準エラー出力に送られます。
-- **ストア バナー。** 人間モードでは、ストアで選択されたルートは `Using OpenSpec root: <id> (<path>)` を標準エラー出力に出力します。 JSON モードでは決して印刷されません。
-- **キーのケーシングはサーフェスに依存します** (既知の不一致を参照): ストア/ドクター/コンテキストのペイロードは `snake_case` を使用します。ワークフロー ペイロード (`status`、`instructions`、`new change`、`validate`、`list`) は、常に `camelCase` を使用する埋め込み `root` オブジェクトを除き、`store_id` を使用します。
-- **ほとんどのペイロードでは、オプションのキーは null ではなく省略されます** (例: `root.store_id`、`member.path`)。明示的な `null` を使用する例外は、シェイプごとに呼び出されます (ストア ドクター `git.*`、失敗ペイロード)。
+- **呼び出し 1 回につき JSON 文書は 1 つです。** `--json` モードの標準出力には、スペース 2 文字でインデントした JSON 文書が 1 つだけ出力されます。利用者向けのメッセージ、進捗表示、ストアの案内には標準エラー出力を使います。
+- **ストアの案内。** テキストモードでは、ストアを使ってルートを選択すると、標準エラー出力に `Using OpenSpec root: <id> (<path>)` と表示されます。JSON モードではこの案内は表示されません。
+- **キーの命名規則はコマンドによって異なります**（「既知の不一致」を参照）。store、doctor、context の出力には `snake_case` を使います。ワークフロー関連のコマンド（`status`、`instructions`、`new change`、`validate`、`list`）の出力には `camelCase` を使いますが、出力に含まれる `root` オブジェクトのストア ID は常に `store_id` です。
+- **任意のキーは、値がなければ通常は省略します**（例：`root.store_id`、`member.path`）。例外として `null` を明示する場合は、各出力形式の説明に記載しています（store doctor の `git.*` や失敗時の出力など）。
 
 ## 2. 診断エンベロープ
 
-1 つのエンベロープ形状は、すべての機械可読診断 (`StoreDiagnostic`) で共有されます。
+プログラムから読み取れる診断情報（`StoreDiagnostic`）は、すべて次の共通形式で出力されます。
 
 ```json
 {
@@ -23,17 +23,17 @@
 }
 ```
 
-診断は 2 つの位置に表示されます。正常性所見の **ステータス配列** (最上位またはエントリごとの `status: StoreDiagnostic[]`)、およびコマンド失敗時に単一要素の `status` 配列に変換された **スローされたエラー**です。
+診断情報の出力方法は 2 通りです。状態の確認結果は、最上位または各項目の **ステータス配列**（`status: StoreDiagnostic[]`）に格納されます。コマンドが失敗した場合は、**発生した例外** が要素 1 件の `status` 配列に変換されます。
 
 ## 3. ルートの選択と `RootOutput`
 
 ルートを解決するすべてのコマンド（`list`、`show`、`validate`、`status`、`instructions`、`instructions apply`、`instructions archive`、`new change`、`archive`、`doctor`、`context`、`schemas`）は、同じ優先順位で1つの OpenSpec ルートを解決します:
 
 1. `--store <id>` → 登録ストアのルート (`source: "store"`)。
-2. それ以外の場合、`openspec/` を持つ最も近い祖先: 計画形状 → `source: "nearest"` (`store:` ポインターは無視され、stderr 警告が表示されます)。有効な `store:` ポインターを持つ構成専用ディレクトリ → そのストア、`source: "declared"`。
-3. 最も近いルートがなく、グローバルな `defaultStore` が設定済み（`openspec config set defaultStore <id>`）→ そのstore、`source: "global_default"`。古いIDの場合はstore由来のエラーとなり、`fix` に `openspec config unset defaultStore` が示されます。
-4. 最も近いルートもデフォルトもなく、登録storeが存在する → エラー `no_root_with_registered_stores`。
-5. ルート、デフォルト、store がない場合: コマンドは cwd を `source: "implicit"` として扱うことがあります。ただし `doctor`、`context`、`list`、一括 `validate` は `no_openspec_root` で失敗します。`list` は `openspec/project.md` があるレガシープロジェクトに限り、暗黙のフォールバックを維持します。
+2. それ以外の場合は、現在のディレクトリから上位へたどり、最初に見つかった `openspec/` を調べます。計画用のディレクトリ構成があれば `source: "nearest"` となり、`store:` の指定は無視され、標準エラー出力に警告が表示されます。設定ファイルだけがあり、有効な `store:` の指定があれば、そのストアを使います（`source: "declared"`）。
+3. 最も近いルートがなく、グローバルな `defaultStore` が設定済み（`openspec config set defaultStore <id>`）→ そのストア、`source: "global_default"`。古いIDの場合はstore由来のエラーとなり、`fix` に `openspec config unset defaultStore` が示されます。
+4. 最も近いルートもデフォルトもなく、登録済みのストアが存在する → エラー `no_root_with_registered_stores`。
+5. ルート、デフォルト、ストアがない場合: コマンドは cwd を `source: "implicit"` として扱うことがあります。ただし `doctor`、`context`、`list`、一括 `validate` は `no_openspec_root` で失敗します。`list` は `openspec/project.md` があるレガシープロジェクトに限り、暗黙のフォールバックを維持します。
 
 成功した JSON ペイロードには通常ルートが含まれます。ただし、成功した `schemas --json` は
 §4.13 で文書化した互換性のため、意図的に素の配列のままとします:
@@ -42,9 +42,9 @@
 "root": { "path": "/abs/path", "source": "store" | "declared" | "global_default" | "nearest" | "implicit", "store_id": "id (only when store-selected)" }
 ```
 
-**ルート障害コントラクト**: JSON モードでは、解決障害が発生すると `{ ...commandNullShape, "status": [diagnostic] }` が標準出力に出力され、1 が終了します。
+**ルートを特定できなかった場合**：JSON モードでは `{ ...commandNullShape, "status": [diagnostic] }` を標準出力に書き出し、終了コード 1 を返します。
 
-## 4. コマンド JSON 形状
+## 4. コマンドごとの JSON 出力形式
 
 ### 4.1 `list --json`
 `{ "changes": [ { "name", "completedTasks", "totalTasks", "lastModified", "status": "no-tasks"|"complete"|"in-progress", "nested"?: ["<area>/<name>", ...] } ], "warnings"?: [ { "code", "name", "nested", "message" } ], "root": RootOutput }` — ここでは、変更ごとの `status` が文字列列挙型であることに注意してください。 `--specs`: `{ "specs": [ { "id", "requirementCount" } ], "root" }`。
@@ -55,12 +55,12 @@
 変更: `{ "id", "title", "deltaCount", "deltas": [...], "root" }`。仕様：`{ "id", "title", "overview", "requirementCount", "requirements": [...], "metadata": { "version", "format", "sourcePath"? }, "root" }`。 仕様、または変更の差分に含まれる `requirement` / `requirements` の要件は、`{ "name", "text", "scenarios": [ { "name", "rawText" } ] }` です。要件の `name` は見出しから `Requirement:` と末尾の `#` の並びを除いた文字列で、archive が MODIFIED / REMOVED / RENAMED を照合する正確な名前です。シナリオの `name` はレベル4の見出しから `Scenario:` と末尾の `#` の並びを除いた文字列で、MODIFIED のシナリオ欠落検査が比較する名前です。
 
 ### 4.3 `validate --json`
-`{ "items": [ { "id", "type": "change"|"spec", "valid", "issues": [ { "level", "path", "message", "line"?, "column"? } ], "durationMs" } ], "summary": { "totals": {items,passed,failed}, "byType": {...} }, "version": "1.0", "root" }`。いずれかの項目が失敗した場合は 1 を終了します。
+`{ "items": [ { "id", "type": "change"|"spec", "valid", "issues": [ { "level", "path", "message", "line"?, "column"? } ], "durationMs" } ], "summary": { "totals": {items,passed,failed}, "byType": {...} }, "version": "1.0", "root" }`。いずれかの項目が失敗した場合は 終了コード 1 を返します。
 
 ### 4.4 `status --json`
 `{ "changeName", "schemaName", "planningHome"?: { "kind", "root", "changesDir", "defaultSchema" }, "changeRoot", "artifactPaths": { "<id>": {outputPath, resolvedOutputPath, existingOutputPaths} }, "nextSteps": ["..."], "actionContext": { "mode": "repo-local", "sourceOfTruth": "repo", "planningArtifacts", "linkedContext", "allowedEditRoots", "requiresAffectedAreaSelection", "constraints" }, "isPlanningComplete", "isComplete", "applyRequires", "artifacts": [ {id, outputPath, status: "done"|"skipped"|"ready"|"blocked", requires, missingDeps?} ], "root" }`。ストアが選択された場合、現在のパス上の最も近いプロジェクトが設定のみのルートで、その `store:` ポインターが選択されたストアを指すとき、`allowedEditRoots` は `[<declaring project>, <store>]` です。それ以外（グローバルの `defaultStore` を含む）は `[<store>]` となり、編集対象のリポジトリを確認するよう制約でエージェントに指示します。OpenSpec はストアのタスクを各リポジトリへ割り振りません。宣言元のプロジェクトは現在のプロジェクトであり、変更が触れるすべてのリポジトリではありません。`isPlanningComplete` は、スキップされていないすべての計画アーティファクトが存在することを示します。スキップ済みアーティファクトは作成せずに充足済みとして扱います。実装タスクが完了したことを意味するものではありません。`isComplete` は同じ値を持つ互換性エイリアスとして維持されます。各アーティファクトの `requires` は直接依存する ID です（すべての status に含まれるため、アーティファクトが `done` であっても推移的な必須セットを算出できます）。`missingDeps` は `blocked` の場合だけ現れます。`artifacts` 配列は依存順です。同時に ready になったアーティファクトは、アルファベット順ではなくスキーマの `artifacts:` 宣言順で並びます。そのため最初の `ready` エントリが次に書き込むアーティファクトであり、`missingDeps` も同じ順序を使います。`"skipped"` は、`.openspec.yaml` が `skip_specs: true` を宣言した変更で、`generates` パスが `specs/` 配下のアーティファクトを示します。依存関係は充足しますが、作成してはいけません。アクティブな変更がない場合は `{ "changes": [], "message", "root" }`、終了コード0です。
 
-`--all`はバッチ処理用で、`--change`とは同時に指定できません。併用した場合は、`{ "changes": [], "root": null, "status": [d] }`という null 形状を伴うエラーになります。出力は変更名順の`{ "changes": [ <per-change status object, no per-change root>, ... ], "root" }`です。変更提案の読み込みに失敗した場合は、その位置に`{ "changeName", "status": [d] }`を追加します。処理は続行して完全なエンベロープを維持し、テキストモードと JSON モードのどちらでも終了コード1を返します。無効な`--schema`を指定すると、変更提案が1件もない場合でも、呼び出し全体が null 形状を伴って失敗します。
+`--all`はバッチ処理用で、`--change`とは同時に指定できません。併用した場合は、`{ "changes": [], "root": null, "status": [d] }` という形式でエラーが返ります。出力は変更名順の`{ "changes": [ <per-change status object, no per-change root>, ... ], "root" }`です。変更提案の読み込みに失敗した場合は、その位置に`{ "changeName", "status": [d] }`を追加します。残りの処理を続け、全件分の結果を出力します。テキストモードと JSON モードのどちらでも終了コード1を返します。無効な`--schema`を指定すると、変更提案が1件もない場合でも、呼び出し全体が失敗し、上記のエラー形式で結果が返ります。
 
 ### 4.5 `instructions <artifact> --json`
 `{ "changeName", "artifactId", "schemaName", "changeDir", "planningHome"?, "outputPath", "resolvedOutputPath", "existingOutputPaths", "description", "instruction"?, "context"?, "rules"?, "references"?: ReferenceIndexEntry[], "skipped"?, "warning"?, "template", "dependencies": [{id,done,path,description,skipped?}], "unlocks", "root" }`。`unlocks` は、このアーティファクトによりreadyになるものをスキーマ宣言順で示します。変更が `skip_specs: true` を宣言し、このアーティファクトがスキップされる場合は `"warning"` とともに `"skipped": true` が現れます。ファイルを作成してはいけません。`skipped: true` の依存項目はファイルなしで充足済みなので、パスを読まないでください。
@@ -90,25 +90,25 @@
 - **`archive_error`**：汎用の診断からは、ファイルが変更されたか判別できません。再実行前に変更、アーカイブ、影響する仕様を確認してください。
 
 ### 4.10 `doctor --json`
-`{ "root": { "path", "source", "store_id"?, "healthy", "status": [] }, "store": { "id", "metadata": {present,valid,remote?}, "origin_url"?, "drift"?: {ahead,behind}, "status": [] } | null, "references": [...], "status": [] }`. `drift` (present only for a git-backed store checkout that has an upstream tracking ref) is ahead/behind counts against the last-fetched upstream, not the live remote. Health findings of any severity exit 0. Failure payload: `{ "root": null, "store": null, "references": [], "status": [d] }`, exit 1.
+`{ "root": { "path", "source", "store_id"?, "healthy", "status": [] }, "store": { "id", "metadata": {present,valid,remote?}, "origin_url"?, "drift"?: {ahead,behind}, "status": [] } | null, "references": [...], "status": [] }`。`drift` は、Git で管理するストアのチェックアウトに追跡先が設定されている場合にのみ出力されます。最後にフェッチした時点の追跡先と比べて何コミット進んでいるか、遅れているかを示します。リモートの最新状態は取得しません。診断結果の重大度にかかわらず終了コードは 0 です。コマンドが失敗した場合の出力は `{ "root": null, "store": null, "references": [], "status": [d] }` で、終了コードは 1 です。
 
 ### 4.11 `context --json`
-`{ "root": { "path", "source", "store_id"?, "role": "openspec_root" }, "members": [ { "role": "referenced_store", "id", "path"?, "remote"?, "fetch"?, "status": [] } ], "status": [] }`。AVAILABLEはパスが存在しstatusが空の状態です。`--code-workspace <path>` は利用可能な参照storeだけを使い、`ref:` 接頭辞付きで `{folders:[{name,path}]}` を書き込みます。JSONモードでは表示前に書き込むため、失敗時もstdoutには文書が1つだけ出力されます。失敗: `{ "root": null, "members": [], "status": [d] }`、終了1。
+`{ "root": { "path", "source", "store_id"?, "role": "openspec_root" }, "members": [ { "role": "referenced_store", "id", "path"?, "remote"?, "fetch"?, "status": [] } ], "status": [] }`。パスが存在し、status が空の場合は AVAILABLE（利用可能）です。`--code-workspace <path>` は利用可能な参照先ストアだけを使い、`ref:` 接頭辞付きで `{folders:[{name,path}]}` を書き込みます。JSON モードでは結果を表示する前にファイルを書き込むため、失敗しても標準出力に出る JSON 文書は 1 つだけです。失敗: `{ "root": null, "members": [], "status": [d] }`、終了1。
 
 ### 4.12 `store ... --json`
-setup/register: `{ "store": {id, root, metadata_path?}, "registry": {path, registered, already_registered}, "git": {is_repository, initialized, committed}, "created_files": [], "status": [] }`。unregister/remove: `{ "store", "registry": {path, removed}, "files": {deleted, deleted_path, left_on_disk}, "status": [] }`。list: `{ "stores": [{id, root}], "status": [] }`。doctor: `{ "stores": [ { id, root, metadata_path?, openspec_root: {...healthy, status}, metadata: {present, valid, id?, remote}, git: {is_repository, has_commits, has_uncommitted_changes, has_remote, origin_url}, status } ], "status": [] }`（`null`は不明・未検査）。正常性の所見は終了0、失敗は対応するnull形状で終了1、プロンプトのキャンセルは130です。
+setup/register: `{ "store": {id, root, metadata_path?}, "registry": {path, registered, already_registered}, "git": {is_repository, initialized, committed}, "created_files": [], "status": [] }`。unregister/remove: `{ "store", "registry": {path, removed}, "files": {deleted, deleted_path, left_on_disk}, "status": [] }`。list: `{ "stores": [{id, root}], "status": [] }`。doctor: `{ "stores": [ { id, root, metadata_path?, openspec_root: {...healthy, status}, metadata: {present, valid, id?, remote}, git: {is_repository, has_commits, has_uncommitted_changes, has_remote, origin_url}, status } ], "status": [] }`（`null`は不明・未検査）。状態の確認結果を返した場合の終了コードは 0 です。失敗時には該当する値を null として終了コード 1 を返します。プロンプトでキャンセルした場合は 130 です。
 
 ### 4.13 `schemas --json` / `templates --json`
 `schemas`: 成功時は素の配列 `[ {name, description, artifacts, source} ]` のままです。正規のルート選択優先順位で解決し、`--store <id>` を受け付けます。ルート選択に失敗した場合: `{ "schemas": [], "root": null, "status": [d] }`、終了コード1。`templates`: キー付きオブジェクト `{ "<artifactId>": {path, source} }`。引き続き cwd ベースであり、root/status キーはありません。
 
-## 5. 終了コードコントラクト
+## 5. 終了コードの仕様
 
 | 状況 | 終了 | 標準出力 |
 |---|---|---|
-| 成功（doctor / context / store doctor の健全性所見を含む） | 0 | ペイロード |
-| `--json` モードでのコマンドの失敗 | 1 | `status: [d]` とコマンドの null 形状を持つ 1 つの JSON ドキュメント |
+| 成功（doctor / context / store doctor の状態の確認結果を含む） | 0 | ペイロード |
+| `--json` モードでのコマンドの失敗 | 1 | `status: [d]` とコマンドごとに定めた失敗時の値を含む JSON 文書 1 つ |
 | 失敗した項目のある `validate` | 1 | 完全なレポート |
-| 即時キャンセル（`store` グループ、ヒューマンモード） | 130 | 標準エラー出力のみ |
+| 確認プロンプトでのキャンセル（`store` グループ、テキストモード） | 130 | 標準エラー出力のみ |
 
 ## 6. 診断コードカタログ
 
@@ -144,13 +144,13 @@ setup/register: `{ "store": {id, root, metadata_path?}, "registry": {path, regis
 
 ## 既知の不一致
 
-キャップストーン監査によって記録されます。公開キーの名前変更は、このリリース以降の製品決定が延期されます。
+最終監査で以下の不一致が見つかりました。公開済みのキー名を変更するかどうかは、今回のリリース後に判断します。
 
-1. ~~`--json` モードでは、一部の失敗パスが JSON ドキュメントを出さず、標準エラー出力だけを返していました。~~ キャップストーンのガントレットで修正済みです。`show` / `validate` の不明・曖昧な項目は `{status:[{code: unknown_item | ambiguous_item, ...}]}` を出力します。`instructions` / `list` / `show` / `validate` / `status` ルートのエラーは、JSON 対応の失敗ヘルパー（コマンドごとの null 形状 + `status`）を経由します。`store <unknown subcommand> --json` は `{status:[{code: unknown_store_subcommand}]}` を出力します。`list` は、解決失敗時も `{changes|specs: [], root: null}` の null 形状を維持します。
-2. `store_root_missing` は 2 つの重大度 (削除時の警告、ストア ドクターのエラー) で出力されます。これはコンテキストに依存しており、上記で説明しています。
-3.snake_case (ストア ファミリー) と CamelCase (ワークフロー ファミリー) のキー ケーシング。 `root.store_id` はどこでもスネークケースです。
-4. src には 4 つの並列エンベロープ型宣言が存在します。アーカイブ診断には `target` が含まれることはありません。
+1. ~~`--json` モードでは、一部の失敗パスが JSON ドキュメントを出さず、標準エラー出力だけを返していました。~~ 最終監査時の一連のテストで修正済みです。`show` / `validate` の不明・曖昧な項目は `{status:[{code: unknown_item | ambiguous_item, ...}]}` を出力します。`instructions` / `list` / `show` / `validate` / `status` ルートのエラーは、JSON 対応の失敗ヘルパー（コマンドごとの null 形状 + `status`）を経由します。`store <unknown subcommand> --json` は `{status:[{code: unknown_store_subcommand}]}` を出力します。`list` は、解決失敗時も `{changes|specs: [], root: null}` の null 形状を維持します。
+2. `store_root_missing` の重大度は、上記のとおり状況によって異なります。削除時は警告、store doctor ではエラーです。
+3. キーの表記はストア関連では snake_case、ワークフロー関連では camelCase です。`root.store_id` はすべてのコマンドで snake_case です。
+4. src には共通の出力形式を定義する型宣言が 4 つあります。アーカイブの診断情報には `target` が含まれません。
 5. `list --json` は、変更ごとに `status` キーを文字列列挙として再利用します。
 6. `validate` 出力だけが `version` フィールドを含みます。
 7. `templates` はルート選択を無視します（cwd ベース、`--store` なし）。
-8. 非推奨の名詞形式 (`change`/`spec` サブコマンド) は、`root`/`status` なしでエンベロープされていないペイロードを出力します。
+8. 非推奨の名詞形式 (`change`/`spec` サブコマンド) は、`root`/`status` なしでデータを共通形式で包まずに直接出力します。

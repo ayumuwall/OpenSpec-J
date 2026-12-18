@@ -1086,7 +1086,7 @@ export async function retireSpec(
     }
     if (!inside) {
       throw new Error(
-        `機能 '${update.id}' を廃止できません: ${update.target} は ${mainSpecsDir} の外部へ解決されます。` +
+        `機能 '${update.id}' を廃止できません: ${update.target} は ${mainSpecsDir} の外部を指しています。` +
           `外部ファイルを手動で削除するか、シンボリックリンクを置き換えてから再実行してください。`
       );
     }

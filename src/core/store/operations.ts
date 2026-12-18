@@ -231,22 +231,22 @@ function assertNotConfigOnlyPointerRoot(storeRoot: string): void {
 
   if (pointer.malformed) {
     throw new StoreError(
-      `The store declaration in ${pointer.filePath} is invalid (${storePointerProblem(pointer.malformed)}).`,
+      `${pointer.filePath} のストア指定が不正です（${storePointerProblem(pointer.malformed)}）。`,
       'invalid_store_pointer',
       {
         target: 'store.pointer',
-        fix: `Fix or remove the store: line in ${pointer.filePath} before registering this path as a store.`,
+        fix: `このパスをストアとして登録する前に、${pointer.filePath} の store: 行を修正または削除してください。`,
       }
     );
   }
 
   if (pointer.value !== undefined) {
     throw new StoreError(
-      `このリポジトリの planning はストア '${pointer.value}' に外部化されています (${pointer.filePath})。このリポジトリ自体はストアルートではありません。`,
+      `このリポジトリの計画は外部ストア '${pointer.value}' で管理されています (${pointer.filePath})。このリポジトリ自体はストアルートではありません。`,
       'store_root_pointer_declared',
       {
         target: 'store.pointer',
-        fix: '宣言されたストアの checkout を登録するか、このリポジトリをローカルストアルートに変換するには先に store: 行を削除してください。',
+        fix: '参照先のストアのチェックアウトを登録してください。このリポジトリをローカルストアのルートにする場合は、先に store: 行を削除してください。',
       }
     );
   }
@@ -322,11 +322,11 @@ async function assertSetupPathIsNotNestedInGitRepo(
   if (!containingGitRoot) return;
 
   throw new StoreError(
-    `Store setup path is inside another Git repository: ${containingGitRoot}`,
+    `ストアの作成先が別の Git リポジトリ内にあります: ${containingGitRoot}`,
     'store_setup_inside_git_repo',
     {
       target: 'store.root',
-      fix: 'Choose a path outside that Git repository.',
+      fix: 'その Git リポジトリの外にあるパスを指定してください。',
     }
   );
 }
@@ -345,7 +345,7 @@ function resolveSetupRoot(id: string, inputPath: string | undefined): string {
   // A store is a repo the user places; setup never silently picks app data.
   if (inputPath === undefined || inputPath.trim().length === 0) {
     throw new StoreError(
-      'Pass --path with the folder where this store should live.',
+      'ストアを配置するフォルダーを --path で指定してください。',
       'store_setup_path_required',
       {
         target: 'store.root',
@@ -359,7 +359,7 @@ function resolveSetupRoot(id: string, inputPath: string | undefined): string {
 
 function resolveRegisterRoot(inputPath: string | undefined): string {
   if (inputPath === undefined || inputPath.trim().length === 0) {
-    throw new StoreError('Pass a store path.', 'store_path_required', {
+    throw new StoreError('ストアのパスを指定してください。', 'store_path_required', {
       target: 'store.root',
       fix: 'openspec store register /path/to/store',
     });
@@ -429,11 +429,11 @@ function mutationPayload(
 
 function remoteRequiresHandEditError(id: string, storeRoot: string): StoreError {
   return new StoreError(
-    `Store '${id}' already has an identity file; --remote cannot change it.`,
+    `ストア '${id}' にはすでに識別情報ファイルがあり、--remote では変更できません。`,
     'store_remote_requires_hand_edit',
     {
       target: 'store.metadata',
-      fix: `Edit ${getStoreMetadataPath(storeRoot)} and commit it.`,
+      fix: `${getStoreMetadataPath(storeRoot)} を編集してコミットしてください。`,
     }
   );
 }
@@ -592,7 +592,7 @@ export async function setupPreparedStore(
   // longer describes reality - refuse and let a rerun re-prepare.
   if (kind === 'missing' && (await fs.access(storeRoot).then(() => true, () => false))) {
     throw new StoreError(
-      `The path ${storeRoot} was created while setup was waiting for confirmation.`,
+      `セットアップの確認を待っている間に ${storeRoot} が作成されました。`,
       'store_setup_path_changed',
       {
         target: 'store.root',
@@ -743,22 +743,22 @@ export async function registerExistingStore(
 
   if (kind === 'missing') {
     throw new StoreError(
-      `Store path does not exist: ${storeRoot}`,
+      `ストアのパスが見つかりません: ${storeRoot}`,
       'store_path_missing',
       {
         target: 'store.root',
-        fix: 'Clone or create the store folder before registering it.',
+        fix: '登録する前にストアをクローンするか、ストアのフォルダーを作成してください。',
       }
     );
   }
 
   if (kind !== 'directory') {
     throw new StoreError(
-      `Store path is not a directory: ${storeRoot}`,
+      `ストアのパスがディレクトリではありません: ${storeRoot}`,
       'store_path_not_directory',
       {
         target: 'store.root',
-        fix: 'Pass an existing store directory.',
+        fix: '既存のストアのディレクトリを指定してください。',
       }
     );
   }
@@ -773,7 +773,7 @@ export async function registerExistingStore(
       (await isGitRepositoryAtRoot(storeRoot)) &&
       (await gitHasCommits(storeRoot)) === false;
     const emptyCloneHint = isEmptyCloneSuspect
-      ? ' このフォルダーはコミットのない Git リポジトリです。clone の場合、clone 側にファイルが現れる前に origin 側のストアで初回コミットが必要です。'
+      ? ' このフォルダーはコミットのない Git リポジトリです。クローンしたリポジトリの場合、クローン元のストアで初回コミットを作成するまではファイルを取得できません。'
       : '';
 
     throw new StoreError(
@@ -782,8 +782,8 @@ export async function registerExistingStore(
       {
         target: 'openspec.root',
         fix: isEmptyCloneSuspect
-          ? 'これがストア clone の場合: origin 側のストアで commit / push し、この clone に pull してから register を再実行してください。'
-          : '新しいストアには openspec store setup を実行するか、openspec/ ファイルが存在する checkout を register に指定してください。',
+          ? 'ストアをクローンした場合は、クローン元のストアでコミットしてプッシュし、クローン先でプルしてから register を再実行してください。'
+          : '新しいストアを作成するには openspec store setup を実行してください。既存のストアを登録するには、openspec/ 配下にファイルがあるチェックアウトを register に指定してください。',
       }
     );
   }
@@ -805,7 +805,7 @@ export async function registerExistingStore(
       {
         target: 'store.id',
         fix: registeredElsewhere
-          ? `ストア ID ごとに 1 つの checkout がサポートされ、'${metadata.id}' は既に登録済みです。この checkout を登録するには、先に openspec store unregister ${metadata.id} を実行してください。`
+          ? `1 つのストア ID に登録できるチェックアウトは 1 つだけです。'${metadata.id}' は登録済みです。このチェックアウトに切り替えるには、先に openspec store unregister ${metadata.id} を実行してください。`
           : `--id ${metadata.id} を使うか、別のフォルダーを登録してください。`,
       }
     );
@@ -914,11 +914,11 @@ async function assertSafeToDeleteStoreRoot(storeRoot: string, id: string): Promi
 
   if (kind !== 'directory') {
     throw new StoreError(
-      `Store path is not a directory: ${storeRoot}`,
+      `ストアのパスがディレクトリではありません: ${storeRoot}`,
       'store_remove_path_not_directory',
       {
         target: 'store.root',
-        fix: 'Run "openspec store unregister <id>" if you only want to forget this local registry entry.',
+        fix: 'ローカルの登録だけを解除するには "openspec store unregister <id>" を実行してください。',
       }
     );
   }
@@ -926,22 +926,22 @@ async function assertSafeToDeleteStoreRoot(storeRoot: string, id: string): Promi
   const metadata = await readStoreMetadataForOperation(storeRoot);
   if (!metadata) {
     throw new StoreError(
-      'Store remove refuses to delete a folder without store metadata.',
+      'ストアのメタデータがないフォルダーは store remove で削除できません。',
       'store_remove_metadata_missing',
       {
         target: 'store.metadata',
-        fix: 'Run "openspec store unregister <id>" if you only want to forget this local registry entry.',
+        fix: 'ローカルの登録だけを解除するには "openspec store unregister <id>" を実行してください。',
       }
     );
   }
 
   if (metadata.id !== id) {
     throw new StoreError(
-      `Store metadata id '${metadata.id}' does not match requested id '${id}'.`,
+      `ストアのメタデータにある ID '${metadata.id}' と指定した ID '${id}' が一致しません。`,
       'store_metadata_id_mismatch',
       {
         target: 'store.metadata',
-        fix: 'Repair the registry or run store unregister instead of deleting this folder.',
+        fix: 'このフォルダーは削除せず、レジストリを修復するか store unregister を実行してください。',
       }
     );
   }
@@ -1011,7 +1011,7 @@ export async function removeStore(
     diagnostics.push(makeStoreDiagnostic(
       'warning',
       'store_root_missing',
-      'Store files were already missing.',
+      'ストアのファイルはすでにありませんでした。',
       {
         target: 'store.root',
       }
@@ -1024,10 +1024,10 @@ export async function removeStore(
       diagnostics.push(makeStoreDiagnostic(
         'warning',
         'store_files_left_on_disk',
-        `The registration was removed, but deleting ${removed.storeRoot} failed (${(error as Error).message}).`,
+        `登録は解除しましたが、${removed.storeRoot} の削除に失敗しました（${(error as Error).message}）。`,
         {
           target: 'store.root',
-          fix: `Delete the folder manually: ${removed.storeRoot}`,
+          fix: `次のフォルダーを手動で削除してください: ${removed.storeRoot}`,
         }
       ));
     }
@@ -1105,20 +1105,20 @@ async function inspectStore(entry: {
     diagnostics.push(makeStoreDiagnostic(
       'error',
       'store_root_missing',
-      'Store location does not exist.',
+      'ストアの場所が見つかりません。',
       {
         target: 'store.root',
-        fix: `Run openspec store register /path/to/${entry.id} --id ${entry.id}.`,
+        fix: `openspec store register /path/to/${entry.id} --id ${entry.id} を実行してください。`,
       }
     ));
   } else if (kind !== 'directory') {
     diagnostics.push(makeStoreDiagnostic(
       'error',
       'store_root_not_directory',
-      'Store location is not a directory.',
+      'ストアの場所がディレクトリではありません。',
       {
         target: 'store.root',
-        fix: 'Register a directory path for this store.',
+        fix: 'このストアにはディレクトリのパスを登録してください。',
       }
     ));
   } else {
@@ -1132,10 +1132,10 @@ async function inspectStore(entry: {
         diagnostics.push(makeStoreDiagnostic(
           'error',
           'store_metadata_missing',
-          'Store metadata is missing.',
+          'ストアのメタデータがありません。',
           {
             target: 'store.metadata',
-            fix: `Create ${metadataPath} or rerun store register.`,
+            fix: `${metadataPath} を作成するか store register を再実行してください。`,
           }
         ));
       } else if (parsed.id !== entry.id) {
@@ -1143,10 +1143,10 @@ async function inspectStore(entry: {
         diagnostics.push(makeStoreDiagnostic(
           'error',
           'store_metadata_id_mismatch',
-          `Store metadata id '${parsed.id}' does not match registry id '${entry.id}'.`,
+          `ストアのメタデータにある ID '${parsed.id}' とレジストリの ID '${entry.id}' が一致しません。`,
           {
             target: 'store.metadata',
-            fix: 'Repair the local registry or store metadata so the ids match.',
+            fix: 'ID が一致するようにローカルレジストリまたはストアのメタデータを修正してください。',
           }
         ));
       } else {
@@ -1187,10 +1187,10 @@ async function inspectStore(entry: {
         diagnostics.push(makeStoreDiagnostic(
           'warning',
           'store_git_no_commits',
-          'Git repository has no commits yet; clones of this store will be empty until an initial commit exists.',
+          'この Git リポジトリにはまだコミットがありません。初回コミットを作成するまでは、このストアをクローンしてもファイルを取得できません。',
           {
             target: 'store.git',
-            fix: 'Commit the store files, then push to share them.',
+            fix: 'ストアのファイルをコミットしてからプッシュして共有してください。',
           }
         ));
       } else if (git.hasCommits === true) {
@@ -1207,10 +1207,10 @@ async function inspectStore(entry: {
           diagnostics.push(makeStoreDiagnostic(
             'warning',
             'store_clone_fragile_directories',
-            `These directories contain no tracked files and will be lost in clones: ${fragileDirs.join(', ')}.`,
+            `次のディレクトリには Git が追跡するファイルがないため、クローン先には作成されません: ${fragileDirs.join(', ')}`,
             {
               target: 'store.git',
-              fix: `Track a file in each directory (for example ${DIRECTORY_ANCHOR_FILE_NAME}) and commit it.`,
+              fix: `各ディレクトリにあるファイル（例: ${DIRECTORY_ANCHOR_FILE_NAME}）を Git の追跡対象に加えてコミットしてください。`,
             }
           ));
         }
@@ -1235,9 +1235,9 @@ export async function doctorStores(id?: string): Promise<StoreDoctorResult> {
 
   if (!registry) {
     if (selectedId !== undefined) {
-      throw new StoreError(`Unknown store '${selectedId}'.`, 'store_not_found', {
+      throw new StoreError(`未登録のストア '${selectedId}' です。`, 'store_not_found', {
         target: 'store.id',
-        fix: 'Run openspec store list to see registered stores.',
+        fix: '登録済みのストアを確認するには openspec store list を実行してください。',
       });
     }
 
@@ -1250,9 +1250,9 @@ export async function doctorStores(id?: string): Promise<StoreDoctorResult> {
     : entries;
 
   if (selectedId && selected.length === 0) {
-    throw new StoreError(`Unknown store '${selectedId}'.`, 'store_not_found', {
+    throw new StoreError(`未登録のストア '${selectedId}' です。`, 'store_not_found', {
       target: 'store.id',
-      fix: 'Run openspec store list to see registered stores.',
+      fix: '登録済みのストアを確認するには openspec store list を実行してください。',
     });
   }
 

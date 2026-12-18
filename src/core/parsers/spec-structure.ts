@@ -49,7 +49,7 @@ export function findMainSpecStructureIssues(content: string): MainSpecStructureI
         message:
           `メイン仕様に差分ヘッダー "${trimmed}" が含まれています。` +
           '差分ヘッダーは openspec/changes/<name>/specs/<capability-path>/spec.md 内でのみ有効です。' +
-          'メイン仕様では ## Requirements セクションを途中で切り詰めます。',
+          'メイン仕様に差分ヘッダーがあると、そこで ## Requirements セクションの解析が終了します。',
       });
       continue;
     }
@@ -71,7 +71,7 @@ export function findMainSpecStructureIssues(content: string): MainSpecStructureI
         header: trimmed,
         message:
           `要件ヘッダー "${trimmed}" がメインの ## Requirements セクション外にあります。` +
-          'メイン仕様ではそのセクション内の要件だけを解析するため、この要件は現在 validate、list、archive から見えません。',
+          'メイン仕様ではこのセクション内の要件だけを解析するため、現状ではこの要件は validate、list、archive の対象になりません。',
       });
       continue;
     }

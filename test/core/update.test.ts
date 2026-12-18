@@ -1063,7 +1063,7 @@ Outside content
         );
         expect(
           warningSpy.mock.calls.flat().map(String).some((entry) =>
-            entry.includes('プロジェクト外へ解決されるため')
+            entry.includes('実体がプロジェクト外にあるため')
           )
         ).toBe(true);
       } finally {

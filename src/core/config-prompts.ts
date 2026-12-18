@@ -22,7 +22,7 @@ export function serializeConfig(config: Partial<ProjectConfig>): string {
   } else {
   // Context section with comments
   lines.push('# プロジェクトの文脈（任意）');
-  lines.push('# OpenSpec のアーティファクトとワークフローを導く制約だけを追加します。');
+  lines.push('# OpenSpec のアーティファクト作成時やワークフロー実行時に守るべき制約だけを追加します。');
   lines.push('# エージェントがコードを読んでも分からない制約を含めます。');
   lines.push('# 一般的なプロジェクト文書やコードから分かる事実は含めません。');
   lines.push('# 例:');
@@ -51,12 +51,12 @@ export function serializeConfig(config: Partial<ProjectConfig>): string {
   lines.push('#       - 提案は 500 語以内にする');
   lines.push('#       - スコープ外の内容を必ず明示する');
   lines.push('#     tasks:');
-  lines.push('#       - タスクは最大 2 時間の粒度に分割する');
+  lines.push('#       - 各タスクを 2 時間以内で終えられるように分割する');
   lines.push('');
 
   // 操作ごとのガイダンス（コメント付き）
   lines.push('# 操作ごとのガイダンス（任意）');
-  lines.push('# apply や archive をどのように進めるかについて、助言となる指示を追加します。');
+  lines.push('# apply や archive を進める際の参考情報を追加します。');
   lines.push('# 上記のアーティファクトルールとは別の設定です。');
   lines.push('# 例:');
   lines.push('#   operations:');

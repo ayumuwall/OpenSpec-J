@@ -279,7 +279,7 @@ export class ValidateCommand {
                 {
                   severity: 'error',
                   code: 'ambiguous_item',
-                  message: `項目 '${itemName}' は変更と spec の両方に一致するため曖昧です。`,
+                  message: `項目 '${itemName}' は変更と仕様の両方に一致します。`,
                   fix: '--type change|spec を指定してください。',
                 },
               ],
@@ -291,7 +291,7 @@ export class ValidateCommand {
         process.exitCode = 1;
         return;
       }
-      console.error(`項目 '${itemName}' は変更と仕様の両方に該当し、あいまいです。`);
+      console.error(`項目 '${itemName}' は変更と仕様の両方に一致します。`);
       // The noun-form commands are cwd-based and cannot reach a selected store.
       if (isStoreSelectedRoot(root)) {
         console.error('--type change|spec を指定してください。');

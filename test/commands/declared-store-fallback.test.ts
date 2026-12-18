@@ -260,7 +260,7 @@ describe('declared store fallback (3.2)', () => {
     fs.mkdirSync(subdir, { recursive: true });
     const nested = await runCLI(['init', '.'], { cwd: subdir, env });
     expect(nested.exitCode).toBe(1);
-    expect(nested.stderr).toContain("ストア 'team-context' に外部化されています");
+    expect(nested.stderr).toContain("ストア 'team-context' で管理されています");
     expect(fs.existsSync(path.join(subdir, 'openspec'))).toBe(false);
   });
 

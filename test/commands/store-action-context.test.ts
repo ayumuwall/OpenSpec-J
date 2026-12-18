@@ -61,7 +61,7 @@ describe('status actionContext for store-selected roots (#2013)', () => {
 
     expect(context.allowedEditRoots).toEqual([appRepo, storeRoot]);
     expect(context.constraints).toEqual([
-      `変更アーティファクトはストア 'plans' (${storeRoot}) にあります。 実装の編集は、このストアを宣言する現在のパス上のプロジェクト ${appRepo} で行います。他のリポジトリを編集する前に、ユーザーへ確認してください。`,
+      `変更アーティファクトはストア 'plans' (${storeRoot}) にあります。 実装を編集するのは、現在のパスでこのストアを指定しているプロジェクト ${appRepo} です。他のリポジトリを編集する前に、ユーザーに確認してください。`,
     ]);
   });
 
@@ -99,7 +99,7 @@ describe('status actionContext for store-selected roots (#2013)', () => {
 
     expect(context.allowedEditRoots).toEqual([storeRoot]);
     expect(context.constraints).toEqual([
-      `変更アーティファクトはストア 'plans' (${storeRoot}) にあります。 OpenSpec は、この変更を実装するリポジトリを特定できませんでした。編集するリポジトリをユーザーに確認し、そこで実装を編集してください。`,
+      `変更アーティファクトはストア 'plans' (${storeRoot}) にあります。 OpenSpec は、この変更を実装するリポジトリを特定できませんでした。どのリポジトリを編集するかユーザーに確認し、そこで実装してください。`,
     ]);
   });
 
@@ -149,7 +149,7 @@ describe('status actionContext for store-selected roots (#2013)', () => {
       linkedContext: [],
       allowedEditRoots: [repo],
       requiresAffectedAreaSelection: false,
-      constraints: ['リポジトリ内の変更アーティファクトと実装編集は、このプロジェクト内に限定されます。'],
+      constraints: ['変更のアーティファクトも実装も、このプロジェクト内でのみ編集してください。'],
     }));
   });
 });

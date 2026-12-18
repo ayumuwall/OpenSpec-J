@@ -1,12 +1,12 @@
-# skills.sh向けOpenSpecスキル
+# skills.sh 向け OpenSpec スキル
 
-[skills.sh](https://skills.sh) 対応の任意のエージェントへ、OpenSpecワークフロースキルをインストールできます。
+[skills.sh](https://skills.sh) に対応したエージェントに、OpenSpec のワークフロー用スキルをインストールできます。
 
 ```bash
 npx skills add ayumuwall/OpenSpec-J
 ```
 
-ここにある各 `openspec-*/SKILL.md` は、`openspec init` がプロジェクトへ書き込むものと同じスキルです。スキルは `openspec` CLIを操作します。CLI、`openspec/` プロジェクトの雛形、スラッシュコマンドを含む完全なセットアップを行うには、次を実行してください。
+ここにある各 `openspec-*/SKILL.md` は、`openspec init` がプロジェクトへ書き込むものと同じスキルです。スキルは `openspec` CLI を使います。CLI、プロジェクトのひな形（`openspec/`）、スラッシュコマンドをまとめてセットアップするには、次のコマンドを実行してください。
 
 ```bash
 npx @ayumuwall/openspec@latest init

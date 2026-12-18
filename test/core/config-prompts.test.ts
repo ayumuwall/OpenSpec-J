@@ -6,7 +6,7 @@ describe('config prompts', () => {
   it('guides agents toward context they cannot infer from the codebase', () => {
     const config = serializeConfig({ schema: 'spec-driven' });
 
-    expect(config).toContain('OpenSpec のアーティファクトとワークフローを導く制約');
+    expect(config).toContain('OpenSpec のアーティファクト作成時やワークフロー実行時に守るべき制約');
     expect(config).toContain('エージェントがコードを読んでも分からない制約');
     expect(config).toContain('一般的なプロジェクト文書やコードから分かる事実は含めません');
     expect(config).toContain('設計とタスクは Windows、macOS、Linux を対象にする');

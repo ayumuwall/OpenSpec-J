@@ -48,7 +48,7 @@ export class PowerShellInstaller {
   }
 
   /**
-   * プロファイルファイルを読み込み、ラウンドトリップ書き込みのためにエンコーディング情報を保持する。
+   * プロファイルを読み込む際に文字コードの情報を保持し、同じ文字コードで書き戻せるようにする。
    * UTF-16 BE（Node 非サポート）の場合はエラーをスローする。
    */
   private async readProfileFile(filePath: string): Promise<{ content: string; encoding: BufferEncoding; bom: Buffer }> {

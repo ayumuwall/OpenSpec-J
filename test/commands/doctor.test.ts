@@ -265,10 +265,10 @@ describe('openspec doctor (3.6)', () => {
     expect(store.status[0]).toEqual(
       expect.objectContaining({ severity: 'info', code: 'store_checkout_drift' })
     );
-    expect(store.status[0].message).toContain('1 commit behind its upstream tracking branch');
+    expect(store.status[0].message).toContain('追跡先のブランチより 1 コミット遅れています');
 
     const human = await runCLI(['doctor', '--store', 'team-context'], { cwd: tempDir, env });
-    expect(human.stdout).toContain('behind its upstream tracking branch');
+    expect(human.stdout).toContain('追跡先のブランチより');
   });
 
   it('reports diverged drift when the checkout is both ahead and behind', async () => {
@@ -297,8 +297,8 @@ describe('openspec doctor (3.6)', () => {
     expect(store.status[0]).toEqual(
       expect.objectContaining({ severity: 'info', code: 'store_checkout_drift' })
     );
-    expect(store.status[0].message).toContain('diverged');
-    expect(store.status[0].message).toContain('1 behind, 1 ahead');
+    expect(store.status[0].message).toContain('分岐しています');
+    expect(store.status[0].message).toContain('1 コミット遅れ、1 コミット進み');
   });
 
   it('reports no drift for a store checkout with no upstream tracking branch', async () => {
@@ -346,7 +346,7 @@ describe('openspec doctor (3.6)', () => {
       'schema: spec-driven\nreferences:\n  - team-context\n'
     );
     const result = await runCLI(['doctor', '--store', 'team-context'], { cwd: tempDir, env });
-    expect(result.stdout).toContain('(宣言済み参照はすべてこのルートに解決されます)');
+    expect(result.stdout).toContain('(設定された参照先はすべてこのルートです)');
     expect(result.stdout).not.toContain('References\n  (none declared)');
   });
 

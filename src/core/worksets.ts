@@ -84,7 +84,7 @@ export function getWorksetCodeWorkspacePath(
 export function validateWorksetName(name: string): string {
   if (!isKebabId(name)) {
     throw new StoreError(
-      `Workset name '${name}' ${KEBAB_ID_DESCRIPTION}.`,
+      `ワークセット名 '${name}'${KEBAB_ID_DESCRIPTION}。`,
       'invalid_workset_name',
       {
         target: 'workset.name',
@@ -103,7 +103,7 @@ export function validateWorksetName(name: string): string {
  */
 export function memberListProblem(members: WorksetMember[]): string | null {
   if (members.length === 0) {
-    return 'members must not be empty';
+    return 'メンバーを 1 件以上指定してください';
   }
 
   const seen = new Set<string>();
@@ -114,12 +114,12 @@ export function memberListProblem(members: WorksetMember[]): string | null {
     }
 
     if (seen.has(member.name)) {
-      return `duplicate member name '${member.name}' (use the name=path form to label members distinctly)`;
+      return `メンバー名の重複: '${member.name}'（name=path 形式でメンバーごとに異なる名前を付けてください）`;
     }
     seen.add(member.name);
 
     if (!path.isAbsolute(member.path)) {
-      return `member path '${member.path}' must be absolute`;
+      return `メンバーのパス '${member.path}' は絶対パスで指定してください`;
     }
   }
 
@@ -127,7 +127,7 @@ export function memberListProblem(members: WorksetMember[]): string | null {
 }
 
 export function memberLabelProblem(label: string): string | null {
-  return folderStyleNameProblem(label, 'member name');
+  return folderStyleNameProblem(label, 'メンバー名');
 }
 
 const WorksetMemberSchema = z
@@ -185,14 +185,14 @@ export function parseWorksetsState(
   for (const [name, entry] of Object.entries(result.data.worksets)) {
     if (!isKebabId(name)) {
       throw invalidWorksetsFileError(
-        `workset name '${name}' ${KEBAB_ID_DESCRIPTION}`,
+        `ワークセット名 '${name}'${KEBAB_ID_DESCRIPTION}`,
         options
       );
     }
 
     const problem = memberListProblem(entry.members);
     if (problem !== null) {
-      throw invalidWorksetsFileError(`workset '${name}': ${problem}`, options);
+      throw invalidWorksetsFileError(`ワークセット '${name}': ${problem}`, options);
     }
   }
 
@@ -235,7 +235,7 @@ export async function readWorksetsState(
 
 const worksetsLockError = makeLockErrorFactory({
   createSubject: 'the worksets lock file',
-  busyMessage: 'The worksets file is busy.',
+  busyMessage: 'ワークセットファイルは使用中です。',
   code: 'workset_file_busy',
   target: 'workset.file',
 });

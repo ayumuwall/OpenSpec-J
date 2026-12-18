@@ -66,7 +66,7 @@ export async function composeInteractively(
 
   console.log('');
   console.log(
-    '[2/3] メンバーフォルダーを追加（最初のフォルダーがプライマリとなり、セッションはそこから開始）'
+    '[2/3] メンバーフォルダーを追加（最初のフォルダーがメインになり、そこでセッションを開始します）'
   );
   const members: WorksetMember[] = await resolveMemberFlags(input.memberFlags);
   if (members.length > 0) {
@@ -98,7 +98,7 @@ export async function composeInteractively(
       async validate(value: string) {
         const resolved = path.resolve(expandUserPath(value));
         if (!(await pathIsDirectory(resolved))) {
-          return `'${value}' は存在するフォルダーではありません`;
+          return `'${value}' にフォルダーが見つかりません`;
         }
         return true;
       },

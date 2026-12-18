@@ -73,7 +73,7 @@ function registerFix(id: string, remote?: string): string {
     const quoted = process.platform === 'win32' ? `"${checkout}"` : `'${checkout}'`;
     return `git clone -- ${remote} ${quoted} && openspec store register ${quoted} --id ${id}`;
   }
-  return `Get a checkout from a teammate and run: openspec store register <path> --id ${id}`;
+  return `チームメンバーからチェックアウトを入手し、次のコマンドを実行してください: openspec store register <path> --id ${id}`;
 }
 
 const WHITESPACE = /\s/;
@@ -205,7 +205,7 @@ function specLine(spec: ReferenceSpecEntry): string {
 export function renderReferencedStoresBlock(entries: ReferenceIndexEntry[]): string {
   const lines: string[] = [
     '<referenced_stores>',
-    '<!-- Read-only upstream context. Fetch what you need; cite what you use. -->',
+    '<!-- 参照先の情報は読み取り専用です。必要な情報を取得し、使用した情報の出典を明記してください。 -->',
   ];
 
   for (const entry of entries) {
@@ -221,7 +221,7 @@ export function renderReferencedStoresSection(entries: ReferenceIndexEntry[]): s
   const lines: string[] = [
     '### Referenced Stores',
     '',
-    'Read-only upstream context. Fetch what you need; cite what you use.',
+    '参照先の情報は読み取り専用です。必要な情報を取得し、使用した情報の出典を明記してください。',
     '',
   ];
 
@@ -409,8 +409,8 @@ export async function assembleReferenceIndex(
         status: [
           warning(
             'reference_invalid_id',
-            `Reference '${id}' is not a valid store id.`,
-            'Use kebab-case store ids in the references list.'
+            `参照先のストア ID '${id}' が不正です。`,
+            'references のストア ID は kebab-case で指定してください。'
           ),
         ],
       });
@@ -427,8 +427,8 @@ export async function assembleReferenceIndex(
         status: [
           warning(
             'reference_registry_unreadable',
-            `Referenced store '${id}' cannot be checked: the store registry is unreadable.`,
-            'Run: openspec store doctor'
+            `ストアレジストリを読み取れないため、参照先のストア '${id}' を確認できません。`,
+            '次のコマンドを実行してください: openspec store doctor'
           ),
         ],
       });
@@ -442,7 +442,7 @@ export async function assembleReferenceIndex(
         status: [
           warning(
             'reference_unresolved',
-            `Referenced store '${id}' is not registered on this machine.`,
+            `参照先のストア '${id}' はこのマシンに登録されていません。`,
             registerFix(id, remote)
           ),
         ],
@@ -464,8 +464,8 @@ export async function assembleReferenceIndex(
         status: [
           warning(
             'reference_root_unhealthy',
-            `Referenced store '${id}' is registered but not usable (${inspection.kind.replace(/_/g, ' ')}).`,
-            `Run: openspec store doctor ${id}`
+            `参照先のストア '${id}' は登録済みですが、利用できません（${inspection.kind.replace(/_/g, ' ')}）。`,
+            `次のコマンドを実行してください: openspec store doctor ${id}`
           ),
         ],
       });
@@ -511,8 +511,8 @@ export async function assembleReferenceIndex(
       entry.status.push(
         warning(
           'reference_index_truncated',
-          `Referenced store '${id}' index truncated at the 50KB budget (${low} of ${specs.length} specs listed).`,
-          `List the rest directly: openspec list --specs --store ${id}`
+          `参照先のストア '${id}' の索引が上限の 50 KB に達したため、仕様を ${low} 件だけ表示しています（全 ${specs.length} 件）。`,
+          `残りの仕様を確認するには、次のコマンドを実行してください: openspec list --specs --store ${id}`
         )
       );
     }

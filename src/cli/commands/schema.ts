@@ -16,9 +16,9 @@ export function registerSchemaCommand(program: Command): void {
   // schema which
   schemaCmd
     .command('which [name]')
-    .description('スキーマの解決元を表示')
+    .description('スキーマの読み込み元を表示')
     .option('--json', 'JSON で出力')
-    .option('--all', 'すべてのスキーマと解決元を一覧表示')
+    .option('--all', 'すべてのスキーマと読み込み元を一覧表示')
     .action(async (name?: string, options?: { json?: boolean; all?: boolean }) => {
       const { schemaWhichCommand } = await import('../../commands/schema.js');
       await schemaWhichCommand(name, options);
@@ -49,7 +49,7 @@ export function registerSchemaCommand(program: Command): void {
   // schema init
   schemaCmd
     .command('init <name>')
-    .description('プロジェクトローカルのスキーマを作成')
+    .description('プロジェクト専用のスキーマを作成')
     .option('--json', 'JSON で出力')
     .option('--description <text>', 'スキーマの説明')
     .option('--artifacts <list>', 'アーティファクトIDをカンマ区切りで指定（proposal,specs,design,tasks）')

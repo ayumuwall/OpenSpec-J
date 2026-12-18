@@ -24,11 +24,11 @@ import {
 
 function memberInvalidError(problem: string): StoreError {
   return new StoreError(
-    `Invalid workset member: ${problem}.`,
+    `ワークセットのメンバー指定が不正です。${problem}。`,
     'workset_member_invalid',
     {
       target: 'workset.member',
-      fix: 'Pass --member <path> with an existing folder, or --member <name>=<path> to label it.',
+      fix: '既存のフォルダーを --member <path> で指定してください。名前を付けるには --member <name>=<path> を使ってください。',
     }
   );
 }
@@ -40,12 +40,12 @@ async function resolveMemberFlag(raw: string): Promise<WorksetMember> {
   const rawPath = separator > 0 ? raw.slice(separator + 1) : raw;
 
   if (rawPath.length === 0) {
-    throw memberInvalidError(`'${raw}' has no path`);
+    throw memberInvalidError(`'${raw}' にパスが指定されていません`);
   }
 
   const resolvedPath = path.resolve(expandUserPath(rawPath));
   if (!(await pathIsDirectory(resolvedPath))) {
-    throw memberInvalidError(`'${rawPath}' is not an existing folder`);
+    throw memberInvalidError(`'${rawPath}' にフォルダーが見つかりません`);
   }
 
   const name = label ?? path.basename(resolvedPath);

@@ -192,7 +192,7 @@ export class InitCommand {
     const openspecDir = OPENSPEC_DIR_NAME;
     const openspecPath = path.join(projectPath, openspecDir);
 
-    // 検証は裏側で静かに実行する
+    // 検証はバックグラウンドで実行し、進捗を表示しない
     const extendMode = await this.validate(projectPath, openspecPath);
 
     // Pointer guard (slice 3.2): a config-only openspec/ with a store:
@@ -217,7 +217,7 @@ export class InitCommand {
         if (pointer.value !== undefined) {
           if (path.resolve(guardRoot) !== projectPath) {
             throw new Error(
-              `このリポジトリの planning はストア '${pointer.value}' に外部化されています (${pointer.filePath})。` +
+              `このリポジトリの計画は外部ストア '${pointer.value}' で管理されています (${pointer.filePath})。` +
                 '連携機能をインストールするには、ストアを参照するリポジトリのルートで openspec init を実行してください。'
             );
           }
@@ -1078,7 +1078,7 @@ export class InitCommand {
       return;
     }
 
-    const spinner = this.startSpinner('OpenSpec 構成を作成中...');
+    const spinner = this.startSpinner('OpenSpec のディレクトリ構成を作成中...');
 
     for (const dir of directories) {
       FileSystemUtils.assertProjectArtifactPath(path.dirname(openspecPath), dir);
@@ -1089,7 +1089,7 @@ export class InitCommand {
 
     spinner.stopAndPersist({
       symbol: PALETTE.white('▌'),
-      text: PALETTE.white('OpenSpec 構成を作成しました'),
+      text: PALETTE.white('OpenSpec のディレクトリ構成を作成しました'),
     });
   }
 
@@ -1485,17 +1485,17 @@ export class InitCommand {
         // Rovo Dev などスラッシュ形式がないツールは、
         // 実行できないコマンドではなくスキルを使う依頼として案内する。
         if (usesNaturalLanguageSkillReferences(tool.value)) {
-          hint = `最初の変更を開始: ${tool.name} に ${skillReference}を使って「あなたのアイデア」を扱うよう依頼してください`;
+          hint = `変更の作成例: ${tool.name} に「${skillReference} を使って、〇〇を変更したい」と伝えてください`;
         } else if (tool.value === 'codex') {
-          hint = `最初の変更を開始: ${skillReference} "あなたのアイデア"（Codex CLI または IDE）。Codex デスクトップアプリでは、サイドバーの Skills から ${skillReference.slice(1)} を選択してください`;
+          hint = `変更の作成例: ${skillReference} "変更したい内容"（Codex CLI または IDE）。Codex デスクトップアプリでは、サイドバーの Skills から ${skillReference.slice(1)} を選択してください`;
         } else {
-          hint = `最初の変更を開始: ${skillReference} "あなたのアイデア"`;
+          hint = `変更の作成例: ${skillReference} "変更したい内容"`;
         }
         hintToTools.set(hint, [...(hintToTools.get(hint) ?? []), tool.name]);
       }
       if (hintToTools.size === 0) {
         // 成功したツールがなければ、既定のスキル表記で案内する。
-        return [`最初の変更を開始: ${transformToSkillReferences(command)} "あなたのアイデア"`];
+        return [`変更の作成例: ${transformToSkillReferences(command)} "変更したい内容"`];
       }
       if (hintToTools.size === 1) {
         return [[...hintToTools.keys()][0]];
@@ -1538,7 +1538,7 @@ export class InitCommand {
     console.log(`詳細: ${chalk.cyan('https://github.com/ayumuwall/OpenSpec-J')}`);
     console.log(`フィードバック: ${chalk.cyan('https://github.com/ayumuwall/OpenSpec-J/issues')}`);
 
-    // 正常に設定でき、現在の delivery で対応サーフェスがある IDE／エディター常駐型
+    // 正常に設定でき、現在の delivery でコマンドまたはスキルを利用できる IDE／エディター常駐型
     // ツールに再起動を案内する。init と update で同じ状況に同じ文言を表示できるよう、
     // 判定と文言は formatIdeRestart に集約する。
     const restartHint = formatIdeRestart(

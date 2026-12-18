@@ -128,7 +128,7 @@ export async function inspectOpenSpecRoot(storeRoot: string): Promise<OpenSpecRo
   if (rootKind === 'missing') {
     inspection.diagnostics.push(missingDirectoryDiagnostic(
       'openspec_store_root_missing',
-      'Store root does not exist.',
+      'ストアのルートが見つかりません。',
       'store.root'
     ));
     return inspection;
@@ -137,7 +137,7 @@ export async function inspectOpenSpecRoot(storeRoot: string): Promise<OpenSpecRo
   if (rootKind !== 'directory') {
     inspection.diagnostics.push(missingDirectoryDiagnostic(
       'openspec_store_root_not_directory',
-      'Store root is not a directory.',
+      'ストアのルートがディレクトリではありません。',
       'store.root'
     ));
     return inspection;
@@ -159,7 +159,7 @@ export async function inspectOpenSpecRoot(storeRoot: string): Promise<OpenSpecRo
   if (openspecKind !== 'directory') {
     inspection.diagnostics.push(missingDirectoryDiagnostic(
       'openspec_root_not_directory',
-      'openspec/ exists but is not a directory.',
+      'openspec/ は存在しますが、ディレクトリではありません。',
       'openspec.root'
     ));
     return inspection;
@@ -176,13 +176,13 @@ export async function inspectOpenSpecRoot(storeRoot: string): Promise<OpenSpecRo
     if (configYamlKind !== 'missing' || configYmlKind !== 'missing') {
       inspection.diagnostics.push(missingDirectoryDiagnostic(
         'openspec_config_not_file',
-        'OpenSpec config path exists but is not a file.',
+        'OpenSpec の設定パスにある項目がファイルではありません。',
         'openspec.config'
       ));
     } else {
       inspection.diagnostics.push(missingDirectoryDiagnostic(
         'openspec_config_missing',
-        'Missing openspec/config.yaml or openspec/config.yml.',
+        'openspec/config.yaml も openspec/config.yml も見つかりません。',
         'openspec.config'
       ));
     }

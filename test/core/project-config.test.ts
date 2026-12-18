@@ -988,9 +988,9 @@ rules:
       const warnings = validateConfigRules(rules, validIds);
 
       expect(warnings).toHaveLength(2);
-      expect(warnings[0]).toContain('rules 内の不明なアーティファクトID: "testplan"');
-      expect(warnings[0]).toContain('既知のアーティファクトID: design, proposal, specs, tasks');
-      expect(warnings[1]).toContain('rules 内の不明なアーティファクトID: "documentation"');
+      expect(warnings[0]).toContain('rules 内の不明なアーティファクト ID: "testplan"');
+      expect(warnings[0]).toContain('既知のアーティファクト ID: design, proposal, specs, tasks');
+      expect(warnings[1]).toContain('rules 内の不明なアーティファクト ID: "documentation"');
     });
 
     it('should not warn for keys valid in another schema (union across schemas)', () => {

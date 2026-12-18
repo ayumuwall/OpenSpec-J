@@ -73,7 +73,7 @@
       # "latest" is not trusted. SHA256SUMS is uploaded last: a release that
       # has it is complete.
       $feed = ''
-      try { $feed = (Invoke-WebRequest -UseBasicParsing -Uri "$releases.atom").Content } catch { Write-Verbose "リリースフィードがありません: $_" }
+      try { $feed = (Invoke-WebRequest -UseBasicParsing -Uri "$releases.atom").Content } catch { Write-Verbose "リリース情報を取得できませんでした: $_" }
       $tags = @([regex]::Matches($feed, '/releases/tag/(v\d+\.\d+\.\d+)"') | ForEach-Object { $_.Groups[1].Value } | Select-Object -Unique)
       foreach ($tag in $tags) {
         try {
@@ -81,7 +81,7 @@
           $version = $tag
           break
         } catch {
-          Write-Verbose "$tag の準備が完了していません: $_"
+          Write-Verbose "$tag の SHA256SUMS を取得できませんでした: $_"
         }
       }
       if ($version -eq 'latest') { throw "openspec install: $releases に単体実行ファイルが揃ったリリースがありません。$npmHint" }
@@ -175,7 +175,7 @@
       [Environment]::SetEnvironmentVariable('OPENSPEC_INSTALL_PATH_CHANGED', '1', 'User')
       [Environment]::SetEnvironmentVariable('OPENSPEC_INSTALL_PATH_CHANGED', $null, 'User')
       $env:Path = "$env:Path;$dir"
-      Write-Host "ユーザー PATH に $dir を追加しました。どの場所でも openspec を使えるよう、ターミナルを開き直してください。"
+      Write-Host "ユーザーの PATH に $dir を追加しました。どのディレクトリからでも openspec を使えるように、ターミナルを開き直してください。"
     }
   } finally {
     $key.Close()

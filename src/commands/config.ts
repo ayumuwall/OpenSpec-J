@@ -202,11 +202,11 @@ export const WORKFLOW_PROMPT_META: Record<string, WorkflowPromptMeta> = {
   },
   update: {
     name: '変更を更新',
-    description: '既存の変更にある計画アーティファクトを改訂',
+    description: '既存の変更の計画を修正',
   },
   ff: {
     name: 'Fast-forward',
-    description: '高速な実装ワークフローを実行',
+    description: '実装までの手順を短縮',
   },
   sync: {
     name: '仕様を同期',
@@ -222,11 +222,11 @@ export const WORKFLOW_PROMPT_META: Record<string, WorkflowPromptMeta> = {
   },
   verify: {
     name: '変更を検証',
-    description: '変更に対する検証チェックを実行',
+    description: '変更内容を検証',
   },
   onboard: {
     name: 'オンボーディング',
-    description: 'OpenSpec のガイド付きオンボーディングフロー',
+    description: '案内に沿って OpenSpec の使い方を学ぶ',
   },
 };
 

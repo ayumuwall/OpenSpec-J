@@ -279,7 +279,7 @@ describe('ArchiveCommand', () => {
 
       await expect(
         archiveCommand.execute(changeName, { yes: true, skipSpecs: true })
-      ).rejects.toThrow(/完全なコピー先は復旧用に保持されています/);
+      ).rejects.toThrow(/復旧できるよう、コピー先にはすべての内容を残しています/);
 
       const archived = path.join(
         tempDir,
@@ -2992,7 +2992,7 @@ The system SHALL preserve legacy behavior.
       await expect(fs.access(changeDir)).resolves.not.toThrow();
       expect(process.exitCode).toBe(1);
       expect(console.log).toHaveBeenCalledWith(
-        expect.stringContaining("'legacy-layer' の仕様入力が変更されました")
+        expect.stringContaining("'legacy-layer' の仕様の更新に使うデータが変更されました")
       );
     });
 
@@ -4480,7 +4480,7 @@ The system SHALL do the thing differently.
         // The abort now says what archive would do with the emptied spec, and
         // names the line standing in the way of it.
         expect(console.log).toHaveBeenCalledWith(
-          expect.stringContaining('代わりに機能を廃止します')
+          expect.stringContaining('機能を廃止することもできません')
         );
         expect(console.log).toHaveBeenCalledWith(
           expect.stringContaining('"Owned by the platform team."')
@@ -4578,7 +4578,7 @@ The system SHALL do the thing differently.
         const payload = JSON.parse(lastJsonPayload());
         expect(payload.archive).toBeNull();
         const status = JSON.stringify(payload.status);
-        expect(status).toContain('代わりに機能を廃止します');
+        expect(status).toContain('機能を廃止することもできません');
         expect(status).toContain('Owned by the platform team.');
       });
 
@@ -4744,7 +4744,7 @@ The system SHALL do the thing differently.
         fs.access(path.join(tempDir, 'openspec', 'changes', changeName))
       ).resolves.not.toThrow();
       expect(console.log).toHaveBeenCalledWith(
-        expect.stringContaining('マージが安全に扱えない内容')
+        expect.stringContaining('次の内容はマージ時に保護できず')
       );
     });
 
@@ -4804,7 +4804,7 @@ The system SHALL do the thing differently.
       );
       // And the author is told why their marker was refused.
       expect(console.log).toHaveBeenCalledWith(
-        expect.stringContaining('マージが安全に扱えない内容')
+        expect.stringContaining('次の内容はマージ時に保護できず')
       );
     });
 
@@ -5287,7 +5287,7 @@ The system SHALL do the thing differently.
       await expect(fs.readFile(path.join(mainSpecDir, 'spec.md'), 'utf-8')).resolves.toBe(spec);
       const refusal = (console.log as unknown as ReturnType<typeof vi.fn>).mock.calls
         .map((call) => String(call[0]))
-        .find((line) => line.includes('マージが安全に扱えない内容'));
+        .find((line) => line.includes('次の内容はマージ時に保護できず'));
       expect(refusal).toContain('escrow keys');
       expect(refusal).not.toContain('column limit');
       expect(refusal).not.toContain('earned total');
@@ -5817,7 +5817,7 @@ The system SHALL do the thing differently.
 
         await expect(
           archiveCommand.execute(changeName, { yes: true })
-        ).rejects.toThrow(/外部へ解決されます/);
+        ).rejects.toThrow(/外部を指しています/);
         await expect(fs.access(path.join(outside, 'spec.md'))).resolves.not.toThrow();
       }
     );
@@ -6152,7 +6152,7 @@ The system SHALL do the thing differently.
 
         await expect(
           archiveCommand.execute(changeName, { yes: true })
-        ).rejects.toThrow(/外部へ解決されます/);
+        ).rejects.toThrow(/外部を指しています/);
 
         await expect(fs.access(path.join(linkedCapability, 'spec.md'))).resolves.not.toThrow();
         await expect(fs.access(linkedCapability)).resolves.not.toThrow();
@@ -6396,7 +6396,7 @@ The system SHALL do the thing differently.
           specsRoot,
           { silent: true }
         )
-      ).rejects.toThrow(/外部へ解決されます/);
+      ).rejects.toThrow(/外部を指しています/);
 
       await expect(fs.access(path.join(sibling, 'spec.md'))).resolves.not.toThrow();
       await expect(fs.access(sibling)).resolves.not.toThrow();
@@ -6577,7 +6577,7 @@ The system SHALL provide a replacement behavior.
 
       await expect(
         archiveCommand.execute(changeName, { yes: true })
-      ).rejects.toThrow(/アーカイブが書き込む前に.*仕様入力が変更されました/);
+      ).rejects.toThrow(/アーカイブ処理で書き込む前に.*仕様の更新に使うデータが変更されました/);
 
       expect(edited).toBe(true);
       await expect(fs.readFile(target, 'utf-8')).resolves.toBe(concurrent);
@@ -6618,7 +6618,7 @@ The system SHALL preserve a concurrent requirement.
 
       await expect(
         archiveCommand.execute(changeName, { yes: true })
-      ).rejects.toThrow(/仕様入力が、アーカイブで廃止する前に変更されました/);
+      ).rejects.toThrow(/仕様の更新に使うデータが、アーカイブで廃止する前に変更されました/);
 
       expect(edited).toBe(true);
       await expect(fs.readFile(target, 'utf-8')).resolves.toBe(concurrent);
@@ -7392,7 +7392,7 @@ The system SHALL capture edit feedback.
       });
 
       await expect(archiveCommand.execute(changeName, { yes: true })).rejects.toThrow(
-        /元のディレクトリを削除できませんでした|復旧用に保持/i
+        /完全に削除できませんでした.*復旧できるよう、コピー先にはすべての内容を残しています/i
       );
 
       expect(edited).toBe(true);
@@ -7475,7 +7475,7 @@ The system SHALL capture write feedback.
       });
 
       await expect(archiveCommand.execute(changeName, { yes: true })).rejects.toThrow(
-        /元のディレクトリを削除できませんでした|復旧用に保持/i
+        /完全に削除できませんでした.*復旧できるよう、コピー先にはすべての内容を残しています/i
       );
 
       expect(arrived).toBe(true);
@@ -7714,7 +7714,7 @@ The system SHALL provide a new behavior.
 
       await expect(
         archiveCommand.execute(changeName, { yes: true })
-      ).rejects.toThrow(/完全なコピー先は復旧用に保持されています/);
+      ).rejects.toThrow(/復旧できるよう、コピー先にはすべての内容を残しています/);
 
       const archivePath = path.join(
         tempDir,
@@ -8007,7 +8007,7 @@ The system SHALL provide a new behavior.
       expect(payload.status[0].fix).toContain('復旧用パスをすべて');
       expect(stagedSource).toBeDefined();
       expect(payload.status[0].message).toContain(stagedSource);
-      expect(payload.status[0].message).toContain('完全なコピー先は復旧用に保持されています');
+      expect(payload.status[0].message).toContain('復旧できるよう、コピー先にはすべての内容を残しています');
       await expect(fs.access(path.join(stagedSource!, 'tasks.md'))).rejects.toThrow();
       await expect(fs.readFile(path.join(archivePath, 'tasks.md'), 'utf-8')).resolves.toContain('[x]');
       for (const [index, target] of targets.entries()) {
@@ -8072,7 +8072,7 @@ The system SHALL provide a new behavior.
         });
 
         await expect(archiveCommand.execute(changeName, { yes: true })).rejects.toThrow(
-          /アーカイブが機能廃止のために保護している間に/
+          /アーカイブ処理で機能廃止のために保護している間に/
         );
 
         expect((await fs.lstat(linkedSpec)).isSymbolicLink()).toBe(true);
@@ -8519,7 +8519,7 @@ The system SHALL provide a new behavior.
         await archiveCommand.execute(changeName, { yes: true, json: true });
 
         expect(process.exitCode).toBe(1);
-        expect(lastJsonPayload()).toContain('外部へ解決されます');
+        expect(lastJsonPayload()).toContain('外部を指しています');
         await expect(fs.access(path.join(outside, 'spec.md'))).resolves.not.toThrow();
         await expect(
           fs.access(path.join(tempDir, 'openspec', 'changes', changeName))

@@ -1,6 +1,6 @@
 # メンテナー
 
-OpenSpec を維持・方向づけする人たちです。
+OpenSpec の保守と開発方針の決定に携わるメンバーを紹介します。
 
 ## コアメンテナー
 
@@ -17,8 +17,8 @@ OpenSpec を維持・方向づけする人たちです。
 
 ## アドバイザー
 
-アドバイザーは技術的な方向性の整理や助言を行います。
+アドバイザーは技術方針の検討に参加し、助言します。
 
-| 名前 | GitHub | フォーカス |
+| 名前 | GitHub | 専門分野 |
 |------|--------|----------|
-| Hari Krishnan | [@harikrishnan83](https://github.com/harikrishnan83) | 技術的方向性 |
+| Hari Krishnan | [@harikrishnan83](https://github.com/harikrishnan83) | 技術方針 |

@@ -2,6 +2,10 @@
 
 OpenSpec-J（Fission-AI/OpenSpec の日本語フォーク）の公式変更履歴です。本プロジェクトで行った変更は **[OpenSpec-J]** タグで記載しています。
 
+## 次回リリース予定
+
+- **[OpenSpec-J]** 日本語を含む翻訳対象の全ファイル（344件）を見直し、直訳調の言い回しや誤訳を修正しました。README、ガイド、CLI、スキル、スキーマなどで、設定方法や操作手順をより分かりやすくしました。
+
 ## 2.4.1
 
 - **[OpenSpec-J]** 適用前に不足しているファイルの作成手順とグローバルスキル更新時の確認方法を明確にし、探索モードの説明を自然な日本語に修正
@@ -740,7 +744,7 @@ OpenSpec-J（Fission-AI/OpenSpec の日本語フォーク）の公式変更履�
 
 - [#1522](https://github.com/ayumuwall/OpenSpec-J/pull/1522) [`07dea6e`](https://github.com/ayumuwall/OpenSpec-J/commit/07dea6ed2faf71c8b9f4944d64246f2ff39eeffc) [@clay-good](https://github.com/clay-good) に感謝します！ - ### バグ修正
 
-  - **旧式 Codex のアップグレードがベンダー中立の `agents` ターゲットを乗っ取らないよう修正** — `openspec update` が、残存するグローバル `~/.codex/prompts` だけから Codex を検出した場合に、既存の `.agents` スキルツリーと所有者マーカーを上書きしなくなりました。Codex とベンダー中立の `agents` ターゲットは `.agents/skills` を共有していたため、`agents` ターゲットを使うプロジェクトでは、次の `update --force` で汎用スキルが Codex 固有の構文に静かに書き換えられ、ターゲットが Codex に切り替わる可能性がありました。旧式アップグレード経路は、`openspec init` がすでに適用している共有スキルディレクトリの単一書き込み元規則に合わせ、既存の所有者を尊重します。この理由でアップグレードを省略する場合、置き換えファイルが書かれていないため、ツール固有のリポジトリ内旧式ファイル（例: `.codex/prompts/openspec-*.md`）も削除せず保持します。初回の本来の Codex アップグレード（まだ `.agents` ツリーがない場合）は影響を受けません。
+  - **旧版 Codex からの更新時に汎用の `agents` 設定を維持** — `openspec update` が、残存するグローバル `~/.codex/prompts` だけから Codex を検出した場合に、既存の `.agents` スキルツリーと所有者マーカーを上書きしなくなりました。Codex とベンダー中立の `agents` ターゲットは `.agents/skills` を共有していたため、`agents` ターゲットを使うプロジェクトでは、次の `update --force` で汎用スキルが 警告なしに Codex 固有の構文に書き換えられ、ターゲットが Codex に切り替わる可能性がありました。旧式アップグレード経路は、`openspec init` がすでに適用している共有スキルディレクトリの単一書き込み元規則に合わせ、既存の所有者を尊重します。この理由でアップグレードを省略する場合、置き換えファイルが書かれていないため、ツール固有のリポジトリ内旧式ファイル（例: `.codex/prompts/openspec-*.md`）も削除せず保持します。初回の本来の Codex アップグレード（まだ `.agents` ツリーがない場合）は影響を受けません。
 
 - [#1521](https://github.com/ayumuwall/OpenSpec-J/pull/1521) [`c751b3d`](https://github.com/ayumuwall/OpenSpec-J/commit/c751b3da52a7f06d6662a8673feff4685566cdd4) [@clay-good](https://github.com/clay-good) に感謝します！ - ### バグ修正
 
@@ -1063,69 +1067,83 @@ OpenSpec-J（Fission-AI/OpenSpec の日本語フォーク）の公式変更履�
 - **[OpenSpec-J]** 翻訳棚卸し: README と docs の対話例・AI 出力例・コードコメントに残っていた英語文言を日本語化
 - **[OpenSpec-J]** README の同期元バージョンを OpenSpec v1.6.0 に更新
 
-### マイナーな変更
+### マイナー変更
 
-- [#1090](https://github.com/Fission-AI/OpenSpec/pull/1090) [`3f0ca3f`](https://github.com/Fission-AI/OpenSpec/commit/3f0ca3f6ce6f2ec41260c5cbe7954b7e46adcf43) ありがとうございます [@jjxyxsjr](https://github.com/jjxyxsjr)!] - ### 新機能
+- [#1090](https://github.com/Fission-AI/OpenSpec/pull/1090) [`3f0ca3f`](https://github.com/Fission-AI/OpenSpec/commit/3f0ca3f6ce6f2ec41260c5cbe7954b7e46adcf43) [@jjxyxsjr](https://github.com/jjxyxsjr) に感謝します。
 
-- **TRAE コマンド アダプター** - Trae IDE 用のコマンド アダプターを追加し、カスタム スラッシュ コマンド用の `.trae/commands/opsx-<id>.md` ファイルの生成を可能にします。
+### 新機能
 
-- [#1340](https://github.com/Fission-AI/OpenSpec/pull/1340) [`1552731`](https://github.com/Fission-AI/OpenSpec/commit/15527310f9be13cc9a4035ea01b93ba85873d956) ありがとうございます [@TabishB](https://github.com/TabishB)! - ### 新機能
+- **TRAE のコマンドアダプター** — Trae IDE でカスタムスラッシュコマンド用の `.trae/commands/opsx-<id>.md` ファイルを生成できるようになりました。
 
-- **Oh My Pi サポート** — ツール検出や予想される `.omp` ディレクトリ レイアウトなど、Oh My Pi プロジェクト用のネイティブ OPSX コマンドとスキルを生成します。
-- **計画成果物を適切に更新** — `/opsx:update` を使用して、既存の変更の計画成果物を修正し、関連する成果物を調整し、実装作業を `/opsx:apply` に委任し続けます。
+- [#1340](https://github.com/Fission-AI/OpenSpec/pull/1340) [`1552731`](https://github.com/Fission-AI/OpenSpec/commit/15527310f9be13cc9a4035ea01b93ba85873d956) [@TabishB](https://github.com/TabishB) に感謝します。
+
+### 新機能
+
+- **Oh My Pi に対応** — Oh My Pi を自動検出し、所定の `.omp` ディレクトリ構成に合わせて専用の OPSX コマンドとスキルを生成します。
+- **既存の計画を更新** — `/opsx:update` で既存の変更計画を修正し、関連するアーティファクトの内容をそろえられます。実装には引き続き `/opsx:apply` を使います。
 
 ### バグ修正
 
-- **ストアの新規登録** — 空の変更、仕様、またはアーカイブ ディレクトリがコミットされる前に、新しく作成したストアを登録して使用します。
-- **より安全な要件のアーカイブ** - 古い `MODIFIED` 要件が、以前のアーカイブによって追加されたシナリオをサイレントに削除するのを防ぎます。
+- **新規ストアの登録** — 変更、仕様、アーカイブ用の空ディレクトリをまだコミットしていなくても、作成したばかりのストアを登録して使えます。
+- **アーカイブ時のシナリオ消失を防止** — 古い `MODIFIED` 要件を適用した際に、以前のアーカイブで追加したシナリオが警告なしに削除される問題を修正しました。
 
-### パッチの変更
+### パッチ変更
 
-- [#1300](https://github.com/Fission-AI/OpenSpec/pull/1300) [`a5bfeda`](https://github.com/Fission-AI/OpenSpec/commit/a5bfedafc8b3d914fe01d05eb36ad9ad3fbe35a2) ありがとうございます] [@clay-good](https://github.com/clay-good)! - ＃＃＃ 特徴
+- [#1300](https://github.com/Fission-AI/OpenSpec/pull/1300) [`a5bfeda`](https://github.com/Fission-AI/OpenSpec/commit/a5bfedafc8b3d914fe01d05eb36ad9ad3fbe35a2) [@clay-good](https://github.com/clay-good) に感謝します。
 
-- **生成されたスキルとコマンドでの OpenSpec CLI の自動承認** - 生成されたすべての `SKILL.md` (すべてのツール) とすべての Claude Code `/opsx:*` スラッシュ コマンドには、前面に `allowed-tools: Bash(openspec:*)` が含まれるようになりました。そのため、エージェント スキル標準を尊重するエージェントは、呼び出しごとに承認を求めるプロンプトを表示せずに `openspec` コマンドを実行します。このフィールドを認識しないツールはそれを無視します。範囲は `openspec` CLI に限定されます。 `allowed-tools` は制限ではなく事前承認を行うため、スキルまたはコマンドが使用する他のすべてのツールは通常の権限設定で使用可能なままになります。
+### 新機能
 
-- [#1311](https://github.com/Fission-AI/OpenSpec/pull/1311) [`5956a8e`](https://github.com/Fission-AI/OpenSpec/commit/5956a8e872f41a8f690922b5c9b6927970252b2a) ありがとうございます] [@danilopopeye](https://github.com/danilopopeye)! - ### バグ修正
+- **生成したスキルとコマンドで OpenSpec CLI の実行を事前承認** — 全ツールの `SKILL.md` と Claude Code のすべての `/opsx:*` スラッシュコマンドに、フロントマターとして `allowed-tools: Bash(openspec:*)` を追加しました。Agent Skills 標準に対応するエージェントは、毎回承認を求めずに `openspec` コマンドを実行できます。このフィールドに対応していないツールは無視します。`allowed-tools` が事前承認するのは `openspec` CLI だけです。ほかのツールの使用は制限されず、通常の権限設定が適用されます。
 
-- **ヒューマン モードでブロックされたときに `archive` がゼロ以外で終了する** — `openspec archive <change> -y` (および `--json` 以外の呼び出し) は、検証が失敗して何もアーカイブされなかった場合に終了コード 0 を返さなくなりました。人間モードの 3 つのブロック パス (デルタ仕様検証の失敗、仕様の再構築の失敗、および再構築された仕様の検証の失敗) は、既存の `--json` の動作と一致する `process.exitCode = 1` を設定するようになりました。以前は、コマンドは「検証に失敗しました」（または「中止されました。ファイルは変更されませんでした。」）を出力して 0 で終了し、スクリプトと CI にアーカイブが成功したと信じさせていました。 `archive` を、`apply` 命令に対してすでに承認されているのと同じ終了コード保証に合わせます (#1250)。
+- [#1311](https://github.com/Fission-AI/OpenSpec/pull/1311) [`5956a8e`](https://github.com/Fission-AI/OpenSpec/commit/5956a8e872f41a8f690922b5c9b6927970252b2a) [@danilopopeye](https://github.com/danilopopeye) に感謝します。
 
-- [#1280](https://github.com/Fission-AI/OpenSpec/pull/1280) [`a325305`](https://github.com/Fission-AI/OpenSpec/commit/a3253051ea1934fd0d76620addb855dfce801742) ありがとうございます] [@clay-good](https://github.com/clay-good)! - ### バグ修正
+### バグ修正
 
-- **`validate` は `status` のような変更を解決します** — `openspec validate <change>` (および `--all`/`--changes` および対話型セレクター) は、`proposal.md` を必要とするのではなく、`status`/`instructions` と一致するディレクトリの存在によって変更を解決するようになりました。スキャフォールドまたはまだオーサリング中の変更は、`Unknown item` として報告されるのではなく検証され、解決されたが無効な変更はゼロ以外で終了するようになりました。デルタ検出では、ネストされた `specs/<area>/<capability>/spec.md` レイアウトも再帰されます。 (#1182)
-- **タスクの進行状況はネストされた/グロブ `tasks.md` を読み取ります** — `openspec view`、`list`、および `archive` 不完全タスク ゲートは、追跡されたタスク アーティファクトの `generates` グロブ (`status` が使用するのと同じファイル解像度) を通じてタスクの進行状況を解決するようになり、ネストされた `tasks.md` ファイルにタスクが存在する変更は正しく分類されます。未完成のままアーカイブすることはできなくなります。 (#1202)
-- **本体キーワードのヒントはメイン仕様に適用する必要があります** — 規範的なキーワードが `### Requirement:` ヘッダー内にのみ存在するメイン仕様要件は、変更デルタとして同じ対象を絞った「本体行に移動する」修正を 1 回だけ発行されるようになりました。 (#1156)
+- **通常表示でもアーカイブの中止を終了コードで通知** — `openspec archive <change> -y` など、`--json` を指定しない場合も、仕様差分の検証、仕様の再構築、再構築後の検証のいずれかに失敗すると、`--json` 指定時と同じく `process.exitCode = 1` を設定します。以前は「検証に失敗しました」や「中止しました。ファイルは変更されませんでした。」と表示しても終了コードが 0 で、スクリプトや CI が成功と判定していました。`archive` の終了コードの扱いを `apply` の指示取得時とそろえました（#1250）。
 
-- [#1281](https://github.com/Fission-AI/OpenSpec/pull/1281) [`9a0dfb5`](https://github.com/Fission-AI/OpenSpec/commit/9a0dfb5cd136b423c9f13c0b29ec3ea69761b4e6) ありがとうございます] [@clay-good](https://github.com/clay-good)! - ### バグ修正
+- [#1280](https://github.com/Fission-AI/OpenSpec/pull/1280) [`a325305`](https://github.com/Fission-AI/OpenSpec/commit/a3253051ea1934fd0d76620addb855dfce801742) [@clay-good](https://github.com/clay-good) に感謝します。
 
-- **要件読み取りの忠実度** — `validate <change>`、`validate <spec>`、および `archive` で使用される要件リーダーは、1 つのフェンス、メタデータ、および複数行を認識した抽出に統合され、変更デルタ パスとメイン仕様パスの間の既知の相違点が解消されました (残りの相違点は変更の設計ドキュメントに文書化されています)。
+### バグ修正
 
-- 後の本文行に折り返される `SHALL`/`MUST` キーワードは、削除されずに検出されます (#361)。
-- 説明の前のメタデータ行 (`**ID**:`、`**Priority**:`) は仕様パス上でスキップされ、変更パス (#418) と一致します。完全にメタデータとして記述された要件 (`**Constraint**: The system MUST ...` など) は、その行を空にするのではなくテキストとして保持します。
-- 散文行の前にある囲われたコード ブロックは要件テキストになりません (#312)。
-- フェンスで囲まれた例内の `#### Scenario:` は、`validate <spec>` と一致する `validate <change>` の実際のシナリオとしてカウントされなくなりました。
-- `SHALL`/`MUST` 検出では、すべてのリーダーにわたって 1 つの単語全体の述語が使用され、本文のない要件は両方のパスのヘッダー タイトルにフォールバックします。
+- **`validate` と `status` で変更の検出方法を統一** — `openspec validate <change>`、`--all`、`--changes`、対話形式の選択画面でも、`status` や `instructions` と同様に、ディレクトリがあれば変更として認識します。`proposal.md` がまだない作成途中の変更も、`Unknown item` とせず検証し、不備があれば 0 以外の終了コードを返します。仕様差分は `specs/<area>/<capability>/spec.md` のような階層も再帰的に検索します（#1182）。
+- **サブディレクトリの `tasks.md` も進捗に反映** — `openspec view`、`list`、`archive` の未完了タスクの確認で、`status` と同じくタスクを管理するアーティファクトの `generates` に指定した glob パターンから対象ファイルを特定します。階層が深い場所のタスクも正しく集計され、未完了のままアーカイブされることがなくなりました（#1202）。
+- **本仕様でも SHALL / MUST を本文に書くよう案内** — 要件の `### Requirement:` 見出しだけに規範キーワードがある場合、仕様差分と同じく、キーワードを本文に移すよう一度だけ案内します（#1156）。
 
-表示される要件テキスト (JSON 出力やデルタの説明など) に、最初の行だけではなく完全な要件本文が反映されるようになりました。アーカイブされた仕様の内容は変更されません。アーカイブの再構築では、解析されたテキストではなく、生の `### Requirement:` ブロックが読み取られます。
+- [#1281](https://github.com/Fission-AI/OpenSpec/pull/1281) [`9a0dfb5`](https://github.com/Fission-AI/OpenSpec/commit/9a0dfb5cd136b423c9f13c0b29ec3ea69761b4e6) [@clay-good](https://github.com/clay-good) に感謝します。
 
-- **表面の非正規デルタ ヘッダー** — `## ADDED`/`## MODIFIED Requirements` セクションに正規の `### Requirement:` ヘッダーではないレベル 3 ヘッダー (デルタ リーダーが暗黙的にスキップするヘッダー (浮遊 `### Documentation Requirements` ディバイダーなど) が含まれている場合)、`validate <change>` は INFO ノートを発行するようになりました。このメモは、`--strict` (#498) を含め、`valid` の結果を変更することはありません。
+### バグ修正
+
+- **要件の読み取り精度を改善** — `validate <change>`、`validate <spec>`、`archive` で、コードフェンス、メタデータ、複数行の本文を考慮する共通の処理を使うようにしました。これにより、仕様差分と本仕様の間で次の読み取り結果が一致します。残る違いは変更の設計書に記載しています。
+
+  - 本文の 2 行目以降にある `SHALL` や `MUST` も検出します（#361）。
+  - 説明文の前にあるメタデータ行（`**ID**:`、`**Priority**:`）は、仕様差分と同様に本仕様でも読み飛ばします（#418）。ただし、要件全体がメタデータ形式の 1 行（例：`**Constraint**: The system MUST ...`）で書かれている場合は、その行を本文として残します。
+  - 説明文の前にあるコードブロックを要件の本文として扱わなくなりました（#312）。
+  - `validate <change>` でも `validate <spec>` と同様に、コードブロックの例に含まれる `#### Scenario:` をシナリオ数に含めません。
+  - すべての読み取り処理で、`SHALL` と `MUST` は独立した単語として検出します。本仕様でも仕様差分でも、本文がなければ見出しのタイトルを使います。
+
+JSON 出力や仕様差分の説明などには、要件の本文全体が表示されます。アーカイブ時の仕様の再構築には、引き続き元の `### Requirement:` ブロックをそのまま使うため、保存される仕様の内容は変わりません。
+
+- **仕様差分の見出しの形式が異なる場合に通知** — `## ADDED` や `## MODIFIED Requirements` の中に、`### Requirement:` 形式以外のレベル 3 の見出し（例：区切りとして挿入した `### Documentation Requirements`）があると、`validate <change>` が INFO を表示します。これまでは通知せずに読み飛ばしていました。`--strict` を指定しても、この通知は `valid` の判定に影響しません（#498）。
 
 ## 1.5.0
 
-### マイナーな変更
+### マイナー変更
 
-- [#1267](https://github.com/Fission-AI/OpenSpec/pull/1267) [`96f6cac`](https://github.com/Fission-AI/OpenSpec/commit/96f6cacb206c65bee30066f6a1f4e9b855a0d783) ありがとうございます] [@TabishB](https://github.com/TabishB)! - ### 新機能
+- [#1267](https://github.com/Fission-AI/OpenSpec/pull/1267) [`96f6cac`](https://github.com/Fission-AI/OpenSpec/commit/96f6cacb206c65bee30066f6a1f4e9b855a0d783) [@TabishB](https://github.com/TabishB) に感謝します。
 
-- **ストア (非常に初期のベータ)** — 仕様と変更を整理する簡単な方法としてストアを導入し、ワークスペースとイニシアチブ モデルを置き換えます。この機能は非常に初期のベータ版です。今後のリリースでは荒削りな点や重大な変更が含まれることが予想されます。
+### 新機能
+
+- **ストア（初期ベータ版）** — 仕様と変更をより簡単に整理できるよう、ワークスペースとイニシアチブに代わる仕組みとしてストアを導入しました。開発の初期段階のため、機能に不十分な点があり、今後のリリースでは互換性を損なう変更が入る可能性があります。
 
 ### バグ修正
 
-- **構成解析** — JSON コンテナーにラップされた構成値が正しく解析されるようになりました。
+- **設定の解析** — JSON のオブジェクトや配列に含まれる設定値を正しく解析できるようになりました。
 
-### パッチの変更
+### パッチ変更
 
-- [#1240](https://github.com/Fission-AI/OpenSpec/pull/1240) [`cbf386b`](https://github.com/Fission-AI/OpenSpec/commit/cbf386bd6888f103f8ff7d59b3eab98ce5b57998) ありがとうございます] [@zied-jlassi](https://github.com/zied-jlassi)! - 修正(アダプター): 生成された YAML フロントマターでのエスケープ改行
+- [#1240](https://github.com/Fission-AI/OpenSpec/pull/1240) [`cbf386b`](https://github.com/Fission-AI/OpenSpec/commit/cbf386bd6888f103f8ff7d59b3eab98ce5b57998) [@zied-jlassi](https://github.com/zied-jlassi) に感謝します。生成する YAML フロントマターで復帰文字をエスケープするようアダプターを修正しました。
 
-`escapeYamlValue` は、引用符が必要な文字として `\r` にフラグを立てましたが、それをエスケープしなかったので、二重引用符で囲まれたスカラー内にリテラルのキャリッジ リターンが残され、YAML 行の折りたたみ/正規化によって暗黙的に値が破損する可能性がありました (CRLF で作成されたコマンドの説明では現実的です)。復帰は `\r` としてエスケープされるようになりました。ヘルパー (以前は 5 つのアダプター (bob、claude、cursor、pi、windsurf) にわたって逐語的に複製されていました) は、共有 `command-generation/yaml.ts` モジュールに抽出されるため、動作の一貫性が保たれ、1 か所で修正されます。
+`escapeYamlValue` は `\r` を引用符が必要な文字として検出しても、エスケープしていませんでした。そのため、CRLF で書かれたコマンドの説明などでは、二重引用符で囲んだ値の中に復帰文字が残り、YAML の改行処理で値が意図せず変わることがありました。復帰文字を `\r` にエスケープするよう修正しました。従来は 5 つのアダプター（bob、claude、cursor、pi、windsurf）に同じ処理がありましたが、`command-generation/yaml.ts` に集約し、1 か所の修正で動作を統一できるようにしました。
 
 ## 1.4.1
 
@@ -1430,7 +1448,7 @@ OpenSpec-J（Fission-AI/OpenSpec の日本語フォーク）の公式変更履�
 
   ### その他
 
-  - **セットアップ簡略化** — config 作成が対話式ではなく、合理的なデフォルトとコメント付きで生成される
+  - **セットアップ簡略化** — 対話形式の設定を省き、標準的な初期値と説明コメントを含む設定ファイルを自動生成
 
 ## 0.22.0
 

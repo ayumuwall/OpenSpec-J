@@ -40,7 +40,7 @@
   <!-- Outer container -->
   <rect class="frame" x="1" y="1" width="638" height="246" rx="12" stroke-width="1" />
 
-  <!-- Subtle grouping band for agent-side execution (drawn before arrows so vertical arrow stays crisp on top) -->
+  <!-- エージェント側の処理を薄い帯で囲む。縦の矢印が手前にはっきり表示されるよう、帯を先に描く。 -->
   <rect class="band" x="12" y="136" width="616" height="98" rx="10" stroke-width="1" />
 
   <!-- Top row: Agent starts Apply <-> OpenSpec CLI -->
@@ -64,7 +64,7 @@
   <text class="title" x="533" y="66" text-anchor="middle">指示を返す</text>
   <text class="sub" x="533" y="84" text-anchor="middle">アクションは実行しない</text>
 
-  <!-- Vertical flow arrow down from Agent into Step 1 -->
+  <!-- エージェントからステップ 1 へ向かう下向きの矢印 -->
   <line class="edge" x1="107" y1="94" x2="107" y2="143" />
   <polygon class="arrow" points="107,150 102,141 112,141" />
 

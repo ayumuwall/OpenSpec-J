@@ -103,22 +103,22 @@ export function assertNoRegisteredStoreConflict(
 
     if (entry.id === id) {
       throw new StoreError(
-        `ストア '${id}' は既に ${getStoreRootForBackend(entry.backend)} に登録されています。このマシンではストア ID ごとに 1 つの checkout がサポートされます。`,
+        `ストア '${id}' は既に ${getStoreRootForBackend(entry.backend)} に登録されています。このマシンでは1 つのストア ID に登録できるチェックアウトは 1 つだけです。`,
         'store_id_conflict',
         {
           target: 'store.id',
-          fix: `既存の登録を使うか、この ID を別の checkout に切り替えるには先に openspec store unregister ${id} を実行してください。`,
+          fix: `既存の登録を使ってください。この ID を別のチェックアウトに切り替えるには、先に openspec store unregister ${id} を実行してください。`,
         }
       );
     }
 
     if (entryPath === nextPath) {
       throw new StoreError(
-        `Store path is already registered as '${entry.id}'.`,
+        `このパスはすでにストア '${entry.id}' として登録されています。`,
         'store_path_conflict',
         {
           target: 'store.root',
-          fix: `Use the existing '${entry.id}' registration or choose a different path.`,
+          fix: `登録済みの '${entry.id}' を使うか、別のパスを指定してください。`,
         }
       );
     }
@@ -153,9 +153,9 @@ function getRegisteredStoreOrThrow(
 ): StoreRegistryEntry {
   const entry = registry?.stores[id];
   if (!entry) {
-    throw new StoreError(`Unknown store '${id}'`, 'store_not_found', {
+    throw new StoreError(`未登録のストア '${id}'`, 'store_not_found', {
       target: 'store.id',
-      fix: 'Run openspec store list to see registered stores.',
+      fix: '登録済みのストアを確認するには openspec store list を実行してください。',
     });
   }
 
@@ -193,11 +193,11 @@ function assertExpectedRegisteredBackend(
   if (!expected || storeBackendsMatch(actual, expected)) return;
 
   throw new StoreError(
-    `Store '${id}' changed before cleanup completed.`,
+    `クリーンアップが完了する前にストア '${id}' が変更されました。`,
     'store_registry_changed',
     {
       target: 'store.registry',
-      fix: 'Retry the cleanup command after reviewing the current store registration.',
+      fix: 'ストアの登録内容を確認してから、クリーンアップコマンドを再実行してください。',
     }
   );
 }
@@ -233,11 +233,11 @@ async function ensureStoreMetadata(
   if (!metadata) {
     if (!options.writeIfMissing) {
       throw new StoreError(
-        `Registered store '${id}' is missing metadata at ${getStoreMetadataPath(storeRoot)}`,
+        `登録済みのストア '${id}' のメタデータが ${getStoreMetadataPath(storeRoot)} に見つかりません。`,
         'store_metadata_missing',
         {
           target: 'store.metadata',
-          fix: `Create ${getStoreMetadataPath(storeRoot)} or rerun "openspec store register <path>".`,
+          fix: `${getStoreMetadataPath(storeRoot)} を作成するか、"openspec store register <path>" を再実行してください。`,
         }
       );
     }
@@ -251,11 +251,11 @@ async function ensureStoreMetadata(
 
   if (metadata.id !== id) {
     throw new StoreError(
-      `Store metadata id '${metadata.id}' does not match registered id '${id}'`,
+      `ストアのメタデータにある ID '${metadata.id}' と登録済みの ID '${id}' が一致しません。`,
       'store_metadata_id_mismatch',
       {
         target: 'store.metadata',
-        fix: 'Repair the local registry or store metadata so the ids match.',
+        fix: 'ID が一致するようにローカルレジストリまたはストアのメタデータを修正してください。',
       }
     );
   }
@@ -430,9 +430,9 @@ export async function unregisterStoreRegistration(
   );
 
   if (!removed) {
-    throw new StoreError(`Unknown store '${id}'`, 'store_not_found', {
+    throw new StoreError(`未登録のストア '${id}'`, 'store_not_found', {
       target: 'store.id',
-      fix: 'Run openspec store list to see registered stores.',
+      fix: '登録済みのストアを確認するには openspec store list を実行してください。',
     });
   }
 
@@ -451,9 +451,9 @@ export async function resolveRegisteredStore(
   });
 
   if (!registry) {
-    throw new StoreError('No store registry found', 'no_store_registry', {
+    throw new StoreError('ストアレジストリが見つかりません', 'no_store_registry', {
       target: 'store.id',
-      fix: 'Register a store with openspec store register <path>, then select it with --store <id>.',
+      fix: 'openspec store register <path> でストアを登録してから、--store <id> で選択してください。',
     });
   }
 

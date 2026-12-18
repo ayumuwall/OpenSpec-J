@@ -1,4 +1,4 @@
-export const CREATE_PROJECT_CHECK = `作成時の **プロジェクト確認** には \`openspec instructions create --json\` を使います。ストアを選択した場合は \`--store <id>\` を追加します。上記のルートとエラーの扱いに従います。古い CLI の JSON に \`root\` がない場合は、\`openspec list --json\` で確認し、ライフサイクルアクションを処理せずに進みます。`;
+export const CREATE_PROJECT_CHECK = `作成時の **プロジェクト確認** には \`openspec instructions create --json\` を使います。ストアを選択した場合は \`--store <id>\` を追加します。ルートの確認とエラーへの対処は、上記の手順に従います。古い CLI の JSON に \`root\` がない場合は、\`openspec list --json\` で確認し、ライフサイクルアクションを処理せずに進みます。`;
 
 export const CREATE_BEFORE_CHECKPOINT = `\`lifecycleError\` があれば \`issues\` と \`fix\` を報告し、ファイル作成前に停止します。\`lifecycle.before\` があれば \`lifecycle.handling\` に従ってアクションを一度だけ処理します。`;
 

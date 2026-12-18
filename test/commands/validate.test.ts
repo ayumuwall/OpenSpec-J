@@ -139,7 +139,7 @@ describe('top-level validate command', () => {
   it('errors on ambiguous item names and suggests type override', async () => {
     const result = await runCLI(['validate', 'dup'], { cwd: testDir });
     expect(result.exitCode).toBe(1);
-    expect(result.stderr).toContain('あいまいです');
+    expect(result.stderr).toContain('変更と仕様の両方に一致します');
   });
 
   it('accepts change proposals saved with CRLF line endings', async () => {

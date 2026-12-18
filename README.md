@@ -15,30 +15,30 @@
 </p>
 
 > [!NOTE]
-> このリポジトリは、Fission-AI/OpenSpec をベースにした日本語ローカライズ版（[OpenSpec-J](https://github.com/ayumuwall/OpenSpec-J)）です。仕様と構成は本家を尊重しつつ、日本語利用者向けにドキュメントとメッセージを最適化しています。**現在の同期元は OpenSpec v2.4.1 です。**<br>
-> 生成物だけ日本語にできれば十分な場合は、本家版の [Multi-Language](docs/multi-language.md) を利用できます。
+> このリポジトリは、Fission-AI/OpenSpec をベースにした日本語ローカライズ版（[OpenSpec-J](https://github.com/ayumuwall/OpenSpec-J)）です。仕様と構成は本家を尊重しつつ、日本語で利用する方に向けてドキュメントとメッセージを最適化しています。**現在の同期元は OpenSpec v2.4.1 です。**<br>
+> 生成するファイルだけを日本語にしたい場合は、本家版の [Multi-Language](docs/multi-language.md) を利用できます。
 
 <details>
-<summary><strong>最も愛されている仕様フレームワーク。</strong></summary>
+<summary><strong>最も愛されている仕様駆動開発フレームワーク。</strong></summary>
 
-[![Stars](https://img.shields.io/github/stars/ayumuwall/OpenSpec-J?style=flat-square&label=Stars)](https://github.com/ayumuwall/OpenSpec-J/stargazers)
-[![Downloads](https://img.shields.io/npm/dm/@ayumuwall/openspec?style=flat-square&label=Downloads/mo)](https://www.npmjs.com/package/@ayumuwall/openspec)
-[![Contributors](https://img.shields.io/github/contributors/ayumuwall/OpenSpec-J?style=flat-square&label=Contributors)](https://github.com/ayumuwall/OpenSpec-J/graphs/contributors)
+[![Stars](https://img.shields.io/github/stars/Fission-AI/OpenSpec?style=flat-square&label=Stars)](https://github.com/Fission-AI/OpenSpec/stargazers)
+[![Downloads](https://img.shields.io/npm/dm/@fission-ai/openspec?style=flat-square&label=Downloads/mo)](https://www.npmjs.com/package/@fission-ai/openspec)
+[![Contributors](https://img.shields.io/github/contributors/Fission-AI/OpenSpec?style=flat-square&label=Contributors)](https://github.com/Fission-AI/OpenSpec/graphs/contributors)
 
 </details>
 <p></p>
-私たちの哲学:
+OpenSpec の設計思想
 
 ```text
-→ 固定的ではなく柔軟に
-→ ウォーターフォールではなく反復的に
-→ 複雑ではなく扱いやすく
-→ 新規開発だけでなく既存コードベースにも対応
-→ 個人プロジェクトからエンタープライズまで拡張可能
+→ 状況に合わせて柔軟に進める
+→ ウォーターフォール型にこだわらず、試行と改善を繰り返す
+→ 仕組みをシンプルに保つ
+→ 新規開発だけでなく既存のプロジェクトにも対応
+→ 個人プロジェクトから企業規模の開発まで対応
 ```
 
 <p align="center">
-最新情報については、<a href="https://x.com/0xTab">@0xTab on X</a> をフォローしてください。ヘルプや質問については、<a href="https://discord.gg/YctCnvvshC">OpenSpec Discord</a> に参加してください。
+最新情報は <a href="https://x.com/0xTab">@0xTab on X</a> で発信しています。質問や相談は <a href="https://discord.gg/YctCnvvshC">OpenSpec Discord</a> へどうぞ。
 </p>
 
 <!-- TODO: /openspec-propose → /openspec-archive-change のワークフローの GIF デモを追加 -->
@@ -48,10 +48,10 @@
 ```text
 You: /openspec-explore
 AI:  何を調べたいですか？
-You: ダークモードを入れたいけれど、きれいな実装方法がまだ分かりません。
+You: ダークモードを入れたいけれど、どう実装するのがよいか迷っています。
 AI:  スタイル周りの構成を確認します...
-     ここでは CSS 変数と小さなテーマコンテキストを使い、
-     システム設定の検出を加えるのが一番素直です。
+     この構成なら、CSS 変数とテーマ管理用のシンプルなコンテキストを使い、
+     システムの設定を自動で検出する方法がよさそうです。
      新しい依存関係は不要です。この範囲で進めますか？
 You: はい、それで進めましょう。
 
@@ -64,7 +64,7 @@ AI:  openspec/changes/add-dark-mode/ を作成しました
      実装に進めます。
 
 You: /openspec-apply-change
-AI:  タスクを実装しています...
+AI:  タスクに沿って実装しています...
      ✓ 1.1 テーマコンテキストプロバイダーを追加
      ✓ 1.2 トグルコンポーネントを作成
      ✓ 2.1 CSS 変数を追加
@@ -77,25 +77,25 @@ AI:  openspec/changes/archive/2025-01-23-add-dark-mode/ にアーカイブしま
 ```
 
 <details>
-<summary><strong>仕様は実際にどのような形式ですか？</strong></summary>
+<summary><strong>仕様はどのように書きますか？</strong></summary>
 
-特別な構文を覚える必要はありません。具体的なシナリオを含む要件を、通常のMarkdownで記述します。上で作成した `specs/` フォルダーには、次のような内容が入ります。
+特別な構文を覚える必要はありません。具体的なシナリオを含む要件を、通常の Markdownで記述します。上で作成した `specs/` フォルダーには、次のような内容が入ります。
 
 ```markdown
 ## ADDED Requirements
 
 ### Requirement: テーマ選択
-アプリは、システム設定をデフォルトとして、
-ライトテーマとダークテーマを切り替えられるものとする（SHALL）。
+アプリでは、ユーザーがライトテーマとダークテーマを切り替えられるようにし、
+初期表示にはシステムの設定を使うものとする（SHALL）。
 
 #### Scenario: ユーザーがダークモードへ切り替える
-- **WHEN** ユーザーがテーマ切り替えをクリックする
+- **WHEN** ユーザーがテーマの切り替えボタンをクリックする
 - **THEN** アプリはダークモードへ切り替え、選択を保存する
 ```
 
-AIがこれらを作成し、コードを書く前にあなたが計画をレビューします。
+AI が仕様を作成したら、実装に入る前に計画をレビューします。
 
-OpenSpec自身もOpenSpecを使って開発されています。実際の大規模な例として、このリポジトリの[仕様](openspec/specs)と進行中の[変更](openspec/changes)を参照できます。
+OpenSpec 自体の開発にも OpenSpec を使っています。大規模なプロジェクトでの実例は、このリポジトリの[仕様](openspec/specs)と進行中の[変更](openspec/changes)で確認できます。
 
 </details>
 
@@ -110,13 +110,13 @@ OpenSpec自身もOpenSpecを使って開発されています。実際の大規�
 
 ## チームで OpenSpec を使う理由
 
-個人利用では、OpenSpec は 1 つのリポジトリ上で人間と AI の認識をそろえます。チームでは、難しさの中心が変わります。機能は API サーバー、Web アプリ、共有ライブラリにまたがります。要件を所有するチームと、それを利用するチームが分かれることもあります。計画は、コードが存在する前から始まります。
+個人開発では、1 つのリポジトリで OpenSpec を使い、開発者と AI が仕様をすり合わせます。チーム開発では、1 つの機能を実装するために API サーバー、Web アプリ、共有ライブラリのすべてに変更が必要なことがあります。要件を管理するチームと、それを参照するチームが異なる場合もあります。こうした作業の計画は、コードを書き始める前から必要です。
 
-そのための仕組みが **[Stores](https://openspec.dev/docs/stores)** です。計画を専用リポジトリに置き、すでに見慣れた `openspec/` の構造（仕様と変更）を `git push` で共有します。複数リポジトリにまたがる作業でも、チーム全体とすべてのコーディングエージェントが読める、信頼できる 1 つの情報源を持てます。
+そのための仕組みが **[Stores](https://openspec.dev/docs/stores)** です。仕様と変更計画を通常の `openspec/` と同じ構成で専用リポジトリにまとめ、`git push` で共有します。どのリポジトリで作業していても、チームの全員とすべてのコーディングエージェントが同じ仕様と計画を参照できます。
 
-- **クロスリポジトリ機能** — コードが 3 つのリポジトリにある場合でも、1 つの変更、1 つの計画。
-- **共有要件** — プラットフォームチームが仕様を所有し、製品チームはコーディングエージェントが読める場所から読み取り専用で参照します。Wiki と実装がずれていく状態を避けられます。
-- **コードの前に計画を立てる** — まずストアに計画を置き、コードリポジトリは後から追従できます。
+- **複数のリポジトリにまたがる機能開発** — 実装が 3 つのリポジトリに分かれていても、1 件の変更として計画をまとめられます。
+- **要件の共有** — プラットフォームチームが仕様を管理し、製品チームはその仕様を読み取り専用で参照します。コーディングエージェントも同じ仕様を読めるため、別途管理する Wiki と実装の食い違いを防げます。
+- **実装に先立つ計画の共有** — まずストアで計画を共有し、後から各リポジトリで実装を進められます。
 
 > ストアは **ベータ版** です。まずは [Stores ユーザーガイド](https://openspec.dev/docs/stores) を参照してください。
 
@@ -167,50 +167,50 @@ cd your-project
 openspec init
 ```
 
-> **AIに任せたい場合は、** [セットアップ用プロンプト](https://openspec.dev/docs/installation#install-with-your-ai-assistant)をコーディングアシスタントへ貼り付けてください。CLIのインストール、`openspec init` の実行、結果の確認まで行います。
+> **セットアップを AI に任せる場合**　[セットアップ用プロンプト](https://openspec.dev/docs/installation#install-with-your-ai-assistant)をコーディングアシスタントへ貼り付けてください。CLI のインストール、`openspec init` の実行、結果の確認まで行います。
 
-次にAIへ話しかけます。
+初期化が済んだら、AI に作業を依頼しましょう。
 
-- **まだ何を作るべきか固まっていませんか?** `/openspec-explore` から始めてください。コードを読み、選択肢を比べ、コードを書く前に計画の形へ整理してくれる安全な相談相手です。([クイックスタート](https://openspec.dev/docs/quickstart))
-- **欲しいものはもう決まっていますか?** `/openspec-propose <what-you-want-to-build>` へ直接進んでください。
+- **まだ何を作るか決まっていませんか？** `/openspec-explore` で気軽に相談できます。AI が既存のコードを調べ、選択肢を比較しながら、実装に入る前にアイデアを具体的な計画にまとめるのを手伝います。（[クイックスタート](https://openspec.dev/docs/quickstart)）
+- **作りたいものはもう決まっていますか？** `/openspec-propose <what-you-want-to-build>` で、すぐに変更を提案できます。
 
-どちらもデフォルトのプロファイルに含まれています。拡張ワークフロー（`openspec-new-change`、`openspec-continue-change`、`openspec-ff-change`、`openspec-verify-change`、`openspec-bulk-archive-change`、`openspec-onboard`）が必要な場合は、`openspec config profile`で選択し、`openspec update`で適用します。
+どちらもデフォルトのプロファイルに含まれています。拡張ワークフロー（`openspec-new-change`、`openspec-continue-change`、`openspec-ff-change`、`openspec-verify-change`、`openspec-bulk-archive-change`、`openspec-onboard`）が必要な場合は、`openspec config profile` で選択し、`openspec update` で適用します。
 
-これらはスキルです。多くのツールでは `/openspec-propose`、Codex では `$openspec-propose` で呼び出します。通常の言葉で作業を依頼することもできます。`openspec init` は選択したツールの表記を表示します。[対応ツール](https://openspec.dev/docs/supported-tools)を参照してください。1.x の `/opsx:*` コマンドから移行する場合は、[2.0 へのアップグレード](docs-lab/help/upgrade-to-2.md)を参照してください。
+スキルの呼び出し方はツールによって異なります。例えば、多くのツールでは `/openspec-propose`、Codex では `$openspec-propose` で呼び出します。普段の言葉で作業を依頼することもできます。`openspec init` を実行すると、選択したツールでの呼び出し方が表示されます。[対応ツール](https://openspec.dev/docs/supported-tools)を参照してください。1.x の `/opsx:*` コマンドから移行する場合は、[2.0 へのアップグレード](docs-lab/help/upgrade-to-2.md)を参照してください。
 
 > [!NOTE]
-> 使用しているツールが対応しているか不明ですか？[完全な一覧](https://openspec.dev/docs/supported-tools)を参照してください。30以上のツールに対応し、今後も追加していきます。
+> お使いのツールが対応しているかどうかは、[対応ツール一覧](https://openspec.dev/docs/supported-tools)で確認できます。現在 30 以上のツールに対応しており、今後も追加していきます。
 >
-> npm、Homebrew、pnpm、yarn、bun、Nix でも動作します。[インストールオプション](https://openspec.dev/docs/installation)を参照してください。
+> npm、Homebrew、pnpm、yarn、bun、Nix でもインストールできます。[インストールオプション](https://openspec.dev/docs/installation)を参照してください。
 
 ## ドキュメント
 
 本家のドキュメント全体は **[openspec.dev/docs](https://openspec.dev/docs)** にあります。日本語版の一覧は [ドキュメントホーム](docs/README.md) を参照してください。
 
-→ **[クイックスタート](https://openspec.dev/docs/quickstart)**: 最初の変更を開始から完了まで<br>
+→ **[クイックスタート](https://openspec.dev/docs/quickstart)**: 最初の変更を提案してから完了するまでの手順<br>
 → **[プロジェクトのセットアップ](https://openspec.dev/docs/setup)**: `openspec init` がインストールするもの<br>
-→ **[CLI](https://openspec.dev/docs/cli)**: 端末リファレンス<br>
+→ **[CLI](https://openspec.dev/docs/cli)**: コマンドリファレンス<br>
 → **[対応ツール](https://openspec.dev/docs/supported-tools)**: ツール連携とインストール先<br>
 → **[カスタマイズ](https://openspec.dev/docs/customize)**: プロファイル、プロジェクト設定、スキーマ<br>
 → **[Stores](https://openspec.dev/docs/stores)**: 別のリポジトリで計画し、チーム全体で共有（ベータ版）<br>
 → **[コミュニティ](https://openspec.dev/docs/community)**: カスタムスキーマの例や OpenSpec を使ったプロジェクト
 
-## なぜ OpenSpec を使うのか?
+## なぜ OpenSpec を使うのか？
 
-AI コーディングアシスタントは強力ですが、要件がチャット履歴にしか残らない場合、結果は予測しにくくなります。OpenSpec は軽量な仕様レイヤーを追加し、コードを書く前に何を作るか合意できるようにします。
+AI コーディングアシスタントは強力ですが、要件がチャットの履歴にしか残っていないと、どのような実装になるか予測しにくくなります。OpenSpec では、簡潔な仕様をもとに、コードを書く前に何を作るかを確認できます。
 
-- **構築する前に合意する** — コードを書く前に人間と AI が仕様をすり合わせます
+- **実装前に認識をそろえる** — コードを書く前に人間と AI が仕様をすり合わせます
 - **整理しやすい** — 変更ごとに、提案、仕様、設計、タスクを含む専用フォルダーが作成されます
-- **流動的に作業** — 厳格なフェーズ ゲートを使用せず、いつでもアーティファクトを更新できます
+- **柔軟に作業を進める** — 工程の順序に縛られず、どのアーティファクトも必要なときに更新できます
 - **普段のツールで使える** — スキルを通じて 30 以上の AI アシスタントと連携します
 
-### 比較方法
+### 他の開発手法との比較
 
-**vs. [Spec Kit](https://github.com/github/spec-kit)** (GitHub) — 徹底的ですが重量級です。厳格なフェーズゲート、大量の Markdown、Python セットアップが必要です。OpenSpec は軽量で、自由に反復できます。
+**[Spec Kit](https://github.com/github/spec-kit)（GitHub）との比較** — Spec Kit は網羅的ですが、次の工程に進む条件が厳しく、多くの Markdown 文書の作成や Python 環境の準備が必要です。OpenSpec は導入や運用の負担が軽く、必要に応じて前の工程に戻れます。
 
-**vs. [Kiro](https://kiro.dev)** (AWS) — 強力ですが、IDE にロックされており、Claude モデルに限定されています。OpenSpec は、すでに使用しているツールと連携して動作します。
+**[Kiro](https://kiro.dev)（AWS）との比較** — Kiro は高機能ですが、専用の IDE が必要で、使えるモデルは Claude に限られます。OpenSpec は普段お使いのツールと連携できます。
 
-**vs. 何も使わない** — 仕様のない AI コーディングは、曖昧なプロンプトと予測しにくい結果につながります。OpenSpec は、重い手続きを増やさずに予測可能性を高めます。
+**仕様を決めずに AI に実装を頼む場合との比較** — 仕様がないと指示が曖昧になり、結果を予測しにくくなります。OpenSpec を使うと、煩雑な手続きを増やさずに、意図した結果を得やすくなります。
 
 ## OpenSpec の更新
 
@@ -239,13 +239,13 @@ openspec update
 
 ## 使用上の注意
 
-**モデルの選択**: OpenSpec は高度な推論モデルで最もよく機能します。計画と実装の両方に Codex 5.5 と Opus 4.7 をお勧めします。
+**モデルの選択**: OpenSpec には推論能力の高いモデルが適しています。計画と実装の両方に Codex 5.5 と Opus 4.7 をお勧めします。
 
-**コンテキスト管理**: OpenSpec は、クリーンなコンテキストウィンドウで使うと効果を発揮しやすくなります。実装を始める前にコンテキストを整理し、セッション中も不要な情報を持ち込みすぎないようにしてください。
+**コンテキスト管理**: AI が作業に集中できるように、実装を始める前にコンテキストから不要な情報を取り除いてください。作業中も、その時点で必要な情報に絞りましょう。
 
 ## 貢献する
 
-すべての変更は Issue から始めます。そこで議論し、対応することで合意したら、メンテナーが実装するか、投稿者を共同実装に招待します。
+変更を提案するには、まず Issue を作成してください。そこで議論し、対応する方針が決まったら、メンテナーが実装するか、提案者に実装への協力を依頼します。
 
 → **[CONTRIBUTING.md](CONTRIBUTING.md)**: 最初の Issue から PR のマージまでの手順
 
@@ -256,18 +256,18 @@ openspec update
 
 OpenSpec は匿名の使用状況統計を収集します。
 
-使用パターンを理解するために、コマンド名とバージョンのみを収集します。引数、パス、コンテンツ、PII はありません。 CI では自動的に無効になります。
+利用傾向を把握するため、コマンド名とバージョンだけを収集します。引数、パス、コンテンツ、個人を特定できる情報は収集しません。CI 環境では収集が自動的に無効になります。
 
-**オプトアウト（いずれか一つで有効）:**
+**収集を無効にするには、次のいずれかを実行してください。**
 - `openspec config set telemetry.enabled false`（グローバル設定。未設定時は有効）
 - `export OPENSPEC_TELEMETRY=0` または `export DO_NOT_TRACK=1`（環境変数は設定を上書き）
 
 </details>
 
 <details>
-<summary><strong>メンテナとアドバイザー</strong></summary>
+<summary><strong>メンテナーとアドバイザー</strong></summary>
 
-プロジェクトの方向づけを支援するコアメンテナーとアドバイザーのリストについては、[MAINTAINERS.md](MAINTAINERS.md) を参照してください。
+プロジェクトの方針決定に携わるコアメンテナーとアドバイザーの一覧は、[MAINTAINERS.md](MAINTAINERS.md) を参照してください。
 
 </details>
 

@@ -8,7 +8,7 @@ export function registerSpecCommand(rootProgram: Command) {
 
   // Deprecation notice for noun-based commands
   specCommand.hook('preAction', () => {
-    console.error('警告: "openspec spec ..." コマンドは非推奨です。"openspec show" や "openspec validate --specs" など動詞先行のコマンドを使ってください。');
+    console.error('警告: "openspec spec ..." コマンドは非推奨です。"openspec show" や "openspec validate --specs" など、動詞で始まるコマンドを使ってください。');
   });
 
   specCommand

@@ -88,13 +88,13 @@ describe('worksets core', () => {
 
     it('rejects empty lists, duplicate labels, and relative paths', () => {
       expect(memberListProblem([memberA(), memberB()])).toBeNull();
-      expect(memberListProblem([])).toMatch(/must not be empty/);
+      expect(memberListProblem([])).toMatch(/メンバーを 1 件以上指定してください/);
       expect(
         memberListProblem([memberA(), { ...memberB(), name: 'team-context' }])
-      ).toMatch(/duplicate member name 'team-context'/);
+      ).toMatch(/メンバー名の重複: 'team-context'/);
       expect(
         memberListProblem([{ name: 'web', path: 'relative/web' }])
-      ).toMatch(/must be absolute/);
+      ).toMatch(/絶対パスで指定してください/);
     });
   });
 
@@ -131,16 +131,16 @@ describe('worksets core', () => {
         },
         {
           content: 'version: 1\nworksets:\n  empty:\n    members: []\n',
-          problem: /members must not be empty/,
+          problem: /メンバーを 1 件以上指定してください/,
         },
         {
           content:
             'version: 1\nworksets:\n  rel:\n    members:\n      - name: a\n        path: relative/path\n',
-          problem: /must be absolute/,
+          problem: /絶対パスで指定してください/,
         },
         {
           content: `version: 1\nworksets:\n  dup:\n    members:\n      - name: a\n        path: ${tempDir}\n      - name: a\n        path: ${globalDataDir}\n`,
-          problem: /duplicate member name/,
+          problem: /メンバー名の重複:/,
         },
         {
           content: `version: 1\nworksets:\n  extra:\n    unknown: true\n    members:\n      - name: a\n        path: ${tempDir}\n`,

@@ -159,7 +159,7 @@ export function shouldDeferCompletionTip(command: Command, stderrIsTty: boolean)
 
 program
   .name('openspec')
-  .description('仕様駆動開発のための AI ネイティブシステム')
+  .description('AI との共同作業を前提に設計した仕様駆動開発フレームワーク')
   .version(version, '-V, --version', 'バージョンを表示');
 
 configureJapaneseHelp(program);
@@ -575,7 +575,7 @@ changeCmd
   .option('--json', 'JSON で出力')
   .option('--deltas-only', '差分のみ表示（JSON のみ）')
   .option('--requirements-only', '--deltas-only の別名（非推奨）')
-  .option('--diff', '差分仕様の要件ごとの差分を表示')
+  .option('--diff', '仕様の差分を要件ごとに表示')
   .option('--no-interactive', '対話プロンプトを無効化')
   .action(async (changeName?: string, options?: { json?: boolean; requirementsOnly?: boolean; deltasOnly?: boolean; diff?: boolean; noInteractive?: boolean }) => {
     try {
@@ -695,7 +695,7 @@ program
   // change-only flags
   .option('--deltas-only', '差分のみ表示（JSON のみ、変更）')
   .option('--requirements-only', '--deltas-only の別名（非推奨、変更）')
-  .option('--diff', '差分仕様の要件ごとの差分を表示（変更）')
+  .option('--diff', '仕様の差分を要件ごとに表示（変更）')
   // spec-only flags
   .option('--requirements', 'JSON のみ: 要件のみ表示（シナリオを除外）')
   .option('--no-scenarios', 'JSON のみ: シナリオ内容を除外')
@@ -740,7 +740,7 @@ const completionCmd = program
 
 completionCmd
   .command('generate [shell]')
-  .description('シェル用補完スクリプトを生成（標準出力へ出力）')
+  .description('シェルの補完スクリプトを生成して標準出力に書き出す')
   .action(async (shell?: string) => {
     try {
       const { CompletionCommand } = await import('../commands/completion.js');
@@ -755,7 +755,7 @@ completionCmd
 completionCmd
   .command('install [shell]')
   .description('シェル用補完スクリプトをインストール')
-  .option('--verbose', 'インストールの詳細出力を表示')
+  .option('--verbose', 'インストールの詳細を表示')
   .action(async (shell?: string, options?: { verbose?: boolean }) => {
     try {
       const { CompletionCommand } = await import('../commands/completion.js');
@@ -832,7 +832,7 @@ program
 // Instructions command
 program
   .command('instructions [artifact]')
-  .description('アーティファクト、変更の作成、適用、アーカイブ用の補足付き指示を出力')
+  .description('アーティファクトの作成や変更の作成・適用・アーカイブに必要な補足付き指示を出力')
   .option('--change <id>', '変更名')
   .option('--schema <name>', 'スキーマを上書き（config.yaml から自動検出）')
   .option('--preset <name>', 'create で使うリンク済みプリセット（既定値は最初にリンクしたもの）')

@@ -30,7 +30,7 @@ Cursor と Codex は `.agents/skills/` を直接読み込むため、ほかの�
 | 行 | 意味 |
 |---|---|
 | `<tool>` | `cursor` など、このプロジェクトに設定済みのツール。 |
-| `<tool> own-files` | `claude own-files` など、ツール固有のフォルダへリンクを作成したツール。そのフォルダを削除すると、`update` がツールを削除します。 |
+| `<tool> own-files` | `claude own-files` など、ツール専用のフォルダに OpenSpec がリンクを作成したことを示します。そのフォルダを削除すると、`update` の実行時にそのツールが管理対象から外れます。 |
 
 Vercel の `skills` パッケージが、各エージェントの読み込むフォルダへスキルを配置します。Windows のプロジェクト内インストールではコピーを使います。AiderDesk（`aider-desk`）などを含む完全な一覧は `openspec init --help` で確認できます。既存の OpenSpec ID も使用でき、Claude Code は `claude`、Devin Desktop は `windsurf` を指定できます。
 

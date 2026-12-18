@@ -9,7 +9,7 @@
 import { AI_TOOLS } from '../config.js';
 import type { Delivery } from '../global-config.js';
 
-/** 再起動案内で示すサーフェス。案内が不要な場合は存在しない。 */
+/** 再起動の案内で示す対象（コマンドまたはスキル）。案内が不要な場合は未指定。 */
 export type IdeRestartSurface = 'commands' | 'skills';
 
 function isIdeResident(toolId: string): boolean {

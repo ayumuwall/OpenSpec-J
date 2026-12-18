@@ -185,7 +185,7 @@ describe('reference index assembly', () => {
         globalDataDir,
       });
       expect(entries[0].status[0].fix).not.toContain('git clone');
-      expect(entries[0].status[0].fix).toContain('Get a checkout from a teammate');
+      expect(entries[0].status[0].fix).toContain('チームメンバーからチェックアウトを入手');
     }
   });
 
@@ -357,7 +357,7 @@ describe('reference index assembly', () => {
       Buffer.byteLength(`  メモ: ${entry.status[0].message}\n  修正: ${entry.status[0].fix}\n`);
     expect(Buffer.byteLength(rendered, 'utf-8')).toBeLessThanOrEqual(50 * 1024 + exempt);
     // The rendered block states the truncation, not just an orphan fix.
-    expect(rendered).toContain('メモ: Referenced store \'huge-context\' index truncated');
+    expect(rendered).toContain('メモ: 参照先のストア \'huge-context\' の索引が上限の 50 KB に達したため');
   });
 
   it('renders the XML block and markdown section consistently', async () => {
@@ -370,13 +370,13 @@ describe('reference index assembly', () => {
     const section = renderReferencedStoresSection(entries);
 
     expect(block).toContain('<referenced_stores>');
-    expect(block).toContain('Read-only upstream context. Fetch what you need; cite what you use.');
+    expect(block).toContain('参照先の情報は読み取り専用です。必要な情報を取得し、使用した情報の出典を明記してください。');
     expect(block).toContain('  - billing: Usage-based invoicing.');
     expect(block).toContain('  - bare');
     expect(block).not.toContain('  - bare:');
     expect(block).toContain('取得: openspec show <spec-id> --type spec --store team-context');
-    expect(block).toContain("ストア missing-context: Referenced store 'missing-context' is not registered on this machine.");
-    expect(block).toContain('修正: Get a checkout from a teammate and run: openspec store register <path> --id missing-context');
+    expect(block).toContain("ストア missing-context: 参照先のストア 'missing-context' はこのマシンに登録されていません。");
+    expect(block).toContain('修正: チームメンバーからチェックアウトを入手し、次のコマンドを実行してください: openspec store register <path> --id missing-context');
 
     expect(section).toContain('### Referenced Stores');
     expect(section).toContain('  - billing: Usage-based invoicing.');

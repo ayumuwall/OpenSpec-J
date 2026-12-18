@@ -91,7 +91,7 @@ describe('openers core', () => {
           error as { diagnostic: { code: string; fix?: string } }
         ).diagnostic;
         expect(diagnostic.code).toBe('invalid_opener_config');
-        expect(diagnostic.fix).toContain("'workspace-file' or 'attach-dirs'");
+        expect(diagnostic.fix).toContain("'workspace-file' または 'attach-dirs'");
         expect(diagnostic.fix).toContain(CONFIG_PATH);
       }
     });
@@ -99,19 +99,19 @@ describe('openers core', () => {
     it('rejects a new tool that omits style', () => {
       expect(() =>
         mergeOpenerTable({ zed: { command: 'zed' } }, CONFIG_PATH)
-      ).toThrowError(/'zed' adds a new tool and must set style/);
+      ).toThrowError(/新しいツール 'zed' には style .* を指定してください/);
     });
 
     it('rejects malformed rows instead of ignoring them', () => {
       expect(() => mergeOpenerTable('zed', CONFIG_PATH)).toThrowError(
-        /Invalid openers config/
+        /openers の設定が不正です/
       );
       expect(() =>
         mergeOpenerTable({ zed: { style: 'workspace-file', extra: 1 } }, CONFIG_PATH)
-      ).toThrowError(/Invalid openers config/);
+      ).toThrowError(/openers の設定が不正です/);
       expect(() =>
         mergeOpenerTable({ code: { args: ['--wait', 1] } }, CONFIG_PATH)
-      ).toThrowError(/Invalid openers config/);
+      ).toThrowError(/openers の設定が不正です/);
     });
   });
 
@@ -271,7 +271,7 @@ describe('openers core', () => {
         ['code', false],
         ['cursor', false],
       ]);
-      expect(choices[2].note).toBe('(code not found on PATH)');
+      expect(choices[2].note).toBe('(PATH に code が見つかりません)');
     });
   });
 

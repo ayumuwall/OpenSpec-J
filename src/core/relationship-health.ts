@@ -67,8 +67,8 @@ export function inspectRelationships(input: InspectRelationshipsInput): Relation
     status.push(
       warning(
         'relationship_registry_unreadable',
-        'store レジストリを読み取れないため、reference の健全性を確認できません。',
-        'Run: openspec store doctor'
+        'ストアレジストリを読み取れないため、参照先の状態を確認できません。',
+        '次のコマンドを実行してください: openspec store doctor'
       )
     );
   }
@@ -78,7 +78,7 @@ export function inspectRelationships(input: InspectRelationshipsInput): Relation
       warning(
         'root_pointer_ignored',
         `${input.bothShapesPointer.filePath} はストア '${input.bothShapesPointer.value}' を宣言していますが、このディレクトリは実際の OpenSpec ルートです。この宣言は無視します。`,
-        `${input.bothShapesPointer.filePath} から store: 行を削除するか、planning ファイルをストアへ移動してください。`
+        `${input.bothShapesPointer.filePath} から store: 行を削除するか、計画ファイルをストアへ移動してください。`
       )
     );
   }
@@ -87,8 +87,8 @@ export function inspectRelationships(input: InspectRelationshipsInput): Relation
     status.push(
       warning(
         'root_pointer_invalid',
-        `${input.malformedPointer.filePath} declares a store: pointer that cannot be used (${storePointerProblem(input.malformedPointer.reason)}).`,
-        `Fix or remove the store: line in ${input.malformedPointer.filePath}.`
+        `${input.malformedPointer.filePath} の store: で指定したストアを参照できません（${storePointerProblem(input.malformedPointer.reason)}）。`,
+        `${input.malformedPointer.filePath} の store: 行を修正または削除してください。`
       )
     );
   }
@@ -97,8 +97,8 @@ export function inspectRelationships(input: InspectRelationshipsInput): Relation
     status.push(
       warning(
         'pointer_declarations_inert',
-        `${input.inertPointerDeclarations.filePath} declares ${input.inertPointerDeclarations.fields.join(' and ')}, but commands read the resolved store's config — these declarations are inert.`,
-        `Move the ${input.inertPointerDeclarations.fields.join('/')} declarations into the store's openspec/config.yaml.`
+        `コマンドは参照先のストアの設定を読み込むため、${input.inertPointerDeclarations.filePath} の ${input.inertPointerDeclarations.fields.join('、')} の設定は反映されません。`,
+        `${input.inertPointerDeclarations.fields.join('/')} の設定をストアの openspec/config.yaml に移してください。`
       )
     );
   }
@@ -116,7 +116,7 @@ export function inspectRelationships(input: InspectRelationshipsInput): Relation
         makeStoreDiagnostic(
           'info',
           'store_remote_divergence',
-          `The store.yaml remote (${sanitizeInline(input.storeFacts.canonicalRemote, 200)}) differs from the checkout's origin (${sanitizeInline(input.storeFacts.originUrl, 200)}).`,
+          `store.yaml の remote（${sanitizeInline(input.storeFacts.canonicalRemote, 200)}）とチェックアウトの origin（${sanitizeInline(input.storeFacts.originUrl, 200)}）が一致しません。`,
           { target: 'store.metadata' }
         )
       );
@@ -128,14 +128,14 @@ export function inspectRelationships(input: InspectRelationshipsInput): Relation
     // Ahead-only is normal (OpenSpec never pushes stores), so it stays quiet.
     const drift = input.storeFacts.drift;
     if (drift && drift.behind > 0) {
-      const behindCommits = `${drift.behind} commit${drift.behind === 1 ? '' : 's'}`;
+      const behindCommits = `${drift.behind} コミット`;
       storeStatus.push(
         makeStoreDiagnostic(
           'info',
           'store_checkout_drift',
           drift.ahead > 0
-            ? `This store checkout has diverged from its upstream tracking branch (${drift.behind} behind, ${drift.ahead} ahead); teammates on newer commits may resolve different specs.`
-            : `This store checkout is ${behindCommits} behind its upstream tracking branch; teammates on newer commits may resolve different specs.`,
+            ? `このストアのチェックアウトは追跡先のブランチから分岐しています（${drift.behind} コミット遅れ、${drift.ahead} コミット進み）。新しいコミットを使っているチームメンバーとは、参照する仕様が異なる場合があります。`
+            : `このストアのチェックアウトは追跡先のブランチより ${behindCommits}遅れています。新しいコミットを使っているチームメンバーとは、参照する仕様が異なる場合があります。`,
           { target: 'store.git' }
         )
       );

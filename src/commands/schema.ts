@@ -505,7 +505,7 @@ const DEFAULT_ARTIFACTS: Array<{
   },
   {
     id: 'tasks',
-    description: '追跡可能なタスク付きの実装チェックリスト',
+    description: 'タスクの進捗を確認できる実装チェックリスト',
     generates: 'tasks.md',
     template: 'tasks.md',
   },
@@ -911,7 +911,7 @@ export async function schemaForkCommand(source: string, name?: string, options?:
         if (currentFingerprint !== authorizedDestinationFingerprint) {
           throw new Error(
             `複製の準備中に ${destinationDir} のスキーマ '${destinationName}' がディスク上で変更されました。` +
-              `同時変更を保護するため中止したので、上書きは行っていません。現在の内容を上書きする場合は、複製をもう一度実行してください。`
+              `変更を保護するため、上書きせずに処理を中止しました。現在の内容を上書きする場合は、複製をもう一度実行してください。`
           );
         }
 
@@ -1445,7 +1445,7 @@ function createDefaultTemplate(artifactId: string): string {
 <!-- この設計で達成したいこと -->
 
 **Non-Goals:**
-<!-- 明確にスコープ外とすること -->
+<!-- 今回の設計で対象外とすることを列挙します -->
 
 ## Decisions
 

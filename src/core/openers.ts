@@ -100,11 +100,11 @@ const OpenersConfigSchema = z.record(z.string(), OpenerConfigRowSchema);
 
 function invalidOpenerConfigError(message: string, configPath: string): StoreError {
   return new StoreError(
-    `Invalid openers config: ${message}`,
+    `openers の設定が不正です: ${message}`,
     'invalid_opener_config',
     {
       target: 'openers.config',
-      fix: `Each entry under "openers" in ${configPath} may set style ('workspace-file' or 'attach-dirs'), label, command, args, and attach_flag; new tools must set style.`,
+      fix: `${configPath} の "openers" 配下では、ツールごとに style ('workspace-file' または 'attach-dirs')、label、command、args、attach_flag を設定できます。新しいツールには style の指定が必要です。`,
     }
   );
 }
@@ -157,7 +157,7 @@ export function mergeOpenerTable(
 
     if (row.style === undefined) {
       throw invalidOpenerConfigError(
-        `'${id}' adds a new tool and must set style ('workspace-file' or 'attach-dirs')`,
+        `新しいツール '${id}' には style ('workspace-file' または 'attach-dirs') を指定してください`,
         configPath
       );
     }
@@ -295,7 +295,7 @@ export function listOpenerChoices(
       return {
         opener,
         available,
-        note: available ? null : `(${opener.command} not found on PATH)`,
+        note: available ? null : `(PATH に ${opener.command} が見つかりません)`,
       };
     })
     .sort((a, b) => {

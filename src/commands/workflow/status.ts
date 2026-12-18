@@ -205,7 +205,7 @@ export async function statusCommand(options: StatusOptions): Promise<void> {
       // 全件を対象にできることがヘルプを開かなくても分かるよう、--all も案内する。
       spinner?.stop();
       throw new Error(
-        `必須オプション --change が指定されていません（すべての有効な変更を対象にする場合は --all）。有効な変更:\n  ${available.join('\n  ')}`
+        `必須オプション --change が指定されていません（進行中の変更をすべて対象にする場合は --all）。進行中の変更:\n  ${available.join('\n  ')}`
       );
     }
 
@@ -275,7 +275,7 @@ export function printStatusText(status: ChangeStatus, options: PrintStatusTextOp
     }
 
     if (artifact.status === 'blocked' && artifact.missingDeps && artifact.missingDeps.length > 0) {
-      line += color(` (ブロック元: ${artifact.missingDeps.join(', ')})`);
+      line += color(` (未完了の依存先: ${artifact.missingDeps.join(', ')})`);
     }
 
     console.log(line);

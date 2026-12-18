@@ -6,7 +6,7 @@ import type { ContextOptions } from '../../commands/context.js';
 export function registerContextCommand(program: Command): void {
   const description =
     COMMAND_REGISTRY.find((entry) => entry.name === 'context')?.description ??
-    '解決済みの OpenSpec ルートに対する作業コンテキストを表示';
+    '対象の OpenSpec ルートの作業コンテキストを表示';
 
   program
     .command('context')

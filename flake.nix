@@ -1,5 +1,5 @@
 {
-  description = "OpenSpec - 仕様駆動開発のための AI ネイティブな仕組み";
+  description = "OpenSpec - AI との共同作業を前提に設計した仕様駆動開発フレームワーク";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -90,7 +90,7 @@
           '';
 
           meta = with final.lib; {
-            description = "仕様駆動開発のための AI ネイティブな仕組み";
+            description = "AI との共同作業を前提に設計した仕様駆動開発フレームワーク";
             homepage = "https://github.com/ayumuwall/OpenSpec-J";
             license = licenses.mit;
             maintainers = [ ];

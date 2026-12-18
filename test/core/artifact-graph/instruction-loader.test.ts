@@ -626,7 +626,7 @@ rules:
         generateInstructions(context, 'proposal', tempDir);
 
         expect(consoleWarnSpy).toHaveBeenCalledWith(
-          expect.stringContaining('rules 内の不明なアーティファクトID: "invalid-artifact"')
+          expect.stringContaining('rules 内の不明なアーティファクト ID: "invalid-artifact"')
         );
       });
 
@@ -658,7 +658,7 @@ rules:
           // Note: We may have gotten warnings from other tests, so check that
           // the count didn't increase by more than 1 from the first call
           const callCount = consoleWarnSpy.mock.calls.filter(call =>
-            call[0]?.includes('rules 内の不明なアーティファクトID')
+            call[0]?.includes('rules 内の不明なアーティファクト ID')
           ).length;
 
           expect(callCount).toBeGreaterThanOrEqual(1);

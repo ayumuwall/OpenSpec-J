@@ -100,11 +100,11 @@ function worksetCliOpenerDisabledError(
   name: string
 ): StoreError {
   return new StoreError(
-    `Opening a workset in ${opener.label} is temporarily disabled while CLI-agent opening is reworked. Worksets open in an IDE for now.`,
+    `CLI エージェントの起動方法を見直しているため、${opener.label} でワークセットを開く機能を一時的に無効にしています。当面は IDE で開いてください。`,
     'workset_cli_opener_disabled',
     {
       target: 'workset.tool',
-      fix: `Open in VS Code or Cursor: openspec workset open ${name} --tool code`,
+      fix: `VS Code または Cursor で開いてください: openspec workset open ${name} --tool code`,
     }
   );
 }
@@ -319,7 +319,7 @@ export class WorksetCommand {
       for (const workset of worksets) {
         const toolLabel =
           workset.tool !== undefined
-            ? `  (opens in ${findOpener(table, workset.tool)?.label ?? workset.tool})`
+            ? `  (${findOpener(table, workset.tool)?.label ?? workset.tool} で開く)`
             : '';
         console.log(`${workset.name}${toolLabel}`);
         for (const row of formatMemberRows(workset.members)) {
@@ -337,7 +337,7 @@ export class WorksetCommand {
     try {
       if (options.json) {
         throw new StoreError(
-          'workset open hands this terminal to the chosen tool and has no JSON mode.',
+          'workset open は選択したツールにこの端末の制御を渡すため、JSON 出力には対応していません。',
           'workset_open_json_unsupported',
           {
             target: 'workset.tool',
@@ -452,7 +452,7 @@ export class WorksetCommand {
         );
       } else {
         console.log(
-          `'${name}' 用にこのターミナルを ${opener.label} に引き渡します（終了するとセッションも終わります）。`
+          `'${name}' 用にこのターミナルで ${opener.label} を起動します（ツールを終了するとセッションも終了します）。`
         );
       }
 

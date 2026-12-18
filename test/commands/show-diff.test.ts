@@ -402,7 +402,7 @@ describe('openspec show --diff', () => {
 
   it('warns and ignores --diff when the item is a spec', async () => {
     const { stdout, stderr } = runWithStderr(['show', 'auth', '--type', 'spec', '--diff']);
-    expect(stderr).toContain('spec には無効なフラグを無視します');
+    expect(stderr).toContain('spec では次のフラグを使用できないため無視します');
     expect(stderr).toContain('diff');
     expect(stdout).toContain('### Requirement: User login');
     expect(stdout).not.toContain('変更された仕様');

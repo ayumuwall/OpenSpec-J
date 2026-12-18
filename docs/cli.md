@@ -481,7 +481,7 @@ Changes:
 openspec view
 ```
 
-ターミナル上の UI を開き、プロジェクトの仕様や変更をナビゲートします。
+ターミナル上の UI でプロジェクトの仕様や変更を確認できます。
 
 ---
 
@@ -812,7 +812,7 @@ openspec status --change add-dark-mode --json
 
 ### `openspec instructions`
 
-アーティファクト作成やタスク実装のための拡張指示を取得します。AI エージェントが次に作るべきものを理解するために使用します。
+アーティファクトの作成やタスクの実装に必要な詳しい手順を取得します。AI エージェントが次の作業を判断するために使います。
 
 ```
 openspec instructions [artifact] [options]

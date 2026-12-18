@@ -17,7 +17,7 @@ body:
     id: goal
     attributes:
       label: 試していた操作
-      description: 症状ではなく、何をしようとしていたかを記入してください。バグなのか、意図したトレードオフなのかを判断するために使います。
+      description: 症状ではなく、何をしようとしていたかを記入してください。不具合なのか、ほかの要件との兼ね合いで意図的に選んだ動作なのかを判断する手がかりになります。
       placeholder: 完了した変更をアーカイブして、仕様を openspec/specs/ へ統合する。
     validations:
       required: true

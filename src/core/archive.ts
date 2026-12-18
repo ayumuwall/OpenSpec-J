@@ -424,7 +424,7 @@ async function fingerprintDirectoryContents(root: string): Promise<string> {
   const visit = async (dir: string, relativeDir: string): Promise<void> => {
     const before = await fs.lstat(dir, { bigint: true });
     if (!before.isDirectory()) {
-      throw new Error(`${dir} の検証中にディレクトリであることを期待しました。`);
+      throw new Error(`${dir} はディレクトリではないため、検証できません。`);
     }
     updateHashField('directory-mode', (before.mode & 0o7777n).toString());
     const entries = (await fs.readdir(dir, { withFileTypes: true })).sort((a, b) =>
@@ -444,7 +444,7 @@ async function fingerprintDirectoryContents(root: string): Promise<string> {
         const target = await fs.readlink(entryPath);
         const after = await fs.lstat(entryPath, { bigint: true });
         if (statIdentity(stat) !== statIdentity(after)) {
-          throw new Error(`アーカイブが ${entryPath} を読み取っている間にパスが変更されました。`);
+          throw new Error(`アーカイブ処理で ${entryPath} を読み取っている間にパスが変更されました。`);
         }
         updateHashField('type', 'symlink');
         updateHashField('target', target);
@@ -452,7 +452,7 @@ async function fingerprintDirectoryContents(root: string): Promise<string> {
         const contentFingerprint = await fingerprintFile(entryPath);
         const after = await fs.lstat(entryPath, { bigint: true });
         if (statIdentity(stat) !== statIdentity(after)) {
-          throw new Error(`アーカイブが ${entryPath} を読み取っている間にパスが変更されました。`);
+          throw new Error(`アーカイブ処理で ${entryPath} を読み取っている間にパスが変更されました。`);
         }
         updateHashField('type', 'file');
         updateHashField('mode', (stat.mode & 0o7777n).toString());
@@ -466,7 +466,7 @@ async function fingerprintDirectoryContents(root: string): Promise<string> {
 
     const after = await fs.lstat(dir, { bigint: true });
     if (statIdentity(before) !== statIdentity(after)) {
-      throw new Error(`アーカイブが ${dir} を読み取っている間にディレクトリが変更されました。`);
+      throw new Error(`アーカイブ処理で ${dir} を読み取っている間にディレクトリが変更されました。`);
     }
   };
 
@@ -659,7 +659,7 @@ async function copyThenRemoveDirectory(
       } catch (restoreError) {
         throw new Error(
           `${copyError instanceof Error ? copyError.message : String(copyError)} ` +
-            `退避したソース ${source} を復元できませんでした` +
+            `退避したコピー元 ${source} を復元できませんでした` +
             `（${restoreError instanceof Error ? restoreError.message : String(restoreError)}）。`
         );
       }
@@ -689,7 +689,7 @@ async function copyThenRemoveDirectory(
       } catch (restoreError) {
         throw new Error(
           `${verificationError instanceof Error ? verificationError.message : String(verificationError)} ` +
-            `退避したソース ${source} を復元できませんでした` +
+            `退避したコピー元 ${source} を復元できませんでした` +
             `（${restoreError instanceof Error ? restoreError.message : String(restoreError)}）。`
         );
       }
@@ -704,10 +704,10 @@ async function copyThenRemoveDirectory(
     // complete copy, so never erase it while trying to make this failed move
     // look atomic.
     throw new MoveDestinationRetainedError(
-      `${source} を ${dest} へコピーしましたが、ソース ` +
+      `${source} を ${dest} へコピーしましたが、コピー元の ` +
         `${source} を完全に削除できませんでした` +
         `（${cleanupError instanceof Error ? cleanupError.message : String(cleanupError)}）。` +
-        '完全なコピー先は復旧用に保持されています。'
+        '復旧できるよう、コピー先にはすべての内容を残しています。'
     );
   }
 }
@@ -917,7 +917,7 @@ async function fingerprintPath(filePath: string): Promise<string> {
           statIdentity(referentBefore) !== statIdentity(referentAfter) ||
           link !== (await fs.readlink(filePath))
         ) {
-          throw new Error(`アーカイブが ${filePath} を読み取っている間にパスが変更されました。`);
+          throw new Error(`アーカイブ処理で ${filePath} を読み取っている間にパスが変更されました。`);
         }
         return `symlink:${statIdentity(stat)}:${link}:${statIdentity(referentAfter)}:${hash}`;
       } catch (error) {
@@ -931,7 +931,7 @@ async function fingerprintPath(filePath: string): Promise<string> {
       const hash = await digest();
       const after = await fs.lstat(filePath, { bigint: true });
       if (statIdentity(stat) !== statIdentity(after)) {
-        throw new Error(`アーカイブが ${filePath} を読み取っている間にパスが変更されました。`);
+        throw new Error(`アーカイブ処理で ${filePath} を読み取っている間にパスが変更されました。`);
       }
       return `file:${statIdentity(after)}:${hash}`;
     }
@@ -962,7 +962,7 @@ async function fingerprintMovablePath(filePath: string): Promise<string> {
         statIdentity(referent) !== statIdentity(referentAfter) ||
         link !== linkAfter
       ) {
-        throw new Error(`アーカイブが ${filePath} を読み取っている間にパスが変更されました。`);
+        throw new Error(`アーカイブ処理で ${filePath} を読み取っている間にパスが変更されました。`);
       }
       return (
         `symlink:${movableStatIdentity(entry)}:${link}:` +
@@ -971,7 +971,7 @@ async function fingerprintMovablePath(filePath: string): Promise<string> {
     }
     const entryAfter = await fs.lstat(filePath, { bigint: true });
     if (statIdentity(entry) !== statIdentity(entryAfter)) {
-      throw new Error(`アーカイブが ${filePath} を読み取っている間にパスが変更されました。`);
+      throw new Error(`アーカイブ処理で ${filePath} を読み取っている間にパスが変更されました。`);
     }
     return `file:${movableStatIdentity(entry)}:${hash}`;
   } catch (error) {
@@ -1045,7 +1045,7 @@ async function assertDistinctMutationTargets(mutations: SpecMutation[]): Promise
     const existing = owners.get(identity);
     if (existing !== undefined) {
       throw new Error(
-        `仕様更新 '${existing}' と '${mutation.update.id}' が同じ出力先 ${identity} に解決されます。` +
+        `仕様更新 '${existing}' と '${mutation.update.id}' が同じ出力先 ${identity} を指しています。` +
           `アーカイブ前に機能エイリアスを置き換えるか、差分を統合してください。`
       );
     }
@@ -1729,7 +1729,7 @@ export class ArchiveCommand {
               targetBeforeBuild !== targetAfterBuild
             ) {
               throw new Error(
-                `アーカイブがプレビューを準備している間に '${update.id}' の仕様入力が変更されました。`
+                `アーカイブのプレビューを準備している間に '${update.id}' の仕様の更新に使うデータが変更されました。`
               );
             }
             prepared.push({
@@ -1801,19 +1801,19 @@ export class ArchiveCommand {
                 currentRetirementMarker.invalidReason !== retirementMarker.invalidReason
               ) {
                 throw new Error(
-                  `アーカイブが確認を待っている間に ${METADATA_FILENAME} の機能廃止許可が変更されました。`
+                  `アーカイブの確認待ちの間に ${METADATA_FILENAME} の機能廃止許可が変更されました。`
                 );
               }
               const currentUpdates = await findSpecUpdates(changeDir, mainSpecsDir);
               const currentById = new Map(currentUpdates.map((update) => [update.id, update]));
               if (currentUpdates.length !== prepared.length) {
-                throw new Error('アーカイブが確認を待っている間に変更の仕様が変わりました。');
+                throw new Error('アーカイブの確認待ちの間に変更の仕様が変わりました。');
               }
               for (const proposed of prepared) {
                 const current = currentById.get(proposed.update.id);
                 if (!current) {
                   throw new Error(
-                    `アーカイブが確認を待っている間に '${proposed.update.id}' の仕様差分が変更されました。`
+                    `アーカイブの確認待ちの間に '${proposed.update.id}' の仕様差分が変更されました。`
                   );
                 }
                 if (
@@ -1821,7 +1821,7 @@ export class ArchiveCommand {
                   (await fingerprintPath(current.target)) !== proposed.targetFingerprint
                 ) {
                   throw new Error(
-                    `アーカイブが確認を待っている間に '${proposed.update.id}' の仕様入力が変更されました。` +
+                    `アーカイブの確認待ちの間に '${proposed.update.id}' の仕様の更新に使うデータが変更されました。` +
                       'ファイルは変更していません。新しい内容を確認して再実行してください。'
                   );
                 }
@@ -1839,7 +1839,7 @@ export class ArchiveCommand {
                   outcome !== proposed.outcome
                 ) {
                   throw new Error(
-                    `アーカイブが確認を待っている間に本仕様 '${proposed.update.id}' が変更されました。` +
+                    `アーカイブの確認待ちの間に本仕様 '${proposed.update.id}' が変更されました。` +
                       'ファイルは変更していません。新しい内容を確認して再実行してください。'
                   );
                 }
@@ -1906,7 +1906,7 @@ export class ArchiveCommand {
                 const blockedRetirementHint =
                   !retirementDeclared && emptiedByThisRun && p.unaccountedContent.length > 0
                     ? `この変更により '${specName}' の最後の要件が削除されるため、再構築後の仕様には要件がなく、書き込めません。` +
-                      `代わりに機能を廃止しますが、仕様にはマージで安全に扱えず、ファイル削除時に失われる内容があります: ` +
+                      `機能を廃止することもできません。次の内容はマージ時に保護できず、ファイルを削除すると失われます: ` +
                       `${describeUnaccountedContent(p.unaccountedContent)}。` +
                       '`## Purpose` または正規の要件へ移動するか、仕様を手動で削除してから再実行してください。' +
                       (retirementMarker.invalidReason
@@ -1923,7 +1923,7 @@ export class ArchiveCommand {
                   retirementDeclared &&
                   p.unaccountedContent.length > 0 &&
                   (await isRetirableSpec(specName, p.rebuilt))
-                    ? `'${specName}' は retire_capabilities を宣言していますが、仕様にはマージが安全に扱えない内容があり、ファイルを削除すると次の内容も失われます: ` +
+                    ? `'${specName}' では retire_capabilities が指定されていますが、機能を廃止できません。次の内容はマージ時に保護できず、ファイルを削除すると失われます: ` +
                       `${p.unaccountedContent.slice(0, 3).map((line) => `"${line}"`).join(', ')}` +
                       `${p.unaccountedContent.length > 3 ? `、ほか${p.unaccountedContent.length - 3}行` : ''}。` +
                       '`## Purpose` または正規の要件へ移動するか、仕様を手動で削除してください。'
@@ -1931,7 +1931,7 @@ export class ArchiveCommand {
                 if (json) {
                   throw new ArchiveBlockedError(
                     'archive_spec_validation_failed',
-                    `'${specName}' の再構築した仕様は検証に失敗しました。ファイルは変更されていません。`,
+                    `'${specName}' の仕様を再構築しましたが、検証に失敗しました。ファイルは変更されていません。`,
                     refusalReason ??
                       retirementHint ??
                       blockedRetirementHint ??
@@ -1980,7 +1980,7 @@ export class ArchiveCommand {
               (await fingerprintPath(proposed.update.target)) !== proposed.targetFingerprint
             ) {
               throw new Error(
-                `アーカイブが適用する前に '${proposed.update.id}' の仕様入力が変更されました。` +
+                `アーカイブ処理で適用する前に '${proposed.update.id}' の仕様の更新に使うデータが変更されました。` +
                   'ファイルは変更していません。新しい内容を確認して再実行してください。'
               );
             }
@@ -2012,7 +2012,7 @@ export class ArchiveCommand {
                   `${p.sourceFingerprint}\n${p.targetFingerprint}`
                 ) {
                   throw new Error(
-                    `アーカイブが書き込む前に '${p.update.id}' の仕様入力が変更されました。`
+                    `アーカイブ処理で書き込む前に '${p.update.id}' の仕様の更新に使うデータが変更されました。`
                   );
                 }
                 mutationAttempts.add(p.update.target);
@@ -2052,7 +2052,7 @@ export class ArchiveCommand {
                     `${p.sourceFingerprint}\n${p.targetFingerprint}`
                   ) {
                     throw new Error(
-                      `'${p.update.id}' の仕様入力が、アーカイブで廃止する前に変更されました。`
+                      `'${p.update.id}' の仕様の更新に使うデータが、アーカイブで廃止する前に変更されました。`
                     );
                   }
                   mutationAttempts.add(p.update.target);
@@ -2067,7 +2067,7 @@ export class ArchiveCommand {
                     p.targetMovableFingerprint
                   ) {
                     throw new Error(
-                      `アーカイブが機能廃止のために保護している間に、本仕様 '${p.update.id}' が変更されました。`
+                      `アーカイブ処理で機能廃止のために保護している間に、本仕様 '${p.update.id}' が変更されました。`
                     );
                   }
                 },
@@ -2078,7 +2078,7 @@ export class ArchiveCommand {
             const retirementSnapshot = specSnapshotsByTarget.get(p.update.target);
             if (retirementSnapshot === undefined || displacedPath === undefined) {
               throw new Error(
-                `機能廃止中に '${p.update.id}' の退避した本仕様を追跡できませんでした。`
+                `機能廃止中に '${p.update.id}' の本仕様を退避した後、その所在を確認できませんでした。`
               );
             }
             retirementSnapshot.displacedPath = displacedPath;

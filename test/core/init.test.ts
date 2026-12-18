@@ -551,7 +551,7 @@ describe('InitCommand', () => {
       const logCalls = (console.log as unknown as { mock: { calls: unknown[][] } }).mock.calls
         .flat()
         .map(String);
-      expect(logCalls.some((entry) => entry.includes('/openspec-propose "あなたのアイデア"'))).toBe(true);
+      expect(logCalls.some((entry) => entry.includes('/openspec-propose "変更したい内容"'))).toBe(true);
       expect(logCalls.some((entry) => entry.includes('/opsx:propose'))).toBe(false);
     });
 
@@ -1746,7 +1746,7 @@ describe('InitCommand - profile and detection features', () => {
     expect(sharedSkill).not.toMatch(/\/skill:|\/openspec-/);
 
     const logCalls = (console.log as unknown as { mock: { calls: unknown[][] } }).mock.calls.flat().map(String);
-    const startHints = logCalls.filter((entry) => entry.includes('最初の変更を開始'));
+    const startHints = logCalls.filter((entry) => entry.includes('変更の作成例'));
     expect(startHints).toHaveLength(2);
     const kimiHint = startHints.find((entry) => entry.includes('Kimi Code'));
     const vibeHint = startHints.find((entry) => entry.includes('Mistral Vibe'));
@@ -1787,7 +1787,7 @@ describe('InitCommand - profile and detection features', () => {
     await initCommand.execute(testDir);
 
     const logCalls = (console.log as unknown as { mock: { calls: unknown[][] } }).mock.calls.flat().map(String);
-    const startHints = logCalls.filter((entry) => entry.includes('最初の変更を開始'));
+    const startHints = logCalls.filter((entry) => entry.includes('変更の作成例'));
     expect(startHints).toHaveLength(2);
     const codexHint = startHints.find((entry) => entry.includes('(Codex)'));
     const vibeHint = startHints.find((entry) => entry.includes('Mistral Vibe'));
@@ -1825,8 +1825,8 @@ describe('InitCommand - profile and detection features', () => {
     expect(await read('.claude', 'skills', 'openspec-apply-change', 'SKILL.md')).toBe(sharedSkill);
 
     const logCalls = (console.log as unknown as { mock: { calls: unknown[][] } }).mock.calls.flat().map(String);
-    const startHints = logCalls.filter((entry) => entry.includes('最初の変更を開始'));
-    expect(startHints).toEqual(['  最初の変更を開始: /openspec-propose "あなたのアイデア"']);
+    const startHints = logCalls.filter((entry) => entry.includes('変更の作成例'));
+    expect(startHints).toEqual(['  変更の作成例: /openspec-propose "変更したい内容"']);
   });
 
   it('should install skills and no commands even when delivery=commands', async () => {

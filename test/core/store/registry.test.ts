@@ -149,7 +149,7 @@ describe('store registry facade', () => {
         localPath: storeRoot,
         globalDataDir: tempDir,
       })
-    ).rejects.toThrow(/does not match registered id/u);
+    ).rejects.toThrow(/登録済みの ID '[^']+' が一致しません/u);
 
     await expect(readStoreRegistryState({ globalDataDir: tempDir })).resolves.toBeNull();
   });
@@ -355,7 +355,7 @@ describe('store registry facade', () => {
   it('rejects missing registry entries and bad registered metadata', async () => {
     await expect(
       resolveRegisteredStore({ id: 'missing-context', globalDataDir: tempDir })
-    ).rejects.toThrow(/No store registry found/u);
+    ).rejects.toThrow(/ストアレジストリが見つかりません/u);
 
     // The no-registry fix must not point at --store-path, a flag this PR
     // deliberately rejects everywhere else.
@@ -394,7 +394,7 @@ describe('store registry facade', () => {
 
     await expect(
       resolveRegisteredStore({ id: 'unknown-context', globalDataDir: tempDir })
-    ).rejects.toThrow(/Unknown store/u);
+    ).rejects.toThrow(/未登録のストア/u);
 
     await expect(
       resolveRegisteredStore({ id: 'missing-metadata', globalDataDir: tempDir })
@@ -402,7 +402,7 @@ describe('store registry facade', () => {
 
     await expect(
       resolveRegisteredStore({ id: 'mismatched', globalDataDir: tempDir })
-    ).rejects.toThrow(/does not match registered id/u);
+    ).rejects.toThrow(/登録済みの ID '[^']+' が一致しません/u);
   });
 
   it('refuses a prepared remove when the registry entry changes before deletion', async () => {
@@ -444,7 +444,7 @@ describe('store registry facade', () => {
       { globalDataDir: tempDir }
     );
 
-    await expect(removeStore(prepared)).rejects.toThrow(/changed before cleanup/u);
+    await expect(removeStore(prepared)).rejects.toThrow(/クリーンアップが完了する前にストア 'team-context' が変更されました/u);
     expect(fs.existsSync(firstRoot)).toBe(true);
     expect(fs.existsSync(secondRoot)).toBe(true);
     const registry = await readStoreRegistryState({ globalDataDir: tempDir });
@@ -550,7 +550,7 @@ describe('store registry facade', () => {
       expect.objectContaining({
         severity: 'warning',
         code: 'store_files_left_on_disk',
-        fix: expect.stringContaining('Delete the folder manually:'),
+        fix: expect.stringContaining('次のフォルダーを手動で削除してください:'),
       })
     );
     const registry = await readStoreRegistryState({ globalDataDir: tempDir });

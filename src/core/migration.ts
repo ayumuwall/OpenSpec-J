@@ -223,7 +223,7 @@ function collectLegacyToolMigrations(
         );
       } catch {
         console.warn(
-          `ディレクトリがプロジェクト外へ解決されるため、旧 ${legacy.root}/ の移行をスキップします。`
+          `ディレクトリの実体がプロジェクト外にあるため、旧 ${legacy.root}/ の移行をスキップします。`
         );
         continue;
       }
@@ -304,7 +304,7 @@ function migrateSkillDirs(
     if (requireDestination && !view.exists(destinationSkill)) continue;
     if (!areProjectArtifacts(projectPath, sourceSkill, destinationSkill)) {
       console.warn(
-        `プロジェクト外へ解決されるため、旧 ${legacyRoot}/skills/${dirName} の移行をスキップします。`
+        `実体がプロジェクト外にあるため、旧 ${legacyRoot}/skills/${dirName} の移行をスキップします。`
       );
       continue;
     }
@@ -382,7 +382,7 @@ function migrateCommandFiles(
     if (requireDestination && !view.exists(destination)) continue;
     if (!areProjectArtifacts(projectPath, source, destination)) {
       console.warn(
-        `プロジェクト外へ解決されるため、旧 ${legacyPath} の移行をスキップします。`
+        `実体がプロジェクト外にあるため、旧 ${legacyPath} の移行をスキップします。`
       );
       continue;
     }
