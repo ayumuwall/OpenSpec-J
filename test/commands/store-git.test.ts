@@ -51,7 +51,6 @@ describe('store git lifecycle', { timeout: REAL_GIT_TEST_TIMEOUT_MS }, () => {
   let configHome: string;
   let globalDataDir: string;
   let env: NodeJS.ProcessEnv;
-  let originalEnv: NodeJS.ProcessEnv;
   let originalCwd: string;
   let originalStdinTTY: boolean | undefined;
   let originalExitCode: string | number | undefined;
@@ -72,7 +71,6 @@ describe('store git lifecycle', { timeout: REAL_GIT_TEST_TIMEOUT_MS }, () => {
     };
     globalDataDir = getGlobalDataDir({ env });
 
-    originalEnv = { ...process.env };
     originalCwd = process.cwd();
     originalStdinTTY = (process.stdin as NodeJS.ReadStream & { isTTY?: boolean }).isTTY;
     originalExitCode = process.exitCode;
@@ -80,7 +78,7 @@ describe('store git lifecycle', { timeout: REAL_GIT_TEST_TIMEOUT_MS }, () => {
   });
 
   afterEach(() => {
-    process.env = originalEnv;
+    vi.unstubAllEnvs();
     process.chdir(originalCwd);
     (process.stdin as NodeJS.ReadStream & { isTTY?: boolean }).isTTY = originalStdinTTY;
     process.exitCode = originalExitCode;
@@ -107,15 +105,15 @@ describe('store git lifecycle', { timeout: REAL_GIT_TEST_TIMEOUT_MS }, () => {
   }
 
   it('defaults to Git without prompting in interactive setup', async () => {
-    process.env = {
-      ...process.env,
-      XDG_DATA_HOME: dataHome,
-      XDG_CONFIG_HOME: configHome,
-      OPENSPEC_TELEMETRY: '0',
+    const interactiveEnv = {
+      ...env,
       ...isolatedGitEnv(tempDir),
+      OPEN_SPEC_INTERACTIVE: undefined,
+      CI: undefined,
     };
-    delete process.env.OPEN_SPEC_INTERACTIVE;
-    delete process.env.CI;
+    for (const [key, value] of Object.entries(interactiveEnv)) {
+      vi.stubEnv(key, value);
+    }
     process.chdir(tempDir);
     (process.stdin as NodeJS.ReadStream & { isTTY?: boolean }).isTTY = true;
     consoleLogSpy = vi.spyOn(console, 'log').mockImplementation(() => {});

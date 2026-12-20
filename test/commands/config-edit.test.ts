@@ -60,7 +60,6 @@ function makeFixture() {
 
 describe('config edit', () => {
   let fixture: ReturnType<typeof makeFixture>;
-  let originalEnv: NodeJS.ProcessEnv;
   let originalExitCode: typeof process.exitCode;
   let consoleErrorSpy: ReturnType<typeof vi.spyOn>;
   let consoleLogSpy: ReturnType<typeof vi.spyOn>;
@@ -74,23 +73,23 @@ describe('config edit', () => {
 
   beforeEach(() => {
     fixture = makeFixture();
-    originalEnv = { ...process.env };
     originalExitCode = process.exitCode;
     process.exitCode = undefined;
 
-    process.env.XDG_CONFIG_HOME = fixture.configHome;
-    process.env.OPENSPEC_TEST_EDITOR_LOG = fixture.logPath;
-    delete process.env.EDITOR;
-    delete process.env.VISUAL;
-    delete process.env.OPENSPEC_TEST_EDITOR_EXIT;
-    delete process.env.OPENSPEC_TEST_EDITOR_WRITE;
+    // 子プロセスが各テストの値を継承できるよう、process.env 自体は置き換えない。
+    vi.stubEnv('XDG_CONFIG_HOME', fixture.configHome);
+    vi.stubEnv('OPENSPEC_TEST_EDITOR_LOG', fixture.logPath);
+    vi.stubEnv('EDITOR', undefined);
+    vi.stubEnv('VISUAL', undefined);
+    vi.stubEnv('OPENSPEC_TEST_EDITOR_EXIT', undefined);
+    vi.stubEnv('OPENSPEC_TEST_EDITOR_WRITE', undefined);
 
     consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     consoleLogSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
   });
 
   afterEach(() => {
-    process.env = originalEnv;
+    vi.unstubAllEnvs();
     process.exitCode = originalExitCode;
     fs.rmSync(fixture.tempDir, { recursive: true, force: true });
     consoleErrorSpy.mockRestore();
@@ -101,7 +100,7 @@ describe('config edit', () => {
   const errors = () => consoleErrorSpy.mock.calls.map((call) => call.join(' ')).join('\n');
 
   it('passes the arguments in EDITOR through to the editor', async () => {
-    process.env.EDITOR = fixture.nodeEditor('--wait');
+    vi.stubEnv('EDITOR', fixture.nodeEditor('--wait'));
 
     await runConfigCommand(['edit']);
 
@@ -110,7 +109,7 @@ describe('config edit', () => {
   }, T);
 
   it('runs a quoted editor path with spaces on a config path with spaces', async () => {
-    process.env.EDITOR = fixture.nodeEditor('-w');
+    vi.stubEnv('EDITOR', fixture.nodeEditor('-w'));
 
     await runConfigCommand(['edit']);
 
@@ -121,7 +120,7 @@ describe('config edit', () => {
   }, T);
 
   it('uses VISUAL when EDITOR is unset', async () => {
-    process.env.VISUAL = fixture.nodeEditor('--from-visual');
+    vi.stubEnv('VISUAL', fixture.nodeEditor('--from-visual'));
 
     await runConfigCommand(['edit']);
 
@@ -130,8 +129,8 @@ describe('config edit', () => {
   }, T);
 
   it('prefers EDITOR when EDITOR and VISUAL are both set', async () => {
-    process.env.EDITOR = fixture.nodeEditor('--from-editor');
-    process.env.VISUAL = fixture.nodeEditor('--from-visual');
+    vi.stubEnv('EDITOR', fixture.nodeEditor('--from-editor'));
+    vi.stubEnv('VISUAL', fixture.nodeEditor('--from-visual'));
 
     await runConfigCommand(['edit']);
 
@@ -139,7 +138,7 @@ describe('config edit', () => {
   }, T);
 
   it('reports an editor that cannot be found instead of throwing', async () => {
-    process.env.EDITOR = MISSING_EDITOR;
+    vi.stubEnv('EDITOR', MISSING_EDITOR);
 
     await expect(runConfigCommand(['edit'])).resolves.toBeUndefined();
 
@@ -148,8 +147,8 @@ describe('config edit', () => {
   }, T);
 
   it('reports an editor that exits non-zero instead of throwing', async () => {
-    process.env.EDITOR = fixture.nodeEditor('--wait');
-    process.env.OPENSPEC_TEST_EDITOR_EXIT = '3';
+    vi.stubEnv('EDITOR', fixture.nodeEditor('--wait'));
+    vi.stubEnv('OPENSPEC_TEST_EDITOR_EXIT', '3');
 
     await expect(runConfigCommand(['edit'])).resolves.toBeUndefined();
 
@@ -158,8 +157,8 @@ describe('config edit', () => {
   }, T);
 
   it('still validates the file once the editor closes', async () => {
-    process.env.EDITOR = fixture.nodeEditor('--wait');
-    process.env.OPENSPEC_TEST_EDITOR_WRITE = '{ not json';
+    vi.stubEnv('EDITOR', fixture.nodeEditor('--wait'));
+    vi.stubEnv('OPENSPEC_TEST_EDITOR_WRITE', '{ not json');
 
     await runConfigCommand(['edit']);
 
@@ -177,7 +176,7 @@ describe('config edit', () => {
   it.skipIf(process.platform === 'win32')('still runs an unquoted absolute editor path with spaces', async () => {
     const editor = path.join(fixture.editorDir, 'ed');
     fs.writeFileSync(editor, '#!/bin/sh\nprintf \'%s\\n\' "$@" > "$OPENSPEC_TEST_EDITOR_LOG"\n', { mode: 0o755 });
-    process.env.EDITOR = editor;
+    vi.stubEnv('EDITOR', editor);
 
     await runConfigCommand(['edit']);
 
@@ -186,7 +185,7 @@ describe('config edit', () => {
   }, T);
 
   it.skipIf(process.platform === 'win32')('still runs a bare command name', async () => {
-    process.env.EDITOR = 'true';
+    vi.stubEnv('EDITOR', 'true');
 
     await runConfigCommand(['edit']);
 
@@ -194,7 +193,7 @@ describe('config edit', () => {
   }, T);
 
   it('never hands the value to a shell', async () => {
-    process.env.EDITOR = fixture.nodeEditor('--wait', ';', '&&', '|', '$HOME', '`id`');
+    vi.stubEnv('EDITOR', fixture.nodeEditor('--wait', ';', '&&', '|', '$HOME', '`id`'));
 
     await runConfigCommand(['edit']);
 
@@ -203,7 +202,7 @@ describe('config edit', () => {
   }, T);
 
   it('reports an 閉じられていない引用符 without starting anything', async () => {
-    process.env.EDITOR = `"${process.execPath} --wait`;
+    vi.stubEnv('EDITOR', `"${process.execPath} --wait`);
 
     await runConfigCommand(['edit']);
 
@@ -213,7 +212,7 @@ describe('config edit', () => {
   }, T);
 
   it('shows the install hint for a missing editor', async () => {
-    process.env.EDITOR = MISSING_EDITOR;
+    vi.stubEnv('EDITOR', MISSING_EDITOR);
 
     await runConfigCommand(['edit']);
 
@@ -221,7 +220,7 @@ describe('config edit', () => {
   }, T);
 
   it.skipIf(process.platform === 'win32')('runs a single-quoted editor path with spaces', async () => {
-    process.env.EDITOR = `'${process.execPath}' '${path.join(fixture.editorDir, 'editor.cjs')}' -w`;
+    vi.stubEnv('EDITOR', `'${process.execPath}' '${path.join(fixture.editorDir, 'editor.cjs')}' -w`);
 
     await runConfigCommand(['edit']);
 
@@ -232,7 +231,7 @@ describe('config edit', () => {
   it.skipIf(process.platform === 'win32')('omits the install hint when the editor exists but cannot run', async () => {
     const editor = path.join(fixture.editorDir, 'not executable');
     fs.writeFileSync(editor, '#!/bin/sh\n', { mode: 0o644 });
-    process.env.EDITOR = `"${editor}" --wait`;
+    vi.stubEnv('EDITOR', `"${editor}" --wait`);
 
     await runConfigCommand(['edit']);
 
