@@ -15,7 +15,7 @@
 </p>
 
 > [!NOTE]
-> このリポジトリは、Fission-AI/OpenSpec をベースにした日本語ローカライズ版（[OpenSpec-J](https://github.com/ayumuwall/OpenSpec-J)）です。仕様と構成は本家を尊重しつつ、日本語で利用する方に向けてドキュメントとメッセージを最適化しています。**現在の同期元は OpenSpec v2.4.1 です。**<br>
+> このリポジトリは、Fission-AI/OpenSpec をベースにした日本語ローカライズ版（[OpenSpec-J](https://github.com/ayumuwall/OpenSpec-J)）です。仕様と構成は本家を尊重しつつ、日本語で利用する方に向けてドキュメントとメッセージを最適化しています。**現在の同期元は OpenSpec v2.4.2 です。**<br>
 > 生成するファイルだけを日本語にしたい場合は、本家版の [Multi-Language](docs/multi-language.md) を利用できます。
 
 <details>

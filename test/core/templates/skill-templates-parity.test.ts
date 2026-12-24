@@ -38,6 +38,7 @@ import {
   getSkillTemplates,
 } from '../../../src/core/shared/skill-generation.js';
 import { STORE_SELECTION_GUIDANCE } from '../../../src/core/templates/workflows/store-selection.js';
+import { EXPLORE_STORE_SELECTION } from '../../../src/core/templates/workflows/explore.js';
 import { parseSchema } from '../../../src/core/artifact-graph/schema.js';
 
 /**
@@ -60,7 +61,7 @@ function specDrivenTitles(): Record<string, string> {
 }
 
 const EXPECTED_FUNCTION_HASHES: Record<string, string> = {
-  getExploreSkillTemplate: '70fa300253526e39f4c52d668387968f35c1ab8ce45b4482d7909f4e28e753a5',
+  getExploreSkillTemplate: 'b48e9b7b6b3ada9d29339dae820008cc9f4fc0e47d061b0b16b3c7a0fa983aa9',
   getNewChangeSkillTemplate: '8da2ccad2cfd46220708d64295583f26cc7577d7536cf068805084fbd499898e',
   getContinueChangeSkillTemplate: 'e154905f7f644d2b6259748a05f02b6719eaa8208945b2d864245506d92c4ebe',
   getApplyChangeSkillTemplate: '23e59c4f1ff75be6bdd61c5f2c7ce1f175c45883fc623558ee8fa2493367a23a',
@@ -88,7 +89,7 @@ const EXPECTED_FUNCTION_HASHES: Record<string, string> = {
 };
 
 const EXPECTED_GENERATED_SKILL_CONTENT_HASHES: Record<string, string> = {
-  'openspec-explore': '5ba44e46f6eebeca9e583d2c6c15541a4988b0fbc8b2ab1fd30d972e7363d464',
+  'openspec-explore': '348d8a679df50b583fafa356b671c41f7992c9da4cfaf59d5335334c024383be',
   'openspec-new-change': '18fc171632c78d07a2cad62c92e8b8a46059ff18824f484ff6e1db9bd3f51a7d',
   'openspec-continue-change': '8c08f4b984e268fbefafa2c128e44c87a5d5eaf241c9c145a430c1825b423e36',
   'openspec-apply-change': '2621f5d1c42ae0e0030e75a3105fd63e5e8c06c88d0359b7edcc858f19718cd5',
@@ -205,9 +206,12 @@ describe('skill templates split parity', () => {
   // check fails if any template's interpolation drifts.
   it('teaches store selection in every deployed skill template', () => {
     // The router only reads, and names `--store` on the commands it runs.
-    for (const { template, dirName } of getSkillTemplates().filter(({ workflowId }) => workflowId !== 'router')) {
+    // Explore states its own shorter store rule.
+    for (const { template, dirName, workflowId } of getSkillTemplates().filter(({ workflowId }) => workflowId !== 'router')) {
       const content = generateSkillContent(template, 'PARITY-BASELINE');
-      expect(content, dirName).toContain(STORE_SELECTION_GUIDANCE);
+      expect(content, dirName).toContain(
+        workflowId === 'explore' ? EXPLORE_STORE_SELECTION : STORE_SELECTION_GUIDANCE
+      );
     }
   });
 

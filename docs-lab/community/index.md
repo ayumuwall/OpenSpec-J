@@ -21,6 +21,7 @@
 | [secure-by-design](https://github.com/imsatinath/openspec-secure-by-design/tree/main/secure-by-design) | 変更ごとのリスクに応じて、既定のワークフローに脅威モデリング、セキュリティ計画、脆弱性の確認を追加します。 |
 | [code-migration](https://github.com/ryukirin/openspec-code-migration/tree/main/skills/migration-setup/schema/code-migration) | 既存の動作を保ちながら、レガシーシステムを新しい言語や技術構成へ移行します。 |
 | [specwright](https://github.com/sh1ny/specwright/tree/main/schemas/specwright) | 変更の複雑さに合わせて設計とレビューの深さを調整し、要件にテストを対応付けます。 |
+| [ks-gated](https://github.com/MiLoe255/ks-kompass/tree/main/schemas/ks-gated) | タスクを作成する前に、変更ごとに重要度と AI に任せる範囲を分類する必要があります。実装に入る前に、エージェントが人に確認を求めます。 |
 
 ## コミュニティプロジェクト
 

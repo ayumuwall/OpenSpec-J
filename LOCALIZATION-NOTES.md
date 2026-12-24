@@ -2,7 +2,7 @@
 
 ## 対象
 
-v2.4.1 のコードに残る、日本語版固有の判定・変換・互換処理と、その依存関係を記録する。本家と共通の仕様、翻訳方針、単なる文言修正、作業・検証履歴は含めない。
+v2.4.2 のコードに残る、日本語版固有の判定・変換・互換処理と、その依存関係を記録する。本家と共通の仕様、翻訳方針、単なる文言修正、作業・検証履歴は含めない。
 
 ## 同梱スキルとロックファイルの取得元
 
@@ -25,7 +25,7 @@ v2.4.1 のコードに残る、日本語版固有の判定・変換・互換処�
 
 - `src/core/validation/validator.ts` の `enrichTopLevelError` は、英語の診断に加え、日本語の `VALIDATION_MESSAGES`、`Requirements セクションは必須です`、`Why セクション` を認識する。英語の `includes` 判定だけに戻すと、日本語診断に補足ガイドが付かなくなる。
 - 同関数の日本語・英語判定は補足との区切り（`。` / `. `）にも使う。補足を付ける条件と表示用の言語判定を分けて保持する。
-- `src/core/templates/workflows/project-root.ts` のストアエラー判定は、`src/core/root-selection.ts` の日本語診断 `での宣言:` / `のストア宣言が不正です:` と対応させる。英語の判定文へ戻すと、ストアの解決失敗を未初期化と混同する。
+- `src/core/templates/workflows/project-root.ts` と、探索スキル専用の `src/core/templates/workflows/explore.ts`（`references/project-recovery.md` の生成元）のストアエラー判定は、`src/core/root-selection.ts` の日本語診断 `での宣言:` / `のストア宣言が不正です:` と対応させる。英語の判定文へ戻すと、ストアの解決失敗を未初期化と混同する。
 
 ## 旧 Codex スキルの日本語参照との互換性
 

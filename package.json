@@ -1,6 +1,6 @@
 {
   "name": "@ayumuwall/openspec",
-  "version": "2.4.1",
+  "version": "2.4.2",
   "description": "AI との共同作業を前提に設計した仕様駆動開発フレームワーク",
   "keywords": [
     "openspec",
@@ -82,7 +82,7 @@
     "diff": "^9.0.0",
     "ora": "^9.4.1",
     "picomatch": "^4.0.4",
-    "skills": "1.9.1",
+    "skills": "1.10.1",
     "tinyglobby": "^0.2.17",
     "yaml": "^2.8.3",
     "zod": "^4.4.3"
