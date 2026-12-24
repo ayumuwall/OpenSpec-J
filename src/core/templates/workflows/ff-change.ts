@@ -19,7 +19,7 @@ export function getFfChangeSkillTemplate(): SkillTemplate {
   return {
     name: 'openspec-ff-change',
     description: 'OpenSpec のアーティファクトを一括で作成します。実装に必要なものを一つずつ依頼せずに、まとめて揃えたいときに使用します。「openspec ff」「opsx ff」と言われた場合にも使用します。',
-    instructions: `アーティファクトの作成を早送り - 実装を開始するために必要なものをすべて一度に生成します。
+    instructions: `実装に必要な計画ファイルをまとめて作成します。
 
 ${STORE_SELECTION_GUIDANCE}
 
@@ -51,7 +51,7 @@ ${PROJECT_ROOT_GUARD}
    \`\`\`
    ${CREATE_COMPLETED_CHECKPOINT}
 
-3. **アーティファクトのビルド順序を取得**
+3. **アーティファクトの作成順を確認**
    \`\`\`bash
    openspec status --change "<name>" --json
    \`\`\`
@@ -146,7 +146,7 @@ export function getOpsxFfCommandTemplate(): CommandTemplate {
     description: '変更を作成し、実装に必要な全アーティファクトを一括生成する',
     category: 'Workflow',
     tags: ['workflow', 'artifacts', 'experimental'],
-    content: `アーティファクトの作成を早送りして、実装を開始するために必要なものをすべて生成します。
+    content: `実装に必要な計画ファイルをまとめて作成します。
 
 ${STORE_SELECTION_GUIDANCE}
 
@@ -178,7 +178,7 @@ ${PROJECT_ROOT_GUARD}
    \`\`\`
    ${CREATE_COMPLETED_CHECKPOINT}
 
-3. **アーティファクトのビルド順序を取得**
+3. **アーティファクトの作成順を確認**
    \`\`\`bash
    openspec status --change "<name>" --json
    \`\`\`
